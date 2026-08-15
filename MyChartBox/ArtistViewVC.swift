@@ -141,7 +141,6 @@ class ArtistViewVC: NSViewController, NSTextFieldDelegate, NSWindowDelegate {
     sourceDS.artists = sources
     destDS.artists = dests
     
-    
     collectionTableView.dataSource = collectionTableViewDS
     collectionTableView.delegate = collectionTableViewDS
 

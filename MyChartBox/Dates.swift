@@ -99,6 +99,110 @@ public func chartDate(chartId:Int, week: Int) -> Date {
   }
 }
 
+public struct MyChartEntry : Codable {
+  let chartDate : String?
+  let chartId : String?
+  let position : String?
+  let lastWeek : String?
+  let Peak : String?
+  let Weeks : String?
+  let title : String?
+  let label : String?
+  let catNo : String?
+  let productType : String?
+  let artist : String?
+  let artistMyName : String?
+  let artistSortName : String?
+}
+
+public func latestDate(chartId:Int) -> [MyChartEntry] {
+  
+  let conn = Database.getConnection()
+
+  let shouldClose = conn.state != .Open
+  
+  if shouldClose {
+    if conn.open() != .Open {
+      return []
+    }
+  }
+  
+  var extantChartWeeks : Set<Int> = []
+  
+  var result : [MyChartEntry] = []
+  
+  let cmd = conn.createCommand()
+   
+  cmd.commandText =
+  
+  "SELECT T1.[\(CHART_ENTRY.CHART_DATE)], T2.[\(CHART.UKCHART_ID)], T1.[\(CHART_ENTRY.POSITION)], T1.[\(CHART_ENTRY.LAST_POSITION)], T1.[\(CHART_ENTRY.HIGHEST_POSITION)], T1.[\(CHART_ENTRY.WEEKS_ON_CHART)], T3.[\(CHART_LISTING.UKCHART_TITLE)], T5.[\(LABEL.UKCHART_NAME)], T3.[\(CHART_LISTING.CATALOGUE_NUMBER)], T3.[\(CHART_LISTING.PRODUCT_TYPE)], T4.[\(ARTIST.UKCHART_NAME)], T4.[\(ARTIST.ARTIST_NAME)], T4.[\(ARTIST.SORT_NAME)] FROM [\(TABLE.CHART_ENTRY)] AS T1 INNER JOIN [\(TABLE.CHART)] AS T2 ON T1.[\(CHART_ENTRY.CHART_ID)] = T2.[\(CHART.CHART_ID)] INNER JOIN [\(TABLE.CHART_LISTING)] AS T3 ON T1.[\(CHART_ENTRY.CHART_LISTING_ID)] = T3.[\(CHART_LISTING.CHART_LISTING_ID)] INNER JOIN [\(TABLE.ARTIST)] AS T4 ON T4.[\(ARTIST.ARTIST_ID)] = T3.[\(CHART_LISTING.ARTIST_ID)] INNER JOIN [\(TABLE.LABEL)] AS T5 ON T3.[\(CHART_LISTING.LABEL_ID)] = T5.[\(LABEL.LABEL_ID)] WHERE T1.[\(CHART_ENTRY.CHART_ID)] = @\(CHART_ENTRY.CHART_ID) ORDER BY T1.[\(CHART_ENTRY.CHART_DATE)] "
+  
+  cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ID)", value: chartId)
+
+  var lastDate = ""
+
+  if let reader = cmd.executeReader() {
+
+    let dateFormatter = ISO8601DateFormatter()
+    let utc = TimeZone(identifier: "UTC")!
+    dateFormatter.timeZone = utc
+
+    while reader.read() {
+      
+      let item = MyChartEntry(
+        chartDate: reader.getString(index: 0),
+        chartId: reader.getString(index: 1),
+        position: reader.getString(index: 2),
+        lastWeek: reader.getString(index: 3),
+        Peak: reader.getString(index: 4),
+        Weeks: reader.getString(index: 5),
+        title: reader.getString(index: 6),
+        label: reader.getString(index: 7),
+        catNo: reader.getString(index: 8),
+        productType: reader.getString(index: 9),
+        artist: reader.getString(index: 10),
+        artistMyName: reader.getString(index: 11),
+        artistSortName: reader.getString(index: 12))
+      
+      
+      
+      if let date =  dateFormatter.date(from:item.chartDate!), let chartNumber = chartNumber(date: date), let chartPublish = chartPublishDate(chartNumber: chartNumber), date == chartPublish {
+
+        extantChartWeeks.insert(chartNumber)
+ 
+      }
+      else {
+        print("Bad date: \(item.chartDate!)")
+      }
+
+      if item.chartDate! > lastDate {
+        lastDate = item.chartDate!
+      }
+      result.append(item)
+
+    }
+    
+    reader.close()
+    
+  }
+  
+  if shouldClose {
+    conn.close()
+  }
+  
+  var missing : Set<Int> = []
+  
+  for chartNumber in 0 ... 3849 {
+    if !extantChartWeeks.contains(chartNumber) {
+      missing.insert(chartNumber)
+      print("#\(chartNumber) \(chartPublishDate(chartNumber: chartNumber))")
+    }
+  }
+  
+  return result
+
+}
+
 public func entryCount(chartId:Int, date:Date) -> Int {
   
   let conn = Database.getConnection()
@@ -191,4 +295,180 @@ public func timeString(milliseconds:Int) -> String {
   return String(format: "%d:%02d:%02d", intHours, intMinutes, intSeconds)
 }
 
+// ****************** NEW STUFF ***********************
+
+var ranges : [(start:Date, end:Date?, numberOfWeeks:Int?)] = []
+
+func setRanges() {
+
+  guard ranges.isEmpty else {
+    return
+  }
+  
+  let dateFormatter = ISO8601DateFormatter()
+  dateFormatter.timeZone = TimeZone(identifier: "UTC")!
+  
+  let _ranges : [(start:String, end:String?, numberOfWeeks:Int?)] = [
+    ("1952-11-13T00:00:00Z", "1960-03-08T00:00:00Z", 382),
+    ("1960-03-09T00:00:00Z", "1967-07-03T00:00:00Z", 382),
+    ("1967-07-04T00:00:00Z", "1969-08-01T00:00:00Z", 109),
+    ("1969-08-02T00:00:00Z", "2015-07-08T00:00:00Z", 2397),
+    ("2015-07-09T00:00:00Z", nil, nil),
+    ]
+
+  for range in _ranges {
+    
+    let start =  dateFormatter.date(from:range.start)!
+    
+    var end : Date?
+    if let rangeEnd = range.end {
+      end =  dateFormatter.date(from:rangeEnd)
+    }
+    
+    ranges.append((start, end, range.numberOfWeeks))
+
+  }
+  
+}
+
+var specialDates : [(start:Date, end:Date)] = []
+
+func setSpecialDates()
+{
+  guard specialDates.isEmpty else {
+    return
+  }
+  
+  let dateFormatter = ISO8601DateFormatter()
+  dateFormatter.timeZone = TimeZone(identifier: "UTC")!
+  
+  let _specialDates : [(start:String, end:String)] = [
+    
+    ("1960-03-03T00:00:00Z", "1960-03-08T00:00:00Z"),
+    ("1967-06-28T00:00:00Z", "1967-07-03T00:00:00Z"),
+    ("1969-07-29T00:00:00Z", "1969-08-01T00:00:00Z"),
+    ("2015-07-04T00:00:00Z", "2015-07-08T00:00:00Z"),
+  ]
+  
+  for specialDate in _specialDates {
+    let start =  dateFormatter.date(from:specialDate.start)!
+    let end =  dateFormatter.date(from:specialDate.end)!
+    specialDates.append((start, end))
+  }
+
+}
+
+extension Calendar {
+  
+  func numberOfWeeksBetween(_ from: Date, and to: Date) -> Int {
+    let fromDate = startOfDay(for: from)
+    let toDate = startOfDay(for: to)
+    let numberOfDays = dateComponents([.day], from: fromDate, to: toDate)
+    return Int(Double(numberOfDays.day! + 1) / 7.0 + 0.5)
+  }
+  
+}
+
+public func chartNumber(date:Date) -> Int? {
+  
+  setRanges()
+  
+  guard date >= ranges[0].start else {
+    return nil
+  }
+  
+  var result = 0
+  var index = 0
+  
+  while index < ranges.count, let end = ranges[index].end, end < date, let numberOfWeeks = ranges[index].numberOfWeeks {
+    result += numberOfWeeks
+    index += 1
+  }
+
+  var calendar = Calendar(identifier: .gregorian)
+  calendar.timeZone = TimeZone(identifier: "UTC")!
+
+  result += calendar.numberOfWeeksBetween(ranges[index].start, and: date)
+  
+  return result
+  
+}
+
+public func chartPublishDate(chartNumber:Int) -> Date? {
+ 
+  setRanges()
+  
+  guard chartNumber >= 0 else {
+    return nil
+  }
+  
+  var temp = chartNumber
+  var index = 0
+  
+  while index < ranges.count, let numberOfWeeks = ranges[index].numberOfWeeks, temp >= numberOfWeeks {
+    temp -= numberOfWeeks
+    index += 1
+  }
+  
+  var calendar = Calendar(identifier: .gregorian)
+  calendar.timeZone = TimeZone(identifier: "UTC")!
+
+  return calendar.date(byAdding: .day, value: temp * 7 + 1, to: calendar.startOfDay(for:  ranges[index].start))
+  
+}
+
+public func chartStartDate(chartNumber:Int) -> Date? {
+  
+  setRanges()
+  
+  guard chartNumber >= 0 else {
+    return nil
+  }
+  
+  var temp = chartNumber
+  var index = 0
+  
+  while index < ranges.count, let numberOfWeeks = ranges[index].numberOfWeeks, temp >= numberOfWeeks {
+    temp -= numberOfWeeks
+    index += 1
+  }
+  
+  var calendar = Calendar(identifier: .gregorian)
+  calendar.timeZone = TimeZone(identifier: "UTC")!
+
+  return calendar.date(byAdding: .day, value: temp * 7, to: calendar.startOfDay(for:  ranges[index].start))
+
+}
+
+public func chartEndDate(chartNumber:Int) -> Date? {
+  
+  setRanges()
+  setSpecialDates()
+  
+  guard chartNumber >= 0 else {
+    return nil
+  }
+  
+  var temp = chartNumber
+  var index = 0
+  
+  while index < ranges.count, let numberOfWeeks = ranges[index].numberOfWeeks, temp >= numberOfWeeks {
+    temp -= numberOfWeeks
+    index += 1
+  }
+  
+  var calendar = Calendar(identifier: .gregorian)
+  calendar.timeZone = TimeZone(identifier: "UTC")!
+
+  var result = calendar.date(byAdding: .day, value: temp * 7, to: calendar.startOfDay(for:  ranges[index].start))!
+  
+  for specialDate in specialDates {
+    if specialDate.start == result {
+      return specialDate.end
+    }
+  }
+  
+  return calendar.date(byAdding: .day, value: 6, to: result)!
+  
+}
 

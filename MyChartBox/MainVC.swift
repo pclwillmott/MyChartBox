@@ -89,7 +89,10 @@ class MainVC: NSViewController, AVAudioPlayerDelegate, AVSpeechSynthesizerDelega
   private var tableViewDS = MainTableViewDS()
   
   override func viewWillAppear() {
+    
+
   }
+  
   override func viewDidLoad() {
       
     super.viewDidLoad()
@@ -148,7 +151,6 @@ class MainVC: NSViewController, AVAudioPlayerDelegate, AVSpeechSynthesizerDelega
       }
     }
  */
-
 
   }
   

@@ -67,6 +67,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
       break
     }
     
+ //   decode2024()
+    
+    do {
+      let path = "/Users/paul/Desktop/CHARTS/DUMP.json"
+
+      let data = try JSONEncoder().encode(latestDate(chartId: 1))
+      let url = URL(fileURLWithPath: path)
+      try data.write(to: url)
+    } catch {
+      print("Error saving JSON: \(error)")
+    }
+
   }
   
   // Outlets
