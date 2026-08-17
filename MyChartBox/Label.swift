@@ -14,7 +14,7 @@ public class Label : NSObject {
   private var _ukChartName : String = ""
   private var _modified    : Bool = false
   
-  @objc dynamic public var LabelId : Int {
+  @objc dynamic public var labelId : Int {
     get {
       return _labelId
     }
@@ -23,12 +23,12 @@ public class Label : NSObject {
         willChangeValue(forKey: "labelId")
         _labelId = value
         didChangeValue(forKey: "labelId")
-        Modified = true
+        modified = true
       }
     }
   }
   
-  @objc dynamic public var UKChartName : String {
+  @objc dynamic public var ukChartName : String {
     get {
       return _ukChartName
     }
@@ -37,12 +37,12 @@ public class Label : NSObject {
         willChangeValue(forKey: "ukChartName")
         _ukChartName = value
         didChangeValue(forKey: "ukChartName")
-        Modified = true
+        modified = true
       }
     }
   }
   
-  @objc dynamic public var Modified : Bool {
+  @objc dynamic public var modified : Bool {
     get {
       return _modified
     }
@@ -92,7 +92,7 @@ public class Label : NSObject {
       conn.close()
     }
 
-    if LabelId == -1 {
+    if labelId == -1 {
       return nil
     }
 
@@ -127,8 +127,8 @@ public class Label : NSObject {
          
     }
     
-    if LabelId == -1 {
-      UKChartName = ukChartName
+    if labelId == -1 {
+      self.ukChartName = ukChartName
       Save()
     }
        
@@ -140,11 +140,11 @@ public class Label : NSObject {
   
   public func Save() {
     
-    if Modified {
+    if modified {
       
       var sql = ""
       
-      if LabelId == -1 {
+      if labelId == -1 {
         sql = "INSERT INTO [\(TABLE.LABEL)] (" +
         "[\(LABEL.LABEL_ID)], " +
         "[\(LABEL.UKCHART_NAME)] " +
@@ -152,7 +152,7 @@ public class Label : NSObject {
         "@\(LABEL.LABEL_ID), " +
         "@\(LABEL.UKCHART_NAME) " +
         ")"
-        LabelId = Database.nextCode(tableName: TABLE.LABEL, primaryKey: LABEL.LABEL_ID)!
+        labelId = Database.nextCode(tableName: TABLE.LABEL, primaryKey: LABEL.LABEL_ID)!
       }
       else {
         sql = "UPDATE [\(TABLE.LABEL)] SET " +
@@ -172,8 +172,8 @@ public class Label : NSObject {
        
       cmd.commandText = sql
       
-      cmd.parameters.addWithValue(key: "@\(LABEL.LABEL_ID)", value: LabelId)
-      cmd.parameters.addWithValue(key: "@\(LABEL.UKCHART_NAME)", value: UKChartName)
+      cmd.parameters.addWithValue(key: "@\(LABEL.LABEL_ID)", value: labelId)
+      cmd.parameters.addWithValue(key: "@\(LABEL.UKCHART_NAME)", value: ukChartName)
       
       _ = cmd.executeNonQuery()
 
@@ -181,7 +181,7 @@ public class Label : NSObject {
         conn.close()
       }
       
-      Modified = false
+      modified = false
 
     }
 
@@ -199,17 +199,17 @@ public class Label : NSObject {
     
     if let reader = sqliteDataReader {
       
-      LabelId = reader.getInt(index: 0)!
+      labelId = reader.getInt(index: 0)!
       
       if !reader.isDBNull(index: 1) {
-        UKChartName = reader.getString(index: 1)!
+        ukChartName = reader.getString(index: 1)!
       }
 
  //     print("Label.decode: \(LabelId), \(UKChartName)")
 
     }
     
-    Modified = false
+    modified = false
     
   }
 

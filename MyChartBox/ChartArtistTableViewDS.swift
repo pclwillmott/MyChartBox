@@ -29,7 +29,7 @@ public class ChartArtistTableViewDS : NSObject, NSTableViewDataSource, NSTableVi
 
     if let cell = tableView.makeView(withIdentifier: NSUserInterfaceItemIdentifier(rawValue: "ArtistCellID"), owner: nil) as? NSTableCellView {
       
-      cell.textField?.stringValue = item.UKChartName
+      cell.textField?.stringValue = item.ukChartName
       cell.textField?.font = NSFont(name: "Menlo", size: 11)
       return cell
     }

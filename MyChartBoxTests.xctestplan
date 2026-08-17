@@ -1,0 +1,24 @@
+{
+  "configurations" : [
+    {
+      "id" : "818A52AA-C5EE-4AAA-9B52-1F58E636158F",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "testTimeoutsEnabled" : true
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:MyChartBox.xcodeproj",
+        "identifier" : "DAC010B03031F0E4008AE5AF",
+        "name" : "MyChartBoxTests"
+      }
+    }
+  ],
+  "version" : 1
+}

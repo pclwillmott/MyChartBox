@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 63;
+	objectVersion = 77;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -46,7 +46,6 @@
 		DA8A44352586890100471B4D /* UpdaterTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA8A44342586890100471B4D /* UpdaterTools.swift */; };
 		DA8B5B6825A8CA12004CA7C4 /* PlayList.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA8B5B6725A8CA12004CA7C4 /* PlayList.swift */; };
 		DA8F82EA24D30D3C006F2163 /* SingleSide.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA8F82E924D30D3C006F2163 /* SingleSide.swift */; };
-		DA93E72C3031D7D20043DDF7 /* DateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA93E72A3031D7A30043DDF7 /* DateTests.swift */; };
 		DA98766B25A0C58A004D5A53 /* MusicAlbum.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA98766A25A0C58A004D5A53 /* MusicAlbum.swift */; };
 		DA98767025A0C7DC004D5A53 /* AlbumPlayCount.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA98766F25A0C7DC004D5A53 /* AlbumPlayCount.swift */; };
 		DA98767B25A0D4E5004D5A53 /* MusicArtist.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA98767A25A0D4E5004D5A53 /* MusicArtist.swift */; };
@@ -58,9 +57,11 @@
 		DA9D118A24BB4386000742C4 /* ChartListing.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA9D118924BB4386000742C4 /* ChartListing.swift */; };
 		DA9D118C24BB5B1E000742C4 /* ChartEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA9D118B24BB5B1E000742C4 /* ChartEntry.swift */; };
 		DA9D119024BB83F5000742C4 /* Dates.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA9D118F24BB83F5000742C4 /* Dates.swift */; };
+		DAB093AD303340DE003D97A8 /* PlayCount2.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAB093AC303340DE003D97A8 /* PlayCount2.swift */; };
 		DAB2F61C25A4B37900085EE1 /* ArtistAlbumsPlayer.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = DAB2F61B25A4B37900085EE1 /* ArtistAlbumsPlayer.storyboard */; };
 		DAB2F62125A4B54900085EE1 /* ArtistAlbumsPlayerVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAB2F62025A4B54900085EE1 /* ArtistAlbumsPlayerVC.swift */; };
 		DAB629B025B328790000147D /* PlayerControlPlus.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAB629AF25B328790000147D /* PlayerControlPlus.swift */; };
+		DAC010BB3031F11A008AE5AF /* MyChartBoxTests.xctestplan in Resources */ = {isa = PBXBuildFile; fileRef = DAC010BA3031F11A008AE5AF /* MyChartBoxTests.xctestplan */; };
 		DAD2744924F156A500BB78D1 /* PlayCount.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD2744824F156A500BB78D1 /* PlayCount.swift */; };
 		DAD2744B24F16A4300BB78D1 /* Preferences.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = DAD2744A24F16A4300BB78D1 /* Preferences.storyboard */; };
 		DAD2744D24F16C6400BB78D1 /* PreferencesVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD2744C24F16C6400BB78D1 /* PreferencesVC.swift */; };
@@ -70,14 +71,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		DA0EAEE924B2A4B500584B52 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = DA0EAECE24B2A4B400584B52 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = DA0EAED524B2A4B400584B52;
-			remoteInfo = MyChartBox;
-		};
-		DA0EAEF424B2A4B500584B52 /* PBXContainerItemProxy */ = {
+		DAC010B53031F0E4008AE5AF /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = DA0EAECE24B2A4B400584B52 /* Project object */;
 			proxyType = 1;
@@ -97,8 +91,6 @@
 		DA0EAEE024B2A4B500584B52 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		DA0EAEE224B2A4B500584B52 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		DA0EAEE324B2A4B500584B52 /* MyChartBox.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MyChartBox.entitlements; sourceTree = "<group>"; };
-		DA0EAEE824B2A4B500584B52 /* MyChartBoxTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MyChartBoxTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		DA0EAEF324B2A4B500584B52 /* MyChartBoxUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MyChartBoxUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DA15344525A3755E0036ED2C /* PlayerControl.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = PlayerControl.xib; sourceTree = "<group>"; };
 		DA15344A25A376E50036ED2C /* PlayerControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerControl.swift; sourceTree = "<group>"; };
 		DA183E2424D9827100E487E8 /* SelectOverride.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = SelectOverride.storyboard; sourceTree = "<group>"; };
@@ -121,6 +113,7 @@
 		DA6D428924E2D1690089F63F /* ComboBoxDS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComboBoxDS.swift; sourceTree = "<group>"; };
 		DA709B2F25A2175800952A28 /* Associate.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Associate.storyboard; sourceTree = "<group>"; };
 		DA709B3425A2247100952A28 /* AssociateVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssociateVC.swift; sourceTree = "<group>"; };
+		DA777B2E3032252100CF9F76 /* MyCharBox.playground */ = {isa = PBXFileReference; lastKnownFileType = file.playground; path = MyCharBox.playground; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.swift; };
 		DA7BE41224F337BC0082EF19 /* Music.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Music.swift; sourceTree = "<group>"; };
 		DA7FEA6D25AB37980068EF68 /* ArtistSinglesPlayer.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = ArtistSinglesPlayer.storyboard; sourceTree = "<group>"; };
 		DA7FEA7225AB3B540068EF68 /* ArtistSinglesPlayerVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistSinglesPlayerVC.swift; sourceTree = "<group>"; };
@@ -131,8 +124,6 @@
 		DA8A44342586890100471B4D /* UpdaterTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdaterTools.swift; sourceTree = "<group>"; };
 		DA8B5B6725A8CA12004CA7C4 /* PlayList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayList.swift; sourceTree = "<group>"; };
 		DA8F82E924D30D3C006F2163 /* SingleSide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SingleSide.swift; sourceTree = "<group>"; };
-		DA93E7243031D40D0043DDF7 /* MyChartBoxTests-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "MyChartBoxTests-Bridging-Header.h"; sourceTree = "<group>"; };
-		DA93E72A3031D7A30043DDF7 /* DateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateTests.swift; sourceTree = "<group>"; };
 		DA98766A25A0C58A004D5A53 /* MusicAlbum.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicAlbum.swift; sourceTree = "<group>"; };
 		DA98766F25A0C7DC004D5A53 /* AlbumPlayCount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumPlayCount.swift; sourceTree = "<group>"; };
 		DA98767A25A0D4E5004D5A53 /* MusicArtist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicArtist.swift; sourceTree = "<group>"; };
@@ -144,9 +135,12 @@
 		DA9D118924BB4386000742C4 /* ChartListing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartListing.swift; sourceTree = "<group>"; };
 		DA9D118B24BB5B1E000742C4 /* ChartEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartEntry.swift; sourceTree = "<group>"; };
 		DA9D118F24BB83F5000742C4 /* Dates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dates.swift; sourceTree = "<group>"; };
+		DAB093AC303340DE003D97A8 /* PlayCount2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayCount2.swift; sourceTree = "<group>"; };
 		DAB2F61B25A4B37900085EE1 /* ArtistAlbumsPlayer.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = ArtistAlbumsPlayer.storyboard; sourceTree = "<group>"; };
 		DAB2F62025A4B54900085EE1 /* ArtistAlbumsPlayerVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistAlbumsPlayerVC.swift; sourceTree = "<group>"; };
 		DAB629AF25B328790000147D /* PlayerControlPlus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerControlPlus.swift; sourceTree = "<group>"; };
+		DAC010B13031F0E4008AE5AF /* MyChartBoxTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MyChartBoxTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DAC010BA3031F11A008AE5AF /* MyChartBoxTests.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = MyChartBoxTests.xctestplan; sourceTree = "<group>"; };
 		DAD2744824F156A500BB78D1 /* PlayCount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayCount.swift; sourceTree = "<group>"; };
 		DAD2744A24F16A4300BB78D1 /* Preferences.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Preferences.storyboard; sourceTree = "<group>"; };
 		DAD2744C24F16C6400BB78D1 /* PreferencesVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesVC.swift; sourceTree = "<group>"; };
@@ -155,6 +149,14 @@
 		DAFA7EE924C4748A003D1BC2 /* iTunesLibrary.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = iTunesLibrary.framework; path = System/Library/Frameworks/iTunesLibrary.framework; sourceTree = SDKROOT; };
 		DAFA7EEB24C47CBA003D1BC2 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		DAC010B23031F0E4008AE5AF /* MyChartBoxTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MyChartBoxTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		DA0EAED324B2A4B400584B52 /* Frameworks */ = {
@@ -165,14 +167,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		DA0EAEE524B2A4B500584B52 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		DA0EAEF024B2A4B500584B52 /* Frameworks */ = {
+		DAC010AE3031F0E4008AE5AF /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -185,10 +180,11 @@
 		DA0EAECD24B2A4B400584B52 = {
 			isa = PBXGroup;
 			children = (
+				DAC010BA3031F11A008AE5AF /* MyChartBoxTests.xctestplan */,
 				DA0EAED824B2A4B400584B52 /* MyChartBox */,
+				DAC010B23031F0E4008AE5AF /* MyChartBoxTests */,
 				DA0EAED724B2A4B400584B52 /* Products */,
 				DAFA7EE824C4748A003D1BC2 /* Frameworks */,
-				DA93E72B3031D7A30043DDF7 /* MyChartBoxTests */,
 			);
 			sourceTree = "<group>";
 		};
@@ -196,8 +192,7 @@
 			isa = PBXGroup;
 			children = (
 				DA0EAED624B2A4B400584B52 /* MyChartBox.app */,
-				DA0EAEE824B2A4B500584B52 /* MyChartBoxTests.xctest */,
-				DA0EAEF324B2A4B500584B52 /* MyChartBoxUITests.xctest */,
+				DAC010B13031F0E4008AE5AF /* MyChartBoxTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -247,6 +242,7 @@
 				DA98767A25A0D4E5004D5A53 /* MusicArtist.swift */,
 				DA0EAEE324B2A4B500584B52 /* MyChartBox.entitlements */,
 				DAD2744824F156A500BB78D1 /* PlayCount.swift */,
+				DAB093AC303340DE003D97A8 /* PlayCount2.swift */,
 				DA15344A25A376E50036ED2C /* PlayerControl.swift */,
 				DA15344525A3755E0036ED2C /* PlayerControl.xib */,
 				DAB629AF25B328790000147D /* PlayerControlPlus.swift */,
@@ -265,17 +261,9 @@
 				DA8A44272586582900471B4D /* Update.storyboard */,
 				DA8A44342586890100471B4D /* UpdaterTools.swift */,
 				DA8A442C25865D7800471B4D /* UpdateVC.swift */,
-				DA93E7243031D40D0043DDF7 /* MyChartBoxTests-Bridging-Header.h */,
+				DA777B2E3032252100CF9F76 /* MyCharBox.playground */,
 			);
 			path = MyChartBox;
-			sourceTree = "<group>";
-		};
-		DA93E72B3031D7A30043DDF7 /* MyChartBoxTests */ = {
-			isa = PBXGroup;
-			children = (
-				DA93E72A3031D7A30043DDF7 /* DateTests.swift */,
-			);
-			path = MyChartBoxTests;
 			sourceTree = "<group>";
 		};
 		DAFA7EE824C4748A003D1BC2 /* Frameworks */ = {
@@ -307,41 +295,28 @@
 			productReference = DA0EAED624B2A4B400584B52 /* MyChartBox.app */;
 			productType = "com.apple.product-type.application";
 		};
-		DA0EAEE724B2A4B500584B52 /* MyChartBoxTests */ = {
+		DAC010B03031F0E4008AE5AF /* MyChartBoxTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = DA0EAEFF24B2A4B500584B52 /* Build configuration list for PBXNativeTarget "MyChartBoxTests" */;
+			buildConfigurationList = DAC010B93031F0E4008AE5AF /* Build configuration list for PBXNativeTarget "MyChartBoxTests" */;
 			buildPhases = (
-				DA0EAEE424B2A4B500584B52 /* Sources */,
-				DA0EAEE524B2A4B500584B52 /* Frameworks */,
-				DA0EAEE624B2A4B500584B52 /* Resources */,
+				DAC010AD3031F0E4008AE5AF /* Sources */,
+				DAC010AE3031F0E4008AE5AF /* Frameworks */,
+				DAC010AF3031F0E4008AE5AF /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				DA0EAEEA24B2A4B500584B52 /* PBXTargetDependency */,
+				DAC010B63031F0E4008AE5AF /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				DAC010B23031F0E4008AE5AF /* MyChartBoxTests */,
 			);
 			name = MyChartBoxTests;
+			packageProductDependencies = (
+			);
 			productName = MyChartBoxTests;
-			productReference = DA0EAEE824B2A4B500584B52 /* MyChartBoxTests.xctest */;
+			productReference = DAC010B13031F0E4008AE5AF /* MyChartBoxTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
-		};
-		DA0EAEF224B2A4B500584B52 /* MyChartBoxUITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = DA0EAF0224B2A4B500584B52 /* Build configuration list for PBXNativeTarget "MyChartBoxUITests" */;
-			buildPhases = (
-				DA0EAEEF24B2A4B500584B52 /* Sources */,
-				DA0EAEF024B2A4B500584B52 /* Frameworks */,
-				DA0EAEF124B2A4B500584B52 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				DA0EAEF524B2A4B500584B52 /* PBXTargetDependency */,
-			);
-			name = MyChartBoxUITests;
-			productName = MyChartBoxUITests;
-			productReference = DA0EAEF324B2A4B500584B52 /* MyChartBoxUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
@@ -349,26 +324,21 @@
 		DA0EAECE24B2A4B400584B52 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
-				LastSwiftUpdateCheck = 1010;
-				LastUpgradeCheck = 1010;
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 2650;
+				LastUpgradeCheck = 2650;
 				ORGANIZATIONNAME = "Paul Willmott";
 				TargetAttributes = {
 					DA0EAED524B2A4B400584B52 = {
 						CreatedOnToolsVersion = 10.1;
 					};
-					DA0EAEE724B2A4B500584B52 = {
-						CreatedOnToolsVersion = 10.1;
-						LastSwiftMigration = 2650;
-						TestTargetID = DA0EAED524B2A4B400584B52;
-					};
-					DA0EAEF224B2A4B500584B52 = {
-						CreatedOnToolsVersion = 10.1;
+					DAC010B03031F0E4008AE5AF = {
+						CreatedOnToolsVersion = 26.5;
 						TestTargetID = DA0EAED524B2A4B400584B52;
 					};
 				};
 			};
 			buildConfigurationList = DA0EAED124B2A4B400584B52 /* Build configuration list for PBXProject "MyChartBox" */;
-			compatibilityVersion = "Xcode 15.3";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -376,13 +346,13 @@
 				Base,
 			);
 			mainGroup = DA0EAECD24B2A4B400584B52;
+			preferredProjectObjectVersion = 77;
 			productRefGroup = DA0EAED724B2A4B400584B52 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				DA0EAED524B2A4B400584B52 /* MyChartBox */,
-				DA0EAEE724B2A4B500584B52 /* MyChartBoxTests */,
-				DA0EAEF224B2A4B500584B52 /* MyChartBoxUITests */,
+				DAC010B03031F0E4008AE5AF /* MyChartBoxTests */,
 			);
 		};
 /* End PBXProject section */
@@ -409,17 +379,11 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		DA0EAEE624B2A4B500584B52 /* Resources */ = {
+		DAC010AF3031F0E4008AE5AF /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		DA0EAEF124B2A4B500584B52 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
+				DAC010BB3031F11A008AE5AF /* MyChartBoxTests.xctestplan in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -466,6 +430,7 @@
 				DA98767025A0C7DC004D5A53 /* AlbumPlayCount.swift in Sources */,
 				DA1974F025AB652F00405A06 /* ChartSinglesPlayerVC.swift in Sources */,
 				DA9D118624BB392F000742C4 /* Label.swift in Sources */,
+				DAB093AD303340DE003D97A8 /* PlayCount2.swift in Sources */,
 				DA15344B25A376E50036ED2C /* PlayerControl.swift in Sources */,
 				DA9D118024BA1041000742C4 /* Constants.swift in Sources */,
 				DA691A392598E47300C3A4A7 /* AlbumPlayerVC.swift in Sources */,
@@ -477,15 +442,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		DA0EAEE424B2A4B500584B52 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				DA93E72C3031D7D20043DDF7 /* DateTests.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		DA0EAEEF24B2A4B500584B52 /* Sources */ = {
+		DAC010AD3031F0E4008AE5AF /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -495,15 +452,10 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		DA0EAEEA24B2A4B500584B52 /* PBXTargetDependency */ = {
+		DAC010B63031F0E4008AE5AF /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = DA0EAED524B2A4B400584B52 /* MyChartBox */;
-			targetProxy = DA0EAEE924B2A4B500584B52 /* PBXContainerItemProxy */;
-		};
-		DA0EAEF524B2A4B500584B52 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = DA0EAED524B2A4B400584B52 /* MyChartBox */;
-			targetProxy = DA0EAEF424B2A4B500584B52 /* PBXContainerItemProxy */;
+			targetProxy = DAC010B53031F0E4008AE5AF /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -545,6 +497,7 @@
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
 				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
 				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
 				CLANG_WARN_STRICT_PROTOTYPES = YES;
 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
@@ -553,9 +506,12 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = DKK8LC6ZQC;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -575,6 +531,7 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -606,6 +563,7 @@
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
 				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
 				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
 				CLANG_WARN_STRICT_PROTOTYPES = YES;
 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
@@ -614,9 +572,12 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = DKK8LC6ZQC;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -629,6 +590,7 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 			};
@@ -643,14 +605,14 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 2;
-				DEVELOPMENT_TEAM = DKK8LC6ZQC;
+				DEAD_CODE_STRIPPING = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = MyChartBox/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 15.6;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = Oswalds.MyChartBox;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -669,14 +631,14 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 2;
-				DEVELOPMENT_TEAM = DKK8LC6ZQC;
+				DEAD_CODE_STRIPPING = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = MyChartBox/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 15.6;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = Oswalds.MyChartBox;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -686,86 +648,54 @@
 			};
 			name = Release;
 		};
-		DA0EAF0024B2A4B500584B52 /* Debug */ = {
+		DAC010B73031F0E4008AE5AF /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				CLANG_ENABLE_MODULES = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = DKK8LC6ZQC;
-				INFOPLIST_FILE = MyChartBoxTests/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@loader_path/../Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = Oswalds.MyChartBoxTests;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Sleeper-Grime.MyChartBoxTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_OBJC_BRIDGING_HEADER = "MyChartBox/MyChartBoxTests-Bridging-Header.h";
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 4.2;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MyChartBox.app/Contents/MacOS/MyChartBox";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MyChartBox.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MyChartBox";
 			};
 			name = Debug;
 		};
-		DA0EAF0124B2A4B500584B52 /* Release */ = {
+		DAC010B83031F0E4008AE5AF /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				CLANG_ENABLE_MODULES = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = DKK8LC6ZQC;
-				INFOPLIST_FILE = MyChartBoxTests/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@loader_path/../Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = Oswalds.MyChartBoxTests;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "Sleeper-Grime.MyChartBoxTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_OBJC_BRIDGING_HEADER = "MyChartBox/MyChartBoxTests-Bridging-Header.h";
-				SWIFT_VERSION = 4.2;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MyChartBox.app/Contents/MacOS/MyChartBox";
-			};
-			name = Release;
-		};
-		DA0EAF0324B2A4B500584B52 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				DEVELOPMENT_TEAM = DKK8LC6ZQC;
-				INFOPLIST_FILE = MyChartBoxUITests/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@loader_path/../Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = Oswalds.MyChartBoxUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 4.2;
-				TEST_TARGET_NAME = MyChartBox;
-			};
-			name = Debug;
-		};
-		DA0EAF0424B2A4B500584B52 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				DEVELOPMENT_TEAM = DKK8LC6ZQC;
-				INFOPLIST_FILE = MyChartBoxUITests/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@loader_path/../Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = Oswalds.MyChartBoxUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 4.2;
-				TEST_TARGET_NAME = MyChartBox;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MyChartBox.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MyChartBox";
 			};
 			name = Release;
 		};
@@ -790,20 +720,11 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		DA0EAEFF24B2A4B500584B52 /* Build configuration list for PBXNativeTarget "MyChartBoxTests" */ = {
+		DAC010B93031F0E4008AE5AF /* Build configuration list for PBXNativeTarget "MyChartBoxTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				DA0EAF0024B2A4B500584B52 /* Debug */,
-				DA0EAF0124B2A4B500584B52 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		DA0EAF0224B2A4B500584B52 /* Build configuration list for PBXNativeTarget "MyChartBoxUITests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				DA0EAF0324B2A4B500584B52 /* Debug */,
-				DA0EAF0424B2A4B500584B52 /* Release */,
+				DAC010B73031F0E4008AE5AF /* Debug */,
+				DAC010B83031F0E4008AE5AF /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

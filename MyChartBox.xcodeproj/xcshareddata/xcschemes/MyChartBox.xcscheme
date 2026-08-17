@@ -27,14 +27,19 @@
       buildConfiguration = "Debug"
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
-      shouldUseLaunchSchemeArgsEnv = "YES"
-      shouldAutocreateTestPlan = "YES">
+      shouldUseLaunchSchemeArgsEnv = "YES">
+      <TestPlans>
+         <TestPlanReference
+            reference = "container:MyChartBoxTests.xctestplan"
+            default = "YES">
+         </TestPlanReference>
+      </TestPlans>
       <Testables>
          <TestableReference
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "DA0EAEE724B2A4B500584B52"
+               BlueprintIdentifier = "DAC010B03031F0E4008AE5AF"
                BuildableName = "MyChartBoxTests.xctest"
                BlueprintName = "MyChartBoxTests"
                ReferencedContainer = "container:MyChartBox.xcodeproj">
@@ -47,6 +52,17 @@
                BlueprintIdentifier = "DA0EAEF224B2A4B500584B52"
                BuildableName = "MyChartBoxUITests.xctest"
                BlueprintName = "MyChartBoxUITests"
+               ReferencedContainer = "container:MyChartBox.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "DA3C0E153031EAEF0019CBC2"
+               BuildableName = "MyChartBoxTests2.xctest"
+               BlueprintName = "MyChartBoxTests2"
                ReferencedContainer = "container:MyChartBox.xcodeproj">
             </BuildableReference>
          </TestableReference>

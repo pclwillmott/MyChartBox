@@ -10,11 +10,9 @@ import Foundation
 
 class Chart : NSObject {
 
-  override init() {
-    super.init()
-  }
-
-  init(chartId:Int) {
+  init(chartType:ChartType) {
+    
+    self._chartType = chartType
     
     super.init()
 
@@ -31,7 +29,7 @@ class Chart : NSObject {
     cmd.commandText = "SELECT " + Chart.ColumnNames + " FROM [\(TABLE.CHART)] " +
     "WHERE [\(CHART.CHART_ID)] = @\(CHART.CHART_ID)"
     
-    cmd.parameters.addWithValue(key: "@\(CHART.CHART_ID)", value: chartId)
+    cmd.parameters.addWithValue(key: "@\(CHART.CHART_ID)", value: chartType.rawValue)
 
     if let reader = cmd.executeReader() {
          
@@ -51,20 +49,20 @@ class Chart : NSObject {
 
   // Private Properties
   
-  private var _chartId     : Int = -1
+  private var _chartType   : ChartType
   private var _ukChartId   : String = ""
   private var _chartName   : String = ""
   private var _modified    : Bool = false
   
   // Public Properties
   
-  public var chartId : Int {
+  public var chartType : ChartType {
     get {
-      return _chartId
+      return _chartType
     }
     set(value) {
-      if value != _chartId {
-        _chartId = value
+      if value != _chartType {
+        _chartType = value
         modified = true
       }
     }
@@ -105,6 +103,8 @@ class Chart : NSObject {
     }
   }
   
+  private var saveRequired = true
+  
   // Database Methods
   
   public func save() {
@@ -113,7 +113,7 @@ class Chart : NSObject {
       
       var sql = ""
       
-      if chartId == -1 {
+      if saveRequired {
         sql = "INSERT INTO [\(TABLE.CHART)] (" +
         "[\(CHART.CHART_ID)], " +
         "[\(CHART.UKCHART_ID)], " +
@@ -123,7 +123,6 @@ class Chart : NSObject {
         "@\(CHART.UKCHART_ID), " +
         "@\(CHART.CHART_NAME) " +
         ")"
-        chartId = Database.nextCode(tableName: TABLE.CHART, primaryKey: CHART.CHART_ID)!
       }
       else {
         sql = "UPDATE [\(TABLE.CHART)] SET " +
@@ -144,7 +143,7 @@ class Chart : NSObject {
        
       cmd.commandText = sql
       
-      cmd.parameters.addWithValue(key: "@\(CHART.CHART_ID)", value: chartId)
+      cmd.parameters.addWithValue(key: "@\(CHART.CHART_ID)", value: chartType.rawValue)
       cmd.parameters.addWithValue(key: "@\(CHART.UKCHART_ID)", value: ukChartId)
       cmd.parameters.addWithValue(key: "@\(CHART.CHART_NAME)", value: chartName)
 
@@ -155,6 +154,7 @@ class Chart : NSObject {
       }
       
       modified = false
+      saveRequired = false
 
     }
 
@@ -173,7 +173,7 @@ class Chart : NSObject {
     
     if let reader = sqliteDataReader {
       
-      chartId = reader.getInt(index: 0)!
+      chartType = ChartType(rawValue: reader.getInt(index: 0)!)!
       
       if !reader.isDBNull(index: 1) {
         ukChartId = reader.getString(index: 1)!
@@ -187,11 +187,13 @@ class Chart : NSObject {
     
     modified = false
     
+    saveRequired = false
+    
   }
 
 }
 
 public enum ChartType : Int {
-  case Singles = 1
-  case Albums = 2
+  case singles = 1
+  case albums = 2
 }

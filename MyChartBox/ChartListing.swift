@@ -11,7 +11,7 @@ import Foundation
 public class ChartListing : NSObject {
   
   private var _chartListingId  : Int = -1
-  private var _chartId         : Int = -1
+  private var _chartType       : ChartType
   private var _artistId        : Int = -1
   private var _ukChartTitle    : String = ""
   private var _labelId         : Int = -1
@@ -21,55 +21,55 @@ public class ChartListing : NSObject {
   private var _artist          : Artist?
   private var _sides           : [SingleSide] = []
 
-  public var ChartListingId : Int {
+  public var chartListingId : Int {
     get {
       return _chartListingId
     }
     set(value) {
       if value != _chartListingId {
         _chartListingId = value
-        Modified = true
+        modified = true
       }
     }
   }
   
-  public var ChartId : Int {
+  public var chartType : ChartType {
     get {
-      return _chartId
+      return _chartType
     }
     set(value) {
-      if value != _chartId {
-        _chartId = value
-        Modified = true
+      if value != _chartType {
+        _chartType = value
+        modified = true
       }
     }
   }
   
-  public var ArtistId : Int {
+  public var artistId : Int {
     get {
       return _artistId
     }
     set(value) {
       if value != _artistId {
         _artistId = value
-        Modified = true
+        modified = true
       }
     }
   }
   
-  public var UKChartTitle : String {
+  public var ukChartTitle : String {
     get {
       return _ukChartTitle
     }
     set(value) {
       if value != _ukChartTitle {
         _ukChartTitle = value
-        Modified = true
+        modified = true
       }
     }
   }
   
-  var UKChartTitleClean : String {
+  var ukChartTitleClean : String {
     get {
       
       let singleSides = sides
@@ -99,7 +99,7 @@ public class ChartListing : NSObject {
             temp += ", "
           }
         }
-        temp += singleSides[i].UKChartTitleClean
+        temp += singleSides[i].ukChartTitleClean
       }
       
       return temp
@@ -109,11 +109,11 @@ public class ChartListing : NSObject {
   public var sides : [SingleSide] {
     get {
       if _sides.count == 0 {
-        let bits = UKChartTitle.split(separator: "/")
+        let bits = ukChartTitle.split(separator: "/")
         for bit in bits {
           let side = SingleSide()
-          side.UKChartTitle = String(bit)
-          side.ArtistId = ArtistId
+          side.ukChartTitle = String(bit)
+          side.artistId = artistId
           _sides.append(side)
         }
       }
@@ -121,49 +121,49 @@ public class ChartListing : NSObject {
     }
   }
   
-  public var LabelId : Int {
+  public var labelId : Int {
     get {
       return _labelId
     }
     set(value) {
       if value != _labelId {
         _labelId = value
-        Modified = true
+        modified = true
       }
     }
   }
   
-  public var LabelObj : Label? {
+  public var labelObj : Label? {
     get {
-      return Label(labelid:LabelId)
+      return Label(labelid:labelId)
     }
   }
   
-  public var CatalogueNumber : String {
+  public var catalogueNumber : String {
     get {
       return _catalogueNumber
     }
     set(value) {
       if value != _catalogueNumber {
         _catalogueNumber = value
-        Modified = true
+        modified = true
       }
     }
   }
   
-  public var ProductType : String {
+  public var productType : String {
     get {
       return _productType
     }
     set(value) {
       if value != _productType {
         _productType = value
-        Modified = true
+        modified = true
       }
     }
   }
   
-  public var Modified : Bool {
+  public var modified : Bool {
     get {
       return _modified
     }
@@ -172,21 +172,23 @@ public class ChartListing : NSObject {
     }
   }
   
-  public var ArtistObj : Artist {
+  public var artistObj : Artist {
     get {
       if let artist = _artist {
         return artist
       }
-      _artist = Artist(artistId: ArtistId)
+      _artist = Artist(artistId: artistId)
       return _artist!
     }
   }
   
-  override init() {
-    super.init()
-  }
+//  override init() {
+//    super.init()
+//  }
   
-  init(listingId:Int) {
+  init(chartType:ChartType, listingId:Int) {
+    
+    _chartType = chartType
     
     super.init()
     
@@ -222,13 +224,15 @@ public class ChartListing : NSObject {
   }
   
   init(
-    chartId:Int,
+    chartType:ChartType,
     artistId:Int,
     ukChartTitle:String,
     labelId:Int,
     catalogueNumber:String,
     productType:String
   ) {
+    
+    _chartType = chartType
     
     super.init()
 
@@ -250,7 +254,7 @@ public class ChartListing : NSObject {
       "[\(CHART_LISTING.CATALOGUE_NUMBER)] = @\(CHART_LISTING.CATALOGUE_NUMBER) AND " +
       "[\(CHART_LISTING.PRODUCT_TYPE)] = @\(CHART_LISTING.PRODUCT_TYPE)"
 
-    cmd.parameters.addWithValue(key: "@\(CHART_LISTING.CHART_ID)", value: chartId)
+    cmd.parameters.addWithValue(key: "@\(CHART_LISTING.CHART_ID)", value: chartType.rawValue)
     cmd.parameters.addWithValue(key: "@\(CHART_LISTING.ARTIST_ID)", value: artistId)
     cmd.parameters.addWithValue(key: "@\(CHART_LISTING.UKCHART_TITLE)", value: ukChartTitle)
     cmd.parameters.addWithValue(key: "@\(CHART_LISTING.LABEL_ID)", value: labelId)
@@ -267,13 +271,13 @@ public class ChartListing : NSObject {
          
     }
     
-    if ChartListingId == -1 {
-      ChartId = chartId
-      ArtistId = artistId
-      UKChartTitle = ukChartTitle
-      LabelId = labelId
-      CatalogueNumber = catalogueNumber
-      ProductType = productType
+    if chartListingId == -1 {
+      self.chartType = chartType
+      self.artistId = artistId
+      self.ukChartTitle = ukChartTitle
+      self.labelId = labelId
+      self.catalogueNumber = catalogueNumber
+      self.productType = productType
       Save()
     }
        
@@ -285,11 +289,11 @@ public class ChartListing : NSObject {
   
   public func Save() {
     
-    if Modified {
+    if modified {
       
       var sql = ""
       
-      if ChartListingId == -1 {
+      if chartListingId == -1 {
         sql = "INSERT INTO [\(TABLE.CHART_LISTING)] (" +
         "[\(CHART_LISTING.CHART_LISTING_ID)], " +
         "[\(CHART_LISTING.CHART_ID)], " +
@@ -307,7 +311,7 @@ public class ChartListing : NSObject {
         "@\(CHART_LISTING.CATALOGUE_NUMBER), " +
         "@\(CHART_LISTING.PRODUCT_TYPE)" +
         ")"
-        ChartListingId = Database.nextCode(tableName: TABLE.CHART_LISTING, primaryKey: CHART_LISTING.CHART_LISTING_ID)!
+        chartListingId = Database.nextCode(tableName: TABLE.CHART_LISTING, primaryKey: CHART_LISTING.CHART_LISTING_ID)!
       }
       else {
         sql = "UPDATE [\(TABLE.CHART_LISTING)] SET " +
@@ -332,13 +336,13 @@ public class ChartListing : NSObject {
        
       cmd.commandText = sql
       
-      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.CHART_LISTING_ID)", value: ChartListingId)
-      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.CHART_ID)", value: ChartId)
-      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.ARTIST_ID)", value: ArtistId)
-      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.UKCHART_TITLE)", value: UKChartTitle)
-      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.LABEL_ID)", value: LabelId)
-      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.CATALOGUE_NUMBER)", value: CatalogueNumber)
-      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.PRODUCT_TYPE)", value: ProductType)
+      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.CHART_LISTING_ID)", value: chartListingId)
+      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.CHART_ID)", value: chartType.rawValue)
+      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.ARTIST_ID)", value: artistId)
+      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.UKCHART_TITLE)", value: ukChartTitle)
+      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.LABEL_ID)", value: labelId)
+      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.CATALOGUE_NUMBER)", value: catalogueNumber)
+      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.PRODUCT_TYPE)", value: productType)
 
       _ = cmd.executeNonQuery()
 
@@ -346,7 +350,7 @@ public class ChartListing : NSObject {
         conn.close()
       }
       
-      Modified = false
+      modified = false
 
     }
 
@@ -369,35 +373,35 @@ public class ChartListing : NSObject {
     
     if let reader = sqliteDataReader {
       
-      ChartListingId = reader.getInt(index: 0)!
+      chartListingId = reader.getInt(index: 0)!
       
       if !reader.isDBNull(index: 1) {
-        ChartId = reader.getInt(index: 1)!
+        chartType = ChartType(rawValue: reader.getInt(index: 1)!)!
       }
       
       if !reader.isDBNull(index: 2) {
-        ArtistId = reader.getInt(index: 2)!
+        artistId = reader.getInt(index: 2)!
       }
       
       if !reader.isDBNull(index: 3) {
-        UKChartTitle = reader.getString(index: 3)!
+        ukChartTitle = reader.getString(index: 3)!
       }
       
       if !reader.isDBNull(index: 4) {
-        LabelId = reader.getInt(index: 4)!
+        labelId = reader.getInt(index: 4)!
       }
       
       if !reader.isDBNull(index: 5) {
-        CatalogueNumber = reader.getString(index: 5)!
+        catalogueNumber = reader.getString(index: 5)!
       }
       
       if !reader.isDBNull(index: 6) {
-        ProductType = reader.getString(index: 6)!
+        productType = reader.getString(index: 6)!
       }
 
     }
     
-    Modified = false
+    modified = false
     
   }
 
@@ -420,7 +424,7 @@ public class ChartListing : NSObject {
       "WHERE [\(TRACK_OVERRIDE.CHART_LISTING_ID)] = @\(TRACK_OVERRIDE.CHART_LISTING_ID) AND " +
       "[\(TRACK_OVERRIDE.SIDE_INDEX)] = 1"
         
-    cmd.parameters.addWithValue(key: "@\(TRACK_OVERRIDE.CHART_LISTING_ID)", value: ChartListingId)
+    cmd.parameters.addWithValue(key: "@\(TRACK_OVERRIDE.CHART_LISTING_ID)", value: chartListingId)
 
     var notThisAlbum = 0
     
@@ -490,7 +494,7 @@ public class ChartListing : NSObject {
       
        if _musicAlbums.count == 0 {
 
-         let matches = musicLibrary.find(artistName: ArtistObj.UKChartName, albumName: UKChartTitle)
+         let matches = musicLibrary.find(artistName: artistObj.ukChartName, albumName: ukChartTitle)
         
          for album in matches {
            _musicAlbums.append(album)
@@ -522,7 +526,7 @@ public class ChartListing : NSObject {
       "WHERE [\(TRACK_OVERRIDE.CHART_LISTING_ID)] = @\(TRACK_OVERRIDE.CHART_LISTING_ID) AND " +
       "[\(TRACK_OVERRIDE.SIDE_INDEX)] = @\(TRACK_OVERRIDE.SIDE_INDEX)"
         
-    cmd.parameters.addWithValue(key: "@\(TRACK_OVERRIDE.CHART_LISTING_ID)", value: ChartListingId)
+    cmd.parameters.addWithValue(key: "@\(TRACK_OVERRIDE.CHART_LISTING_ID)", value: chartListingId)
     cmd.parameters.addWithValue(key: "@\(TRACK_OVERRIDE.SIDE_INDEX)", value: index)
 
     var notThisTrack = 0

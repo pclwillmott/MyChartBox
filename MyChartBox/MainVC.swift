@@ -103,11 +103,11 @@ class MainVC: NSViewController, AVAudioPlayerDelegate, AVSpeechSynthesizerDelega
     // let dateFormatter = ISO8601DateFormatter()
     // let date = dateFormatter.date(from:isoDate)!
     
-    let jd = jdFromDate(date: Date())
-    let dt = dateFromJd(jd: jd)
+//    let jd = jdFromDate(date: Date())
+//    let dt = dateFromJd(jd: jd)
     
-    datePickerOutlet.maxDate = dt
-    datePickerOutlet.dateValue = dt
+//    datePickerOutlet.maxDate = dt
+    datePickerOutlet.dateValue = Date()
 
     cboMode.stringValue = UserDefaults.standard.string(forKey: DEFAULT.MODE) ?? "Singles"
 
@@ -302,36 +302,36 @@ class MainVC: NSViewController, AVAudioPlayerDelegate, AVSpeechSynthesizerDelega
             
           let entry = plist.chartEntries[playIndex]
 
-          if entry.chartListing.UKChartTitle + entry.chartListing.ArtistObj.UKChartName != lastSong {
+          if entry.chartListing.ukChartTitle + entry.chartListing.artistObj.ukChartName != lastSong {
 
-            lastSong = entry.chartListing.UKChartTitle  + entry.chartListing.ArtistObj.UKChartName
+            lastSong = entry.chartListing.ukChartTitle  + entry.chartListing.artistObj.ukChartName
             
-            if Int(entry.Position)! == 1 {
+            if Int(entry.position)! == 1 {
               
-              if entry.LastPosition == "New" {
+              if entry.lastPosition == "New" {
                 nextMessage += "Straight in at number one is "
               }
               else {
                 nextMessage += "And this weeks' number one is "
               }
               
-              nextMessage += "\(entry.chartListing.ArtistObj.ArtistNameClean) with \(entry.chartListing.UKChartTitleClean)! "
+              nextMessage += "\(entry.chartListing.artistObj.artistNameClean) with \(entry.chartListing.ukChartTitleClean)! "
               
             }
-            else if entry.LastPosition == "Re" {
-              nextMessage += "Re-entry at number \(Int(entry.Position)!) for \(entry.chartListing.ArtistObj.ArtistNameClean), with \(entry.chartListing.UKChartTitleClean). "
+            else if entry.lastPosition == "Re" {
+              nextMessage += "Re-entry at number \(Int(entry.position)!) for \(entry.chartListing.artistObj.artistNameClean), with \(entry.chartListing.ukChartTitleClean). "
             }
-            else if entry.LastPosition == "New" {
-              nextMessage += "New entry at number \(Int(entry.Position)!) for \(entry.chartListing.ArtistObj.ArtistNameClean) with \(entry.chartListing.UKChartTitleClean). "
+            else if entry.lastPosition == "New" {
+              nextMessage += "New entry at number \(Int(entry.position)!) for \(entry.chartListing.artistObj.artistNameClean) with \(entry.chartListing.ukChartTitleClean). "
             }
-            else if Int(entry.LastPosition)! > Int(entry.Position)! {
-              nextMessage += "Up from \(Int(entry.LastPosition)!) to \(Int(entry.Position)!) for \(entry.chartListing.ArtistObj.ArtistNameClean) with \(entry.chartListing.UKChartTitleClean). "
+            else if Int(entry.lastPosition)! > Int(entry.position)! {
+              nextMessage += "Up from \(Int(entry.lastPosition)!) to \(Int(entry.position)!) for \(entry.chartListing.artistObj.artistNameClean) with \(entry.chartListing.ukChartTitleClean). "
             }
-            else if Int(entry.LastPosition)! < Int(entry.Position)! {
-              nextMessage += "Down from \(Int(entry.LastPosition)!) to \(Int(entry.Position)!) for \(entry.chartListing.ArtistObj.ArtistNameClean), with \(entry.chartListing.UKChartTitleClean). "
+            else if Int(entry.lastPosition)! < Int(entry.position)! {
+              nextMessage += "Down from \(Int(entry.lastPosition)!) to \(Int(entry.position)!) for \(entry.chartListing.artistObj.artistNameClean), with \(entry.chartListing.ukChartTitleClean). "
             }
             else {
-              nextMessage += "Non-Mover at number \(Int(entry.Position)!) for \(entry.chartListing.ArtistObj.ArtistNameClean), with \(entry.chartListing.UKChartTitleClean). "
+              nextMessage += "Non-Mover at number \(Int(entry.position)!) for \(entry.chartListing.artistObj.artistNameClean), with \(entry.chartListing.ukChartTitleClean). "
             }
    
           }
@@ -502,7 +502,7 @@ class MainVC: NSViewController, AVAudioPlayerDelegate, AVSpeechSynthesizerDelega
   }
 
   @IBAction func selectClick(_ sender: NSButton) {
-    selectOverride(chartListing: playList!.chartEntries[sender.tag].chartListing, sideIndex: playList!.chartEntries[sender.tag].Index)
+    selectOverride(chartListing: playList!.chartEntries[sender.tag].chartListing, sideIndex: playList!.chartEntries[sender.tag].index)
     tableView.reloadData()
   }
   

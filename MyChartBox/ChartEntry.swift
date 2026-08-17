@@ -24,109 +24,109 @@ public class ChartEntry : NSObject {
   private var _bestTrack       : MusicTrack?
   private var _bestAlbum       : MusicAlbum?
   
-  public var ChartEntryId : Int {
+  public var chartEntryId : Int {
     get {
       return _chartEntryId
     }
     set(value) {
       if value != _chartEntryId {
         _chartEntryId = value
-        Modified = true
+        modified = true
       }
     }
   }
   
-  public var ChartId : Int {
+  public var chartType : ChartType {
     get {
-      return chartListing.ChartId
+      return chartListing.chartType
     }
   }
   
-  public var Index : Int {
+  public var index : Int {
     get {
       return _index
     }
     set(value) {
       if value != _index {
         _index = value
-        Modified = true
+        modified = true
       }
     }
   }
   
-  public var ChartDate : Date {
+  public var chartDate : Date {
     get {
       return _chartDate
     }
     set(value) {
       if value != _chartDate {
         _chartDate = value
-        Modified = true
+        modified = true
       }
     }
   }
   
-  public var ChartListingId : Int {
+  public var chartListingId : Int {
     get {
       return _chartListingId
     }
     set(value) {
       if value != _chartListingId {
         _chartListingId = value
-        Modified = true
+        modified = true
       }
     }
   }
   
-  public var Position : String {
+  public var position : String {
     get {
       return _position
     }
     set(value) {
       if value != _position {
         _position = value
-        Modified = true
+        modified = true
       }
     }
   }
   
-  public var LastPosition : String {
+  public var lastPosition : String {
     get {
       return _lastPosition
     }
     set(value) {
       if value != _lastPosition {
         _lastPosition = value
-        Modified = true
+        modified = true
       }
     }
   }
   
-  public var HighestPosition : String {
+  public var highestPosition : String {
     get {
       return _highestPosition
     }
     set(value) {
       if value != _highestPosition {
         _highestPosition = value
-        Modified = true
+        modified = true
       }
     }
   }
   
-  public var WeeksOnChart : String {
+  public var weeksOnChart : String {
     get {
       return _weeksOnChart
     }
     set(value) {
       if value != _weeksOnChart {
         _weeksOnChart = value
-        Modified = true
+        modified = true
       }
     }
   }
   
-  public var Modified : Bool {
+  public var modified : Bool {
     get {
       return _modified
     }
@@ -140,7 +140,7 @@ public class ChartEntry : NSObject {
       if let listing = _chartListing {
         return listing
       }
-      _chartListing = ChartListing(listingId: _chartListingId)
+      _chartListing = ChartListing(chartType: chartType, listingId: _chartListingId)
       return _chartListing!
     }
   }
@@ -151,7 +151,7 @@ public class ChartEntry : NSObject {
 //      _bestTrack = value
 //    }
     get {
-      _bestTrack = chartListing.bestTrack(index: Index)
+      _bestTrack = chartListing.bestTrack(index: index)
       return _bestTrack
     }
   }
@@ -209,13 +209,13 @@ public class ChartEntry : NSObject {
          
     }
     
-    if ChartListingId == -1 {
-      ChartListingId = chartListingId
-      ChartDate = chartDate
-      Position = position
-      LastPosition = lastPosition
-      HighestPosition = highestPosition
-      WeeksOnChart = weeksOnChart
+    if chartListingId == -1 {
+      self.chartListingId = chartListingId
+      self.chartDate = chartDate
+      self.position = position
+      self.lastPosition = lastPosition
+      self.highestPosition = highestPosition
+      self.weeksOnChart = weeksOnChart
       Save()
     }
        
@@ -227,11 +227,11 @@ public class ChartEntry : NSObject {
   
   public func Save() {
     
-    if Modified {
+    if modified {
       
       var sql = ""
       
-      if ChartEntryId == -1 {
+      if chartEntryId == -1 {
         sql = "INSERT INTO [\(TABLE.CHART_ENTRY)] (" +
         "[\(CHART_ENTRY.CHART_ENTRY_ID)], " +
         "[\(CHART_ENTRY.CHART_DATE)], " +
@@ -251,7 +251,7 @@ public class ChartEntry : NSObject {
         "@\(CHART_ENTRY.WEEKS_ON_CHART), " +
         "@\(CHART_ENTRY.CHART_ID)" +
         ")"
-        ChartEntryId = Database.nextCode(tableName: TABLE.CHART_ENTRY, primaryKey: CHART_ENTRY.CHART_ENTRY_ID)!
+        chartEntryId = Database.nextCode(tableName: TABLE.CHART_ENTRY, primaryKey: CHART_ENTRY.CHART_ENTRY_ID)!
       }
       else {
         sql = "UPDATE [\(TABLE.CHART_ENTRY)] SET " +
@@ -277,14 +277,14 @@ public class ChartEntry : NSObject {
        
       cmd.commandText = sql
       
-      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ENTRY_ID)", value: ChartEntryId)
-      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_DATE)", value: ChartDate)
-      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_LISTING_ID)", value: ChartListingId)
-      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.POSITION)", value: Position)
-      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.LAST_POSITION)", value: LastPosition)
-      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.HIGHEST_POSITION)", value: HighestPosition)
-      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.WEEKS_ON_CHART)", value: WeeksOnChart)
-      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ID)", value: ChartId)
+      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ENTRY_ID)", value: chartEntryId)
+      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_DATE)", value: chartDate)
+      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_LISTING_ID)", value: chartListingId)
+      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.POSITION)", value: position)
+      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.LAST_POSITION)", value: lastPosition)
+      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.HIGHEST_POSITION)", value: highestPosition)
+      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.WEEKS_ON_CHART)", value: weeksOnChart)
+      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ID)", value: chartType.rawValue)
 
       _ = cmd.executeNonQuery()
 
@@ -292,7 +292,7 @@ public class ChartEntry : NSObject {
         conn.close()
       }
       
-      Modified = false
+      modified = false
 
     }
 
@@ -316,30 +316,30 @@ public class ChartEntry : NSObject {
     
     if let reader = sqliteDataReader {
       
-      ChartEntryId = reader.getInt(index: 0)!
+      chartEntryId = reader.getInt(index: 0)!
       
       if !reader.isDBNull(index: 1) {
-        ChartDate = reader.getDate(index: 1)!
+        chartDate = reader.getDate(index: 1)!
       }
       
       if !reader.isDBNull(index: 2) {
-        ChartListingId = reader.getInt(index: 2)!
+        chartListingId = reader.getInt(index: 2)!
       }
       
       if !reader.isDBNull(index: 3) {
-        Position = reader.getString(index: 3)!
+        position = reader.getString(index: 3)!
       }
       
       if !reader.isDBNull(index: 4) {
-        LastPosition = reader.getString(index: 4)!
+        lastPosition = reader.getString(index: 4)!
       }
       
       if !reader.isDBNull(index: 5) {
-        HighestPosition = reader.getString(index: 5)!
+        highestPosition = reader.getString(index: 5)!
       }
       
       if !reader.isDBNull(index: 6) {
-        WeeksOnChart = reader.getString(index: 6)!
+        weeksOnChart = reader.getString(index: 6)!
       }
 
       if !reader.isDBNull(index: 7) {
@@ -348,7 +348,7 @@ public class ChartEntry : NSObject {
       }
     }
     
-    Modified = false
+    modified = false
     
   }
 

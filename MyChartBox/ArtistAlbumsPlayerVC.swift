@@ -19,7 +19,7 @@ class ArtistAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDel
 
   private var artistChartListing : [ArtistCollectionChartListing] = []
   
-  private var collectionTableViewDS = CollectionTableViewDS(chartType: .Albums)
+  private var collectionTableViewDS = CollectionTableViewDS(chartType: .albums)
   
   private var playList : [MusicAlbum] = []
   
@@ -132,7 +132,7 @@ class ArtistAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDel
   
   private func reloadMainList() {
     
-    artistChartListing = collection!.ArtistChartListings(chartType: .Albums)
+    artistChartListing = collection!.ArtistChartListings(chartType: .albums)
     collectionTableViewDS.chartEntries = artistChartListing
     collectionTableView.reloadData()
     

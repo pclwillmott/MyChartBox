@@ -165,10 +165,6 @@ class PlayCount : NSObject {
       return PlayCount(year: fromYear, chartId: chartId)
     }
     
-    for year in fromYear ... toYear {
-      let _ = PlayCount(year: year, chartId: chartId)
-    }
-    
     let min = minimumPlayCount(fromYear: fromYear, toYear: toYear, chartId: chartId)
     
     repeat {

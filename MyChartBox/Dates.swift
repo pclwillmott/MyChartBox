@@ -7,7 +7,7 @@
 //
 
 import Foundation
-
+/*
 public func jdFromDate(date : Date) -> Double {
     let JD_JAN_1_1970_0000GMT = 2440587.5
     return JD_JAN_1_1970_0000GMT + date.timeIntervalSince1970 / 86400
@@ -72,7 +72,11 @@ public func chartDate(chartId:Int, week: Int) -> Date {
       dayOfWeek = n.1
     }
     let jd = jdFromDate(date: td) - Double(7 + DayOfWeek.Tuesday.rawValue - dayOfWeek.rawValue)
-    return dateFromJd(jd: jd)
+    let eric = dateFromJd(jd: jd)
+    
+//    print("\(eric)")
+    
+    return eric
 
   }
   else {
@@ -98,7 +102,7 @@ public func chartDate(chartId:Int, week: Int) -> Date {
 
   }
 }
-
+*/
 public struct MyChartEntry : Codable {
   let chartDate : String?
   let chartId : String?
@@ -137,8 +141,6 @@ public func latestDate(chartId:Int) -> [MyChartEntry] {
   
   cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ID)", value: chartId)
 
-  var lastDate = ""
-
   if let reader = cmd.executeReader() {
 
     while reader.read() {
@@ -174,7 +176,7 @@ public func latestDate(chartId:Int) -> [MyChartEntry] {
 
 }
 
-public func entryCount(chartId:Int, date:Date) -> Int {
+public func entryCount(chartType:ChartType, date:Date) -> Int {
   
   let conn = Database.getConnection()
 
@@ -192,7 +194,7 @@ public func entryCount(chartId:Int, date:Date) -> Int {
   cmd.commandText = "SELECT COUNT([\(CHART_ENTRY.CHART_ENTRY_ID)]) AS NUM FROM [\(TABLE.CHART_ENTRY)] WHERE [\(CHART_ENTRY.CHART_DATE)] = @\(CHART_ENTRY.CHART_DATE)  AND [\(CHART_ENTRY.CHART_ID)] = @\(CHART_ENTRY.CHART_ID)"
   
   cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_DATE)", value: date)
-  cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ID)", value: chartId)
+  cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ID)", value: chartType.rawValue)
 
   if let reader = cmd.executeReader() {
     
@@ -276,7 +278,7 @@ public func isLeapYear(_ year: Int) -> Bool {
   return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)
 }
 
-private func setRanges() {
+public func setRanges() {
 
   guard ranges.isEmpty else {
     return
@@ -310,7 +312,7 @@ private func setRanges() {
 
 private var specialDates : [(start:Date, end:Date)] = []
 
-private func setSpecialDates()
+public func setSpecialDates()
 {
   guard specialDates.isEmpty else {
     return
@@ -341,7 +343,7 @@ extension Calendar {
     let fromDate = startOfDay(for: from)
     let toDate = startOfDay(for: to)
     let numberOfDays = dateComponents([.day], from: fromDate, to: toDate)
-    return Int(Double(numberOfDays.day! + 1) / 7.0 + 0.5)
+    return Int(Double(numberOfDays.day!) / 7.0)
   }
   
 }
@@ -350,6 +352,52 @@ public func chartNumber(date:Date) -> Int? {
   
   setRanges()
   
+  guard date >= ranges[0].start else {
+    return nil
+  }
+  
+  var result = 0
+  var index = 0
+  
+  while index < ranges.count, let end = ranges[index].end, end < date, let numberOfWeeks = ranges[index].numberOfWeeks {
+    result += numberOfWeeks
+    index += 1
+  }
+
+  var calendar = Calendar(identifier: .gregorian)
+  calendar.timeZone = utcTimeZone
+
+  result += calendar.numberOfWeeksBetween(ranges[index].start, and: date)
+  
+  return result
+  
+}
+
+public func albumChartNumber(date:Date) -> Int? {
+  
+  var ranges : [(start:Date, end:Date?, numberOfWeeks:Int?)] = []
+
+  let dateFormatter = ISO8601DateFormatter()
+  dateFormatter.timeZone = utcTimeZone
+  
+  let _ranges : [(start:String, end:String?, numberOfWeeks:Int?)] = [
+    ("1956-07-21T00:00:00Z", "2015-07-08T00:00:00Z", 3077),
+    ("2015-07-09T00:00:00Z", nil, nil),
+    ]
+
+  for range in _ranges {
+    
+    let start =  dateFormatter.date(from:range.start)!
+    
+    var end : Date?
+    if let rangeEnd = range.end {
+      end =  dateFormatter.date(from:rangeEnd)
+    }
+    
+    ranges.append((start, end, range.numberOfWeeks))
+
+  }
+
   guard date >= ranges[0].start else {
     return nil
   }
@@ -394,6 +442,50 @@ public func chartPublishDate(chartNumber:Int) -> Date? {
   
 }
 
+public func albumChartPublishDate(chartNumber:Int) -> Date? {
+ 
+  var ranges : [(start:Date, end:Date?, numberOfWeeks:Int?)] = []
+
+  let dateFormatter = ISO8601DateFormatter()
+  dateFormatter.timeZone = utcTimeZone
+  
+  let _ranges : [(start:String, end:String?, numberOfWeeks:Int?)] = [
+    ("1956-07-21T00:00:00Z", "2015-07-08T00:00:00Z", 3077),
+    ("2015-07-09T00:00:00Z", nil, nil),
+    ]
+
+  for range in _ranges {
+    
+    let start =  dateFormatter.date(from:range.start)!
+    
+    var end : Date?
+    if let rangeEnd = range.end {
+      end =  dateFormatter.date(from:rangeEnd)
+    }
+    
+    ranges.append((start, end, range.numberOfWeeks))
+
+  }
+
+  guard chartNumber >= 0 else {
+    return nil
+  }
+  
+  var temp = chartNumber
+  var index = 0
+  
+  while index < ranges.count, let numberOfWeeks = ranges[index].numberOfWeeks, temp >= numberOfWeeks {
+    temp -= numberOfWeeks
+    index += 1
+  }
+  
+  var calendar = Calendar(identifier: .gregorian)
+  calendar.timeZone = utcTimeZone
+
+  return calendar.date(byAdding: .day, value: temp * 7 + 1, to: calendar.startOfDay(for:  ranges[index].start))
+  
+}
+
 public func chartStartDate(chartNumber:Int) -> Date? {
   
   setRanges()
@@ -417,11 +509,31 @@ public func chartStartDate(chartNumber:Int) -> Date? {
 
 }
 
-public func chartEndDate(chartNumber:Int) -> Date? {
+public func albumChartStartDate(chartNumber:Int) -> Date? {
   
-  setRanges()
-  setSpecialDates()
+  var ranges : [(start:Date, end:Date?, numberOfWeeks:Int?)] = []
+
+  let dateFormatter = ISO8601DateFormatter()
+  dateFormatter.timeZone = utcTimeZone
   
+  let _ranges : [(start:String, end:String?, numberOfWeeks:Int?)] = [
+    ("1956-07-21T00:00:00Z", "2015-07-08T00:00:00Z", 3077),
+    ("2015-07-09T00:00:00Z", nil, nil),
+    ]
+
+  for range in _ranges {
+    
+    let start =  dateFormatter.date(from:range.start)!
+    
+    var end : Date?
+    if let rangeEnd = range.end {
+      end =  dateFormatter.date(from:rangeEnd)
+    }
+    
+    ranges.append((start, end, range.numberOfWeeks))
+
+  }
+
   guard chartNumber >= 0 else {
     return nil
   }
@@ -437,7 +549,48 @@ public func chartEndDate(chartNumber:Int) -> Date? {
   var calendar = Calendar(identifier: .gregorian)
   calendar.timeZone = utcTimeZone
 
-  var result = calendar.date(byAdding: .day, value: temp * 7, to: calendar.startOfDay(for:  ranges[index].start))!
+  return calendar.date(byAdding: .day, value: temp * 7, to: calendar.startOfDay(for:  ranges[index].start))
+
+}
+
+public func chartEndDate(chartNumber:Int) -> Date? {
+  
+  setRanges()
+  
+  guard chartNumber >= 0 else {
+    return nil
+  }
+  
+  var specialDates : [(start:Date, end:Date)] = []
+
+  let dateFormatter = ISO8601DateFormatter()
+  dateFormatter.timeZone = TimeZone(identifier: "UTC")
+  
+  let _specialDates : [(start:String, end:String)] = [
+    ("1960-03-03T00:00:00Z", "1960-03-08T00:00:00Z"),
+    ("1967-06-28T00:00:00Z", "1967-07-03T00:00:00Z"),
+    ("1969-07-29T00:00:00Z", "1969-08-01T00:00:00Z"),
+    ("2015-07-04T00:00:00Z", "2015-07-08T00:00:00Z"),
+  ]
+  
+  for specialDate in _specialDates {
+    let start =  dateFormatter.date(from:specialDate.start)!
+    let end =  dateFormatter.date(from:specialDate.end)!
+    specialDates.append((start, end))
+  }
+
+  var temp = chartNumber
+  var index = 0
+  
+  while index < ranges.count, let numberOfWeeks = ranges[index].numberOfWeeks, temp >= numberOfWeeks {
+    temp -= numberOfWeeks
+    index += 1
+  }
+  
+  var calendar = Calendar(identifier: .gregorian)
+  calendar.timeZone = utcTimeZone
+
+  let result = calendar.date(byAdding: .day, value: temp * 7, to: calendar.startOfDay(for:  ranges[index].start))!
   
   for specialDate in specialDates {
     if specialDate.start == result {
@@ -449,6 +602,69 @@ public func chartEndDate(chartNumber:Int) -> Date? {
   
 }
 
+public func albumChartEndDate(chartNumber:Int) -> Date? {
+  
+  var ranges : [(start:Date, end:Date?, numberOfWeeks:Int?)] = []
+
+  let dateFormatter = ISO8601DateFormatter()
+  dateFormatter.timeZone = utcTimeZone
+  
+  let _ranges : [(start:String, end:String?, numberOfWeeks:Int?)] = [
+    ("1956-07-21T00:00:00Z", "2015-07-08T00:00:00Z", 3077),
+    ("2015-07-09T00:00:00Z", nil, nil),
+    ]
+
+  for range in _ranges {
+    
+    let start =  dateFormatter.date(from:range.start)!
+    
+    var end : Date?
+    if let rangeEnd = range.end {
+      end =  dateFormatter.date(from:rangeEnd)
+    }
+    
+    ranges.append((start, end, range.numberOfWeeks))
+
+  }
+
+  guard chartNumber >= 0 else {
+    return nil
+  }
+  
+  var specialDates : [(start:Date, end:Date)] = []
+
+  let _specialDates : [(start:String, end:String)] = [
+    ("2015-07-04T00:00:00Z", "2015-07-08T00:00:00Z"),
+  ]
+  
+  for specialDate in _specialDates {
+    let start =  dateFormatter.date(from:specialDate.start)!
+    let end =  dateFormatter.date(from:specialDate.end)!
+    specialDates.append((start, end))
+  }
+
+  var temp = chartNumber
+  var index = 0
+  
+  while index < ranges.count, let numberOfWeeks = ranges[index].numberOfWeeks, temp >= numberOfWeeks {
+    temp -= numberOfWeeks
+    index += 1
+  }
+  
+  var calendar = Calendar(identifier: .gregorian)
+  calendar.timeZone = utcTimeZone
+
+  let result = calendar.date(byAdding: .day, value: temp * 7, to: calendar.startOfDay(for:  ranges[index].start))!
+  
+  for specialDate in specialDates {
+    if specialDate.start == result {
+      return specialDate.end
+    }
+  }
+  
+  return calendar.date(byAdding: .day, value: 6, to: result)!
+  
+}
 public func newChartDate(localDate:Date, year:Int) -> Date? {
 
   let formatter = DateFormatter()
@@ -482,10 +698,44 @@ public func newChartDate(localDate:Date, year:Int) -> Date? {
 
   let newBase = dateFormatter.date(from:"\(year)-01-01T00:00:00Z")!
   
+  let minDate = dateFormatter.date(from:"1952-11-13T00:00:00Z")!
+
   var calendar = Calendar(identifier: .gregorian)
   calendar.timeZone = utcTimeZone
 
-  return calendar.date(byAdding: .day, value: dayOffset, to: newBase)
+  let newDate = calendar.date(byAdding: .day, value: dayOffset, to: newBase)!
+  
+  let maxDate = chartEndDate(chartNumber: lastPublishedChart())!
+  
+  return newDate < minDate ? nil : newDate > maxDate ? nil : newDate
+  
+}
+
+public func lastPublishedChart() -> Int {
+
+  let date = normalizeDate(localDate: Date())
+  
+  var chartNumber = chartNumber(date: date)!
+  
+  if chartEndDate(chartNumber: chartNumber)! >= date {
+    chartNumber -= 1
+  }
+  
+  return chartNumber
+  
+}
+
+public func lastPublishedAlbumChart() -> Int {
+
+  let date = normalizeDate(localDate: Date())
+  
+  var chartNumber = albumChartNumber(date: date)!
+  
+  if albumChartEndDate(chartNumber: chartNumber)! >= date {
+    chartNumber -= 1
+  }
+  
+  return chartNumber
   
 }
 

@@ -214,7 +214,7 @@ class AssociateVC: NSViewController, NSSearchFieldDelegate {
           artist.links += ", "
         }
         let chartArtist = sources[index]
-        artist.links += "\(chartArtist.ArtistId)"
+        artist.links += "\(chartArtist.artistId)"
       }
       artist.Save()
       refreshDests()
@@ -236,7 +236,7 @@ class AssociateVC: NSViewController, NSSearchFieldDelegate {
           if !artist.links.isEmpty {
             artist.links += ", "
           }
-          artist.links += "\(dests[index].ArtistId)"
+          artist.links += "\(dests[index].artistId)"
         }
       }
       artist.Save()

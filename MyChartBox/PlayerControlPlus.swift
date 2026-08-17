@@ -197,6 +197,10 @@ class PlayerControlPlus : PlayerControl, AVAudioPlayerDelegate, AVSpeechSynthesi
   
   private func startPlayer() {
 
+    guard playList.count > 0 else {
+      return
+    }
+    
     if !initPlayIndexDone {
       playIndex = _startPosition == .first ? 0 : playList.count - 1
       initPlayIndexDone = true

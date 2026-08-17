@@ -76,15 +76,15 @@ public class CollectionTableViewDS : NSObject, NSTableViewDataSource, NSTableVie
       cellIdentifier = CellIdentifiers.PositionFlagCell
     }
     else if tableColumn == tableView.tableColumns[2] {
-      text = item.chartListing.sides[item.index].UKChartTitleClean
+      text = item.chartListing.sides[item.index].ukChartTitleClean
       cellIdentifier = CellIdentifiers.SongTitleCell
     }
     else if tableColumn == tableView.tableColumns[3] {
-      text = item.chartListing.LabelObj!.UKChartName
+      text = item.chartListing.labelObj!.ukChartName
       cellIdentifier = CellIdentifiers.LabelCell
     }
     else if tableColumn == tableView.tableColumns[4] {
-      text = item.chartListing.CatalogueNumber
+      text = item.chartListing.catalogueNumber
       cellIdentifier = CellIdentifiers.CatalogueNumberCell
       tableColumn?.width = 100
     }
@@ -104,7 +104,7 @@ public class CollectionTableViewDS : NSObject, NSTableViewDataSource, NSTableVie
       if let cell = tableView.makeView(withIdentifier:
       NSUserInterfaceItemIdentifier(rawValue: cellIdentifier), owner: nil) as? NSButton {
        
-        let exists = chartType == .Singles ? item.chartListing.bestTrack(index: item.index) != nil : item.chartListing.bestAlbum() != nil
+        let exists = chartType == .singles ? item.chartListing.bestTrack(index: item.index) != nil : item.chartListing.bestAlbum() != nil
         if !exists {
           cell.title = "Find"
         }

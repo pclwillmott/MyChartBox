@@ -33,9 +33,9 @@ class SelectOverrideVC: NSViewController, NSTextFieldDelegate, AVAudioPlayerDele
     
     if let listing = chartListing {
       
-      if listing.ProductType == "SINGLE" {
-        lblTitle.stringValue = listing.sides[sideIndex].UKChartTitle
-        lblArtist.stringValue = listing.ArtistObj.UKChartName
+      if listing.productType == "SINGLE" {
+        lblTitle.stringValue = listing.sides[sideIndex].ukChartTitle
+        lblArtist.stringValue = listing.artistObj.ukChartName
         txtArtist.stringValue = lblArtist.stringValue
         txtArtist.stringValue = normalizeArtistName(name: lblArtist.stringValue) ?? ""
         txtTrack.stringValue = lblTitle.stringValue.uppercased()
@@ -68,8 +68,8 @@ class SelectOverrideVC: NSViewController, NSTextFieldDelegate, AVAudioPlayerDele
 
       }
       else {
-        lblTitle.stringValue = listing.UKChartTitle
-        lblArtist.stringValue = listing.ArtistObj.UKChartName
+        lblTitle.stringValue = listing.ukChartTitle
+        lblArtist.stringValue = listing.artistObj.ukChartName
         txtArtist.stringValue = normalizeArtistName(name: lblArtist.stringValue) ?? ""
         txtTrack.stringValue = lblTitle.stringValue.uppercased()
 
@@ -165,7 +165,7 @@ class SelectOverrideVC: NSViewController, NSTextFieldDelegate, AVAudioPlayerDele
       refreshArtists(artist: txtArtist.stringValue)
     }
     else if artistTableView.selectedRow != -1 {
-      if chartListing!.ProductType == "SINGLE" {
+      if chartListing!.productType == "SINGLE" {
         refreshTracks(artist: artists[artistTableView.selectedRow], track: txtTrack.stringValue)
       }
       else {
@@ -180,7 +180,7 @@ class SelectOverrideVC: NSViewController, NSTextFieldDelegate, AVAudioPlayerDele
   
   @IBAction func artistAction(_ sender: NSTableView) {
     if sender.selectedRow != -1 {
-      if chartListing!.ProductType == "SINGLE" {
+      if chartListing!.productType == "SINGLE" {
         refreshTracks(artist: artists[sender.selectedRow], track: txtTrack.stringValue)
       }
       else {
@@ -194,7 +194,7 @@ class SelectOverrideVC: NSViewController, NSTextFieldDelegate, AVAudioPlayerDele
     btnSelect.isEnabled = true
     btnPlay.isEnabled = true
     if trackTableView.selectedRow != -1 {
-      if chartListing!.ProductType == "SINGLE" {
+      if chartListing!.productType == "SINGLE" {
         let track = tracks[trackTableView.selectedRow]
         albumName.stringValue = track.albumInfo
       }
@@ -259,7 +259,7 @@ class SelectOverrideVC: NSViewController, NSTextFieldDelegate, AVAudioPlayerDele
   
   @IBAction func trackAction(_ sender: NSTextField) {
     if artistTableView.selectedRow != -1 {
-      if chartListing!.ProductType == "SINGLE" {
+      if chartListing!.productType == "SINGLE" {
         refreshTracks(artist: artists[artistTableView.selectedRow], track: sender.stringValue)
       }
       else {
@@ -280,7 +280,7 @@ class SelectOverrideVC: NSViewController, NSTextFieldDelegate, AVAudioPlayerDele
   @IBAction func allTracksClick(_ sender: NSButton) {
     txtTrack.stringValue = ""
     if artistTableView.selectedRow != -1 {
-      if chartListing!.ProductType == "SINGLE" {
+      if chartListing!.productType == "SINGLE" {
         refreshTracks(artist: artists[artistTableView.selectedRow], track: txtTrack.stringValue)
       }
       else {
@@ -296,7 +296,7 @@ class SelectOverrideVC: NSViewController, NSTextFieldDelegate, AVAudioPlayerDele
     let commands = [
       
       "DELETE FROM [\(TABLE.TRACK_OVERRIDE)] " +
-      "WHERE [\(TRACK_OVERRIDE.CHART_LISTING_ID)] = \(chartListing!.ChartListingId) AND " +
+      "WHERE [\(TRACK_OVERRIDE.CHART_LISTING_ID)] = \(chartListing!.chartListingId) AND " +
       "[\(TRACK_OVERRIDE.SIDE_INDEX)] = \(sideIndex)",
     ]
     
@@ -333,7 +333,7 @@ class SelectOverrideVC: NSViewController, NSTextFieldDelegate, AVAudioPlayerDele
     cmd.commandText = sql
       
     cmd.parameters.addWithValue(key: "@\(TRACK_OVERRIDE.TRACK_OVERRIDE_ID)", value: Database.nextCode(tableName: TABLE.TRACK_OVERRIDE, primaryKey: TRACK_OVERRIDE.TRACK_OVERRIDE_ID)!)
-    cmd.parameters.addWithValue(key: "@\(TRACK_OVERRIDE.CHART_LISTING_ID)", value: chartListing!.ChartListingId)
+    cmd.parameters.addWithValue(key: "@\(TRACK_OVERRIDE.CHART_LISTING_ID)", value: chartListing!.chartListingId)
     cmd.parameters.addWithValue(key: "@\(TRACK_OVERRIDE.SIDE_INDEX)", value: sideIndex)
 
     _ = cmd.executeNonQuery()
@@ -350,14 +350,14 @@ class SelectOverrideVC: NSViewController, NSTextFieldDelegate, AVAudioPlayerDele
     
     if trackTableView.selectedRow != -1 {
 
-      if chartListing!.ProductType == "SINGLE" {
+      if chartListing!.productType == "SINGLE" {
         
         let track = tracks[trackTableView.selectedRow]
         
         let commands = [
           
           "DELETE FROM [\(TABLE.TRACK_OVERRIDE)] " +
-          "WHERE [\(TRACK_OVERRIDE.CHART_LISTING_ID)] = \(chartListing!.ChartListingId) AND " +
+          "WHERE [\(TRACK_OVERRIDE.CHART_LISTING_ID)] = \(chartListing!.chartListingId) AND " +
           "[\(TRACK_OVERRIDE.SIDE_INDEX)] = \(sideIndex)",
         ]
         
@@ -393,7 +393,7 @@ class SelectOverrideVC: NSViewController, NSTextFieldDelegate, AVAudioPlayerDele
         cmd.commandText = sql
         
         cmd.parameters.addWithValue(key: "@\(TRACK_OVERRIDE.TRACK_OVERRIDE_ID)", value: Database.nextCode(tableName: TABLE.TRACK_OVERRIDE, primaryKey: TRACK_OVERRIDE.TRACK_OVERRIDE_ID)!)
-        cmd.parameters.addWithValue(key: "@\(TRACK_OVERRIDE.CHART_LISTING_ID)", value: chartListing!.ChartListingId)
+        cmd.parameters.addWithValue(key: "@\(TRACK_OVERRIDE.CHART_LISTING_ID)", value: chartListing!.chartListingId)
         cmd.parameters.addWithValue(key: "@\(TRACK_OVERRIDE.SIDE_INDEX)", value: sideIndex)
         cmd.parameters.addWithValue(key: "@\(TRACK_OVERRIDE.MUSIC_PID)", value: track.persistentID)
 
@@ -412,7 +412,7 @@ class SelectOverrideVC: NSViewController, NSTextFieldDelegate, AVAudioPlayerDele
         let commands = [
           
           "DELETE FROM [\(TABLE.TRACK_OVERRIDE)] " +
-          "WHERE [\(TRACK_OVERRIDE.CHART_LISTING_ID)] = \(chartListing!.ChartListingId) AND " +
+          "WHERE [\(TRACK_OVERRIDE.CHART_LISTING_ID)] = \(chartListing!.chartListingId) AND " +
           "[\(TRACK_OVERRIDE.SIDE_INDEX)] = 1",
         ]
         
@@ -448,7 +448,7 @@ class SelectOverrideVC: NSViewController, NSTextFieldDelegate, AVAudioPlayerDele
         cmd.commandText = sql
         
         cmd.parameters.addWithValue(key: "@\(TRACK_OVERRIDE.TRACK_OVERRIDE_ID)", value: Database.nextCode(tableName: TABLE.TRACK_OVERRIDE, primaryKey: TRACK_OVERRIDE.TRACK_OVERRIDE_ID)!)
-        cmd.parameters.addWithValue(key: "@\(TRACK_OVERRIDE.CHART_LISTING_ID)", value: chartListing!.ChartListingId)
+        cmd.parameters.addWithValue(key: "@\(TRACK_OVERRIDE.CHART_LISTING_ID)", value: chartListing!.chartListingId)
         cmd.parameters.addWithValue(key: "@\(TRACK_OVERRIDE.SIDE_INDEX)", value: 1)
         cmd.parameters.addWithValue(key: "@\(TRACK_OVERRIDE.MUSIC_PID)", value: album.persistentID)
 

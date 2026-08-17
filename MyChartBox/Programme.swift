@@ -14,6 +14,10 @@ public class Programme : NSObject {
   
   public var dateOfChart : Date
   
+  public var chartNumb : Int
+  
+  public var chartType : ChartType
+  
   private var programmeMode : ProgrammeMode = .All
   
   public var dateString : String {
@@ -65,48 +69,42 @@ public class Programme : NSObject {
   }
 
   public var chartDates : String {
-    get {
       
-      var calendar = Calendar.init(identifier: Calendar.Identifier.gregorian)
-      calendar.timeZone = TimeZone(abbreviation: "UTC")!
-      
-      let df = DateFormatter()
-      df.calendar = calendar
-      df.dateStyle = .medium
-      df.timeStyle = .none
-      df.timeZone = TimeZone(abbreviation: "UTC")!
+    var calendar = Calendar.init(identifier: Calendar.Identifier.gregorian)
+    calendar.timeZone = TimeZone(identifier: "UTC")!
+    
+    let df = DateFormatter()
+    df.calendar = calendar
+    df.dateStyle = .medium
+    df.timeStyle = .none
+    df.timeZone = TimeZone(identifier: "UTC")!
 
-      return ("\(df.string(from: dateOfChart)) - \(df.string(from: dateOfChart.addingTimeInterval(86400 * 6)))").uppercased()
-    }
+    let startDate = chartType == .singles ? chartStartDate(chartNumber: chartNumb)! : albumChartStartDate(chartNumber: chartNumb)!
+    
+    let endDate = chartType == .singles ? chartEndDate(chartNumber: chartNumb)! : albumChartEndDate(chartNumber: chartNumb)!
+    
+    return ("\(df.string(from: startDate)) - \(df.string(from: endDate)) (#\(chartNumb))").uppercased()
+    
   }
 
   init(isSinglesMode:Bool, date:Date, minPosition:Int) {
     
-    let chartId = isSinglesMode ? 1 : 2
-    
-    let y = date.timeIntervalSince1970 / 86400
-    
-    let dx = Date(timeIntervalSince1970: y * 86400)
-    
-    var week = weekFromDate(chartId:chartId, date: dx)
+    self.chartType = isSinglesMode ? .singles : .albums
 
-    dateOfChart = chartDate(chartId:chartId, week: week )
-
-    while dx.timeIntervalSince1970 > dateOfChart.timeIntervalSince1970 + 86400 * 7 {
-      week += 1
-      dateOfChart = chartDate(chartId:chartId, week: week )
-    }
+    self.chartNumb = isSinglesMode ? chartNumber(date: date)! : albumChartNumber(date: date)!
+    
+    dateOfChart = isSinglesMode ? chartPublishDate(chartNumber: chartNumb)! : albumChartPublishDate(chartNumber: chartNumb)!
     
     super.init()
     
     // Download chart if not already cached. Charts are cached to avoid
     // unnecessary downloads, and to allow offline operation.
     
-    if entryCount(chartId:chartId, date: dateOfChart) == 0 {
-      getChart(chartId: chartId, date: dateOfChart)
+    if entryCount(chartType:chartType, date: dateOfChart) == 0 {
+      getChart(chartType: chartType, date: dateOfChart)
     }
 
-    if entryCount(chartId:chartId, date: dateOfChart) == 0 {
+    if entryCount(chartType:chartType, date: dateOfChart) == 0 {
       print("no chart found")
       return
     }
@@ -142,7 +140,7 @@ public class Programme : NSObject {
       "ORDER BY CAST(\(CHART_ENTRY.POSITION) AS INTEGER)"
 
     cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_DATE)", value: dateOfChart)
-    cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ID)", value: chartId)
+    cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ID)", value: chartType.rawValue)
 
     if let reader = cmd.executeReader() {
       
@@ -152,7 +150,7 @@ public class Programme : NSObject {
          var index = 0
          for _ in masterEntry.chartListing.sides {
            let entry = ChartEntry(reader:reader)
-           entry.Index = index
+           entry.index = index
            chartEntries.append(entry)
            index += 1
          }

@@ -8,7 +8,7 @@
 
 import Foundation
 
-func getChart(chartId:Int, date:Date) {
+func getChart(chartType:ChartType, date:Date) {
 
   // Build web page url.
     
@@ -19,7 +19,7 @@ func getChart(chartId:Int, date:Date) {
   let day   = calendar.component(.day,   from: date)
   
   var fn = ""
-  if chartId == 2 {
+  if chartType == .albums {
     fn = String(format:"https://www.officialcharts.com/charts/albums-chart/%04d%02d%02d/7502/", year, month, day)
   }
   else {
@@ -30,8 +30,8 @@ func getChart(chartId:Int, date:Date) {
     
   if let url = URL(string: fn) {
     do {
-      let contents = try String(contentsOf: url)
-      decodePage(chartId:chartId, input: contents, chartDate: date)
+      let contents = try String(contentsOf: url, encoding: .utf8)
+      decodePage(chartType: chartType, input: contents, chartDate: date)
     }
     catch {
       print("contents could not be loaded")
@@ -135,7 +135,7 @@ public func decode2024() {
   if let url = URL(string: fn) {
     do {
    //   let contents = try String(contentsOf: url)
-      let contents = try String(contentsOfFile: fn)
+      let contents = try String(contentsOfFile: fn, encoding: .utf8)
       let start = Date.timeIntervalSinceReferenceDate
       decodePage2024(input:contents)
       print(Date.timeIntervalSinceReferenceDate - start)
@@ -535,7 +535,7 @@ public func decodePage2024(input:String) {
 */
 }
 
-func decodePage(chartId:Int, input:String, chartDate:Date) {
+func decodePage(chartType:ChartType, input:String, chartDate:Date) {
     
   let start_tags : [String] =
   [
@@ -612,12 +612,13 @@ func decodePage(chartId:Int, input:String, chartDate:Date) {
             title = String(title.prefix(title.count)).replacingOccurrences(of: "&#39;", with: "'")
             label = String(label.prefix(label.count)).replacingOccurrences(of: "&amp;", with: "&")
             label = String(label.prefix(label.count)).replacingOccurrences(of: "&#39;", with: "'")
-            let chartObj = Chart(chartId: chartId)
+            let chartObj = Chart(chartType: chartType)
             let artistObj = Artist(ukChartName: artist)
             let labelObj = Label(ukChartName: label)
-            let chartListingObj = ChartListing(chartId: chartObj.chartId, artistId: artistObj.ArtistId, ukChartTitle: title, labelId: labelObj.LabelId, catalogueNumber: number.0, productType: number.1)
-            let chartEntryObj = ChartEntry(chartListingId: chartListingObj.ChartListingId, chartDate: chartDate, position: position, lastPosition: last_position, highestPosition: peak, weeksOnChart: weeks)
-            print("\(chartEntryObj.ChartEntryId) \"\(artistObj.ArtistName)\" \"\(chartListingObj.UKChartTitle)\" \"\(labelObj.UKChartName)\" \"\(chartListingObj.CatalogueNumber)\" \"\(chartEntryObj.ChartDate)\" \"\(chartEntryObj.Position)\"")
+            let chartListingObj = ChartListing(chartType: chartObj.chartType, artistId: artistObj.artistId, ukChartTitle: title, labelId: labelObj.labelId, catalogueNumber: number.0, productType: number.1)
+            let chartEntryObj = ChartEntry(chartListingId: chartListingObj.chartListingId, chartDate: chartDate, position: position, lastPosition: last_position, highestPosition: peak, weeksOnChart: weeks)
+            
+            
           case 6:
             activeTag = tag_index
             nextLine = true

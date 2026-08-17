@@ -40,45 +40,45 @@ public class MainTableViewDS : NSObject, NSTableViewDataSource, NSTableViewDeleg
 
     let item = chartEntries[row]
 
-    let isSinglesMode = item.chartListing.ProductType == "SINGLE"
+    let isSinglesMode = item.chartListing.productType == "SINGLE"
     
     if tableColumn == tableView.tableColumns[0] {
-      text = item.Position
+      text = item.position
       cellIdentifier = CellIdentifiers.PositionCell
       tableColumn?.width = 60
     }
     else if tableColumn == tableView.tableColumns[1] {
-      text = item.LastPosition
+      text = item.lastPosition
       cellIdentifier = CellIdentifiers.PreviousCell
       tableColumn?.width = 80
     }
     else if tableColumn == tableView.tableColumns[2] {
-      text = item.chartListing.ArtistObj.ArtistName
+      text = item.chartListing.artistObj.artistName
       cellIdentifier = CellIdentifiers.ArtistCell
       tableColumn?.width = 300
     }
     else if tableColumn == tableView.tableColumns[3] {
       if isSinglesMode {
-        text = item.chartListing.sides[item.Index].UKChartTitle
+        text = item.chartListing.sides[item.index].ukChartTitle
       }
       else {
-        text = item.chartListing.UKChartTitle
+        text = item.chartListing.ukChartTitle
       }
       cellIdentifier = CellIdentifiers.SongCell
       tableColumn?.width = 300
     }
     else if tableColumn == tableView.tableColumns[4] {
-      text = item.HighestPosition
+      text = item.highestPosition
       cellIdentifier = CellIdentifiers.PeakPosCell
       tableColumn?.width = 60
     }
     else if tableColumn == tableView.tableColumns[5] {
-      text = item.WeeksOnChart
+      text = item.weeksOnChart
       cellIdentifier = CellIdentifiers.WOCCell
       tableColumn?.width = 80
     }
     else if tableColumn == tableView.tableColumns[6] {
-      text = item.WeeksOnChart
+      text = item.weeksOnChart
       cellIdentifier = CellIdentifiers.OverrideCell
       tableColumn?.width = 100
     }

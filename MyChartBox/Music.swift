@@ -23,7 +23,7 @@ public class Music {
       library = try ITLibrary(apiVersion: "1.0")
     } catch
     {
-      print("Error reading iTunes Library")
+      print("Error reading iTunes Library \(error)")
       return nil
     }
 

@@ -105,8 +105,8 @@ class DJ : NSObject, AVAudioPlayerDelegate, AVSpeechSynthesizerDelegate {
       playerQueue[0].play()
       startMeters()
       if let entry = itemQueue[0].chartEntry {
-        let pos = (entry.Position == "") ? "" : "\(entry.Position) - "
-        let message = "\(pos)\(entry.chartListing.ArtistObj.ArtistName) - \(entry.chartListing.sides[entry.Index].UKChartTitle)"
+        let pos = (entry.position == "") ? "" : "\(entry.position) - "
+        let message = "\(pos)\(entry.chartListing.artistObj.artistName) - \(entry.chartListing.sides[entry.index].ukChartTitle)"
         delegate?.djNowPlaying(sender: self, message: message, index: itemQueue[0].index)
       }
     }

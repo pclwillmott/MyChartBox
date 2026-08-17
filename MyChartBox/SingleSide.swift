@@ -15,7 +15,7 @@ public class SingleSide : NSObject {
   private var _artistId        : Int = -1
   private var _ukChartTitle    : String = ""
 
-  public var ArtistId : Int {
+  public var artistId : Int {
     get {
       return _artistId
     }
@@ -24,7 +24,7 @@ public class SingleSide : NSObject {
     }
   }
   
-  public var UKChartTitle : String {
+  public var ukChartTitle : String {
     get {
       return _ukChartTitle
     }
@@ -33,7 +33,7 @@ public class SingleSide : NSObject {
     }
   }
   
-  var UKChartTitleClean : String {
+  var ukChartTitleClean : String {
     get {
       var temp = ""
       var inSeq = false
@@ -54,12 +54,12 @@ public class SingleSide : NSObject {
     }
   }
 
-  public var ArtistObj : Artist {
+  public var artistObj : Artist {
     get {
       if let artist = _artist {
         return artist
       }
-      _artist = Artist(artistId: ArtistId)
+      _artist = Artist(artistId: artistId)
       return _artist!
     }
   }
@@ -69,7 +69,7 @@ public class SingleSide : NSObject {
       
        if _musicTracks.count == 0 {
 
-         let matches = musicLibrary.find(artistName: ArtistObj.UKChartName, trackName: UKChartTitle)
+         let matches = musicLibrary.find(artistName: artistObj.ukChartName, trackName: ukChartTitle)
         
          for track in matches {
            _musicTracks.append(track)

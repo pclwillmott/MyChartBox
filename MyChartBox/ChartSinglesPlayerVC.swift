@@ -33,11 +33,7 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
 
     cboTop.stringValue = UserDefaults.standard.string(forKey: DEFAULT.TOP_LIMIT) ?? "Top 40"
 
-    let jd = jdFromDate(date: Date())
-    let dt = dateFromJd(jd: jd)
-    
-    datePicker.maxDate = dt
-    datePicker.dateValue = dt
+    datePicker.dateValue = Date()
 
     let announcer = UserDefaults.standard.bool(forKey: DEFAULT.ANNOUNCER)
     chkAnnounceSongs.state = (announcer) ? .on : .off
@@ -92,19 +88,19 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
 
     for chartListing in programme.chartEntries {
       
-      let reentry = chartListing.chartListing.UKChartTitle.contains("{") && chartListing.chartListing.UKChartTitle.contains("}")
+      let reentry = chartListing.chartListing.ukChartTitle.contains("{") && chartListing.chartListing.ukChartTitle.contains("}")
       
       if let track = chartListing.bestTrack {
 
         let entry = chartListing.chartListing
         
-        var skip = skipReEntries && (reentry || chartListing.LastPosition.uppercased().trimmingCharacters(in: .whitespacesAndNewlines) == "RE")
+        var skip = skipReEntries && (reentry || chartListing.lastPosition.uppercased().trimmingCharacters(in: .whitespacesAndNewlines) == "RE")
         
         skip = skip || onlyPlayChristmasSongsInDecember && track.isChristmasSong
         
         if !skip {
         
-          let newSong = entry.UKChartTitle  + entry.ArtistObj.UKChartName
+          let newSong = entry.ukChartTitle  + entry.artistObj.ukChartName
           
           var nextMessage : String = ""
           
@@ -112,14 +108,14 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
 
             lastSong = newSong
             
-            let artistName = entry.ArtistObj.ArtistNameClean
-            let title = entry.UKChartTitleClean
-            let position = Int(chartListing.Position)!
-            let lastPosition = Int(chartListing.LastPosition)
+            let artistName = entry.artistObj.artistNameClean
+            let title = entry.ukChartTitleClean
+            let position = Int(chartListing.position)!
+            let lastPosition = Int(chartListing.lastPosition)
             
             if position == 1 {
               
-              if chartListing.LastPosition == "New" {
+              if chartListing.lastPosition == "New" {
                 nextMessage += "Straight in at number one is "
               }
               else {
@@ -129,10 +125,10 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
               nextMessage += "\(artistName) with \(title)! "
               
             }
-            else if chartListing.LastPosition == "Re" {
+            else if chartListing.lastPosition == "Re" {
               nextMessage += "Re-entry at number \(position) for \(artistName), with \(title). "
             }
-            else if chartListing.LastPosition == "New" {
+            else if chartListing.lastPosition == "New" {
               nextMessage += "New entry at number \(position) for \(artistName) with \(title). "
             }
             else if lastPosition! > position {
@@ -158,48 +154,45 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
     
   }
   
-  private func getDate() -> Date {
+  private func getDate() -> Date? {
     
-    var date = datePicker.dateValue
+    let date = datePicker.dateValue
     
     let shuffle = UserDefaults.standard.bool(forKey: DEFAULT.SHUFFLE)
     
     if shuffle {
 
-      var minYear = 1953
-      
-      let shuffleFrom = UserDefaults.standard.string(forKey: DEFAULT.SHUFFLE_FROM) ?? "1953"
-
-      if let f = Int(shuffleFrom) {
-        minYear = f
-      }
+      let minYear = Int(UserDefaults.standard.string(forKey: DEFAULT.SHUFFLE_FROM) ?? "1952")!
       
       var calendar = Calendar.current
       calendar.timeZone = TimeZone(secondsFromGMT: 0)!
       
-      var maxYear  = max(1953, calendar.component(.year, from: date))
+      var maxYear  = max(1952, calendar.component(.year, from: date))
       
       let shuffleTo = UserDefaults.standard.string(forKey: DEFAULT.SHUFFLE_TO) ?? "TODAY"
 
-      if shuffleTo != "TODAY" {
-        if let t = Int(shuffleTo) {
-          maxYear = t
-        }
+      if shuffleTo != "TODAY", let t = Int(shuffleTo) {
+        maxYear = t
       }
       
-      let playCount = PlayCount.lowestRandomYear(fromYear: minYear, toYear: maxYear, chartId: 1)
+      if let playCount = PlayCount2.chartPlayedLeast(baseDate: date, fromYear: minYear, toYear: maxYear, chartId: 1), let newDate = chartPublishDate(chartNumber: playCount.chartNumb) {
+        
+        playCount.incrementPlayCount()
+        
+        return newDate
+        
+      }
 
-      playCount.incrementPlayCount()
-      
-      let month = calendar.component(.month, from: date)
-      let day   = calendar.component(.day,   from: date)
-      let isoDate = String(format: "%04d-%02d-%02dT00:00:00Z", playCount.year, month, day)
-      let dateFormatter = ISO8601DateFormatter()
-      
-      date = dateFormatter.date(from:isoDate)!
+
     }
-    
-    return date
+    else if let chartNumber = chartNumber(date: date), let newDate = chartPublishDate(chartNumber: chartNumber) {
+      
+      return newDate
+      
+    }
+
+    return nil
+
   }
 
   // Public Methods
@@ -234,14 +227,16 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
   }
   
   @IBAction func btnSelectAction(_ sender: NSButton) {
-    setupChart(date: getDate())
+    if let date = getDate() {
+      setupChart(date: date)
+    }
   }
   
   @IBAction func btnFindAction(_ sender: NSButton) {
     let chartEntry = programme.chartEntries[sender.tag]
     let isInPlaylist = chartEntry.bestTrack != nil
     let pid = chartEntry.bestTrack?.persistentID ?? -1
-    selectOverride(chartListing: chartEntry.chartListing, sideIndex: chartEntry.Index)
+    selectOverride(chartListing: chartEntry.chartListing, sideIndex: chartEntry.index)
     tableView.reloadData()
     if isInPlaylist && chartEntry.bestTrack == nil {
       playerControl.remove(at: sender.tag)
@@ -257,7 +252,9 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
   // Chart Player Delegate Functions
   
   func nextChart(sender: PlayerControlPlus) {
-    setupChart(date: getDate())
+    if let date = getDate() {
+      setupChart(date: date)
+    }
   }
   
   func endOfProgramme(sender: PlayerControlPlus) -> Bool {
@@ -281,7 +278,9 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
       }
       
       if result {
-        setupChart(date: getDate())
+        if let date = getDate() {
+          setupChart(date: date)
+        }
       }
       
     }
@@ -304,7 +303,7 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
     var message = "Singles Chart"
     if index != -1 {
       let entry = programme.chartEntries[index]
-      message = "\(entry.Position.trimmingCharacters(in: .whitespacesAndNewlines))  \(entry.chartListing.ArtistObj.ArtistName) - \(entry.chartListing.sides[entry.Index].UKChartTitle)"
+      message = "\(entry.position.trimmingCharacters(in: .whitespacesAndNewlines))  \(entry.chartListing.artistObj.artistName) - \(entry.chartListing.sides[entry.index].ukChartTitle)"
     }
     view.window?.title = message
   }

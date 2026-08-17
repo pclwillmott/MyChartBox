@@ -27,11 +27,7 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
 
     cboTop.stringValue = UserDefaults.standard.string(forKey: DEFAULT.TOP_LIMIT_ALBUMS) ?? "Top 40"
 
-    let jd = jdFromDate(date: Date())
-    let dt = dateFromJd(jd: jd)
-    
-    datePicker.maxDate = dt
-    datePicker.dateValue = dt
+    datePicker.dateValue = Date()
 
     lblChartDates.stringValue = ""
     
@@ -85,7 +81,7 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
     
     let minPosition = limits[cboTop.stringValue] ?? 100
     
-    let programmeMode : ProgrammeMode = minPosition == -1 ? .MaxRuntime : minPosition == -2 ? .TargetTime : .All
+//    let programmeMode : ProgrammeMode = minPosition == -1 ? .MaxRuntime : minPosition == -2 ? .TargetTime : .All
     
     programme = Programme(isSinglesMode:false, date: date, minPosition: minPosition)
     
@@ -430,7 +426,7 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
       }
     }
     let pid = chartEntry.bestAlbum?.persistentID ?? -1
-    selectOverride(chartListing: chartEntry.chartListing, sideIndex: chartEntry.Index)
+    selectOverride(chartListing: chartEntry.chartListing, sideIndex: chartEntry.index)
     tableView.reloadData()
     if isInPlaylist && chartEntry.bestAlbum == nil {
       remove(at: sender.tag)

@@ -43,11 +43,11 @@ class ArtistViewVC: NSViewController, NSTextFieldDelegate, NSWindowDelegate {
         
         if !doneAlready {
           let chartEntry : ChartEntry = ChartEntry()
-          chartEntry.ChartDate = listing.chartEntryDate
-          chartEntry.ChartEntryId = -1
-          chartEntry.ChartListingId = listing.chartListing.ChartListingId
-          chartEntry.HighestPosition = listing.peakPosition
-          chartEntry.Index = listing.index
+          chartEntry.chartDate = listing.chartEntryDate
+          chartEntry.chartEntryId = -1
+          chartEntry.chartListingId = listing.chartListing.chartListingId
+          chartEntry.highestPosition = listing.peakPosition
+          chartEntry.index = listing.index
           dj.addItem(announcement: "", chartEntry: chartEntry, index: playIndex - 1)
           done = true
           nextMessage = ""
@@ -124,7 +124,7 @@ class ArtistViewVC: NSViewController, NSTextFieldDelegate, NSWindowDelegate {
   var collection : ArtistCollection?
   var sourceDS = ChartArtistTableViewDS()
   var destDS = ChartArtistTableViewDS()
-  var collectionTableViewDS = CollectionTableViewDS(chartType: .Singles)
+  var collectionTableViewDS = CollectionTableViewDS(chartType: .singles)
   
   private var sources : [Artist] = []
   private var dests   : [Artist] = []
@@ -296,7 +296,7 @@ class ArtistViewVC: NSViewController, NSTextFieldDelegate, NSWindowDelegate {
   var artistChartListing : [ArtistCollectionChartListing] = []
   
   func reloadMainList() {
-    artistChartListing = collection!.ArtistChartListings(chartType: .Singles)
+    artistChartListing = collection!.ArtistChartListings(chartType: .singles)
     collectionTableViewDS.chartEntries = artistChartListing
     collectionTableView.reloadData()
     changesMade = false

@@ -16,24 +16,25 @@ class PreferencesVC: NSViewController, NSWindowDelegate {
     super.viewDidLoad()
     
     var calendar = Calendar.current
-    calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+    calendar.timeZone = TimeZone(identifier: "UTC")!
+    
     let maxYear  = calendar.component(.year, from: Date())
     
-    cboShuffleTo.addItem(withObjectValue: "TODAY")
-    cboAlbumShuffleTo.addItem(withObjectValue: "TODAY")
-
-    for year in 1953 ... maxYear {
+    for year in 1952 ... maxYear {
       cboShuffleFrom.addItem(withObjectValue: "\(year)")
       cboShuffleTo.addItem(withObjectValue: "\(year)")
-      if year > 1956 {
+      if year >= 1956 {
         cboAlbumShuffleFrom.addItem(withObjectValue: "\(year)")
         cboAlbumShuffleTo.addItem(withObjectValue: "\(year)")
       }
     }
-    
-    cboShuffleFrom.stringValue = UserDefaults.standard.string(forKey: DEFAULT.SHUFFLE_FROM) ?? "1953"
+
+    cboShuffleTo.addItem(withObjectValue: "TODAY")
+    cboAlbumShuffleTo.addItem(withObjectValue: "TODAY")
+
+    cboShuffleFrom.stringValue = UserDefaults.standard.string(forKey: DEFAULT.SHUFFLE_FROM) ?? "1952"
     cboShuffleTo.stringValue = UserDefaults.standard.string(forKey: DEFAULT.SHUFFLE_TO) ?? "TODAY"
-    cboAlbumShuffleFrom.stringValue = UserDefaults.standard.string(forKey: DEFAULT.ALBUM_SHUFFLE_FROM) ?? "1957"
+    cboAlbumShuffleFrom.stringValue = UserDefaults.standard.string(forKey: DEFAULT.ALBUM_SHUFFLE_FROM) ?? "1956"
     cboAlbumShuffleTo.stringValue = UserDefaults.standard.string(forKey: DEFAULT.ALBUM_SHUFFLE_TO) ?? "TODAY"
 
     let maxRuntime = Int32(UserDefaults.standard.integer(forKey: DEFAULT.MAX_RUNTIME))

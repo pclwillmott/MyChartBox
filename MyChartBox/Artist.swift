@@ -16,7 +16,7 @@ public class Artist : NSObject {
   private var _sortName    : String = ""
   private var _modified    : Bool = false
   
-  @objc dynamic public var ArtistId : Int {
+  @objc dynamic public var artistId : Int {
     get {
       return _artistId
     }
@@ -25,12 +25,12 @@ public class Artist : NSObject {
         willChangeValue(forKey: "artistId")
         _artistId = value
         didChangeValue(forKey: "artistId")
-        Modified = true
+        modified = true
       }
     }
   }
   
-  @objc dynamic public var UKChartName : String {
+  @objc dynamic public var ukChartName : String {
     get {
       return _ukChartName
     }
@@ -39,12 +39,12 @@ public class Artist : NSObject {
         willChangeValue(forKey: "ukChartName")
         _ukChartName = value
         didChangeValue(forKey: "ukChartName")
-        Modified = true
+        modified = true
       }
     }
   }
   
-  @objc dynamic public var ArtistName : String {
+  @objc dynamic public var artistName : String {
     get {
       return _artistName
     }
@@ -53,12 +53,12 @@ public class Artist : NSObject {
         willChangeValue(forKey: "artistName")
         _artistName = value
         didChangeValue(forKey: "artistName")
-        Modified = true
+        modified = true
       }
     }
   }
   
-  public var ArtistNameClean : String {
+  public var artistNameClean : String {
     get {
       let bits = _artistName.replacingOccurrences(of: " FT ", with: " featuring ").capitalized.split(separator: "/")
       var temp = ""
@@ -78,7 +78,7 @@ public class Artist : NSObject {
     }
     }
   
-  @objc dynamic public var SortName : String {
+  @objc dynamic public var sortName : String {
     get {
       return _sortName
     }
@@ -87,12 +87,12 @@ public class Artist : NSObject {
         willChangeValue(forKey: "sortName")
         _sortName = value
         didChangeValue(forKey: "sortName")
-        Modified = true
+        modified = true
       }
     }
   }
   
-  @objc dynamic public var Modified : Bool {
+  @objc dynamic public var modified : Bool {
     get {
       return _modified
     }
@@ -179,10 +179,10 @@ public class Artist : NSObject {
          
     }
     
-    if ArtistId == -1 {
-      UKChartName = ukChartName
-      ArtistName = ukChartName
-      SortName = ukChartName
+    if artistId == -1 {
+      self.ukChartName = ukChartName
+      self.artistName = ukChartName
+      self.sortName = ukChartName
       Save()
     }
        
@@ -194,11 +194,11 @@ public class Artist : NSObject {
   
   public func Save() {
     
-    if Modified {
+    if modified {
       
       var sql = ""
       
-      if ArtistId == -1 {
+      if artistId == -1 {
         sql = "INSERT INTO [\(TABLE.ARTIST)] (" +
         "[\(ARTIST.ARTIST_ID)], " +
         "[\(ARTIST.UKCHART_NAME)], " +
@@ -210,7 +210,7 @@ public class Artist : NSObject {
         "@\(ARTIST.ARTIST_NAME), " +
         "@\(ARTIST.SORT_NAME)" +
         ")"
-        ArtistId = Database.nextCode(tableName: TABLE.ARTIST, primaryKey: ARTIST.ARTIST_ID)!
+        artistId = Database.nextCode(tableName: TABLE.ARTIST, primaryKey: ARTIST.ARTIST_ID)!
       }
       else {
         sql = "UPDATE [\(TABLE.ARTIST)] SET " +
@@ -232,10 +232,10 @@ public class Artist : NSObject {
        
       cmd.commandText = sql
       
-      cmd.parameters.addWithValue(key: "@\(ARTIST.ARTIST_ID)", value: ArtistId)
-      cmd.parameters.addWithValue(key: "@\(ARTIST.UKCHART_NAME)", value: UKChartName)
-      cmd.parameters.addWithValue(key: "@\(ARTIST.ARTIST_NAME)", value: ArtistName)
-      cmd.parameters.addWithValue(key: "@\(ARTIST.SORT_NAME)", value: SortName)
+      cmd.parameters.addWithValue(key: "@\(ARTIST.ARTIST_ID)", value: artistId)
+      cmd.parameters.addWithValue(key: "@\(ARTIST.UKCHART_NAME)", value: ukChartName)
+      cmd.parameters.addWithValue(key: "@\(ARTIST.ARTIST_NAME)", value: artistName)
+      cmd.parameters.addWithValue(key: "@\(ARTIST.SORT_NAME)", value: sortName)
       
       _ = cmd.executeNonQuery()
 
@@ -243,7 +243,7 @@ public class Artist : NSObject {
         conn.close()
       }
       
-      Modified = false
+      modified = false
       
  //     print("Artist.Save: \(ArtistId), \(UKChartName), \(ArtistName), \(SortName)")
 
@@ -265,25 +265,25 @@ public class Artist : NSObject {
     
     if let reader = sqliteDataReader {
       
-      ArtistId = reader.getInt(index: 0)!
+      artistId = reader.getInt(index: 0)!
       
       if !reader.isDBNull(index: 1) {
-        UKChartName = reader.getString(index: 1)!
+        ukChartName = reader.getString(index: 1)!
       }
       
       if !reader.isDBNull(index: 2) {
-        ArtistName = reader.getString(index: 2)!
+        artistName = reader.getString(index: 2)!
       }
       
       if !reader.isDBNull(index: 3) {
-        SortName = reader.getString(index: 3)!
+        sortName = reader.getString(index: 3)!
       }
       
 //      print("Artist.decode: \(ArtistId), \(UKChartName), \(ArtistName), \(SortName)")
       
     }
     
-    Modified = false
+    modified = false
     
   }
 

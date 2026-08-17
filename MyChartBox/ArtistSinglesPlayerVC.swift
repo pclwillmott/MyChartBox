@@ -34,7 +34,7 @@ class ArtistSinglesPlayerVC: NSViewController, PlayerViewDelegate {
 
   private var artistChartListing : [ArtistCollectionChartListing] = []
   
-  private var collectionTableViewDS = CollectionTableViewDS(chartType: .Singles)
+  private var collectionTableViewDS = CollectionTableViewDS(chartType: .singles)
   
   // Public Properties
   
@@ -42,7 +42,7 @@ class ArtistSinglesPlayerVC: NSViewController, PlayerViewDelegate {
   
   private func reloadMainList() {
     
-    artistChartListing = collection!.ArtistChartListings(chartType: .Singles)
+    artistChartListing = collection!.ArtistChartListings(chartType: .singles)
     collectionTableViewDS.chartEntries = artistChartListing
     tableView.reloadData()
     

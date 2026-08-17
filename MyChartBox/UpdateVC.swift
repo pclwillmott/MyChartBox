@@ -100,49 +100,55 @@ class UpdateVC: NSViewController, NSWindowDelegate {
   
   var loadCount : Int = 0
  
-  @objc func runCode() {
+  var missing : [Int] = []
+  
+  var chartType : ChartType = .singles
+  
+  private func setupScoop() {
+  
+    chartType = cboChart.stringValue == "Singles" ? .singles : .albums
     
-    let chartId = cboChart.stringValue == "Singles" ? 1 : 2
-    
-    let date = Date()
-    
-    let week = weekFromDate(chartId: chartId, date: date)
-
-    var count : Int = 0
-    var chart : Date = Date()
-
-    if cboMethod.stringValue == "Random" {
-      repeat {
-        let randomWeek = Int.random(in: 1...week)
-        chart = chartDate(chartId: chartId, week: randomWeek)
-        count = entryCount(chartId: chartId, date: chart)
-      } while count != 0
-    }
-    else {
-      if last_number == week {
-        btnUpdate.isEnabled = true
-        return
-      }
-      for w in last_number...week {
-        last_number = w
-        chart = chartDate(chartId: chartId, week: w)
-        count = entryCount(chartId: chartId, date: chart)
-        if (count == 0) {
-          break;
+    let lastNumber = chartType == .singles ? lastPublishedChart() : lastPublishedAlbumChart()
+ 
+    for chartNumber in (0 ... lastNumber).reversed() {
+      
+      if let datePublished = chartType == .singles ? chartPublishDate(chartNumber: chartNumber) : albumChartPublishDate(chartNumber: chartNumber), entryCount(chartType: chartType, date: datePublished) == 0 {
+      
+        missing.append(chartNumber)
+      
+        if missing.count == Int(cboMaxLoads.intValue) {
+          break
         }
       }
+      
     }
     
-
-    getChart(chartId: chartId, date: chart)
+    if cboMethod.stringValue == "Random" {
+      missing.shuffle()
+    }
     
-    let dc = doneCount(chartId: chartId)
-    barProgress.doubleValue = Double(dc)/Double(week)*100.0
-    lblProgress.stringValue = "\(dc) of \(week)"
-
-    loadCount += 1
-
-    if !cancel && loadCount < cboMaxLoads.intValue && dc < week {
+    barProgress.maxValue = Double(missing.count)
+    barProgress.minValue = 0.0
+    
+    runCode()
+    
+  }
+  
+  @objc func runCode() {
+    
+    let chartNumber = missing.removeFirst()
+    
+    let datePublished = chartPublishDate(chartNumber: chartNumber)!
+    
+    print("\(chartNumber) \(datePublished)")
+    
+//    getChart(chartType: chartType, date: datePublished)
+    
+    barProgress.doubleValue += 1.0
+    
+    lblProgress.stringValue = "\(barProgress.doubleValue) of \(barProgress.maxValue)"
+    
+    if !cancel && !missing.isEmpty {
       startTimer()
     }
     else {
@@ -155,10 +161,8 @@ class UpdateVC: NSViewController, NSWindowDelegate {
     barProgress.isHidden = false
     lblProgress.isHidden = false
     btnUpdate.isEnabled = false
-    last_number = 1
     cancel = false
-    loadCount = 0
-    runCode()
+    setupScoop()
   }
   
   @IBAction func btnCancel(_ sender: NSButton) {
