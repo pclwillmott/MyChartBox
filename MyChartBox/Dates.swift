@@ -7,102 +7,7 @@
 //
 
 import Foundation
-/*
-public func jdFromDate(date : Date) -> Double {
-    let JD_JAN_1_1970_0000GMT = 2440587.5
-    return JD_JAN_1_1970_0000GMT + date.timeIntervalSince1970 / 86400
-}
 
-public func dateFromJd(jd : Double) -> Date {
-    let JD_JAN_1_1970_0000GMT = 2440587.5
-    return  Date(timeIntervalSince1970: (jd - JD_JAN_1_1970_0000GMT) * 86400)
-}
-
-public func weekFromDate(chartId:Int, date: Date) -> Int {
-  if chartId == 1 {
-    let JD_NOV_18_1952 = 2434334.5
-    return 1 + Int(jdFromDate(date: date) - JD_NOV_18_1952) / 7
-  }
-  let JD_JUL_24_1956 = 2435678.5
-  return 1 + Int(jdFromDate(date: date) - JD_JUL_24_1956) / 7
-}
-
-public func dateFromWeek(chartId:Int, week: Int) -> Date {
-  if chartId == 1 {
-    let JD_NOV_18_1952 = 2434334.5
-    let jd = Double((week - 1) * 7) + JD_NOV_18_1952
-    return dateFromJd(jd: jd)
-  }
-  let JD_JUL_24_1956 = 2435678.5
-  let jd = Double((week) * 7) + JD_JUL_24_1956
-  return dateFromJd(jd: jd)
-}
-
-public enum DayOfWeek : Int {
-  case Sunday = 1
-  case Monday = 2
-  case Tuesday = 3
-  case Wednesday = 4
-  case Thursday = 5
-  case Friday = 6
-  case Saturday = 7
-}
-
-public func chartDate(chartId:Int, week: Int) -> Date {
-
-  if chartId == 1 {
-
-    let node : [(String, DayOfWeek)] = [
-      ("1952-11-14T00:00:00Z", DayOfWeek.Friday),
-      ("1960-03-10T00:00:00Z", DayOfWeek.Thursday),
-      ("1967-07-05T00:00:00Z", DayOfWeek.Wednesday),
-      ("1969-08-03T00:00:00Z", DayOfWeek.Sunday),
-      ("2015-07-10T00:00:00Z", DayOfWeek.Friday),
-    ]
-    
-    let td = dateFromWeek(chartId:chartId, week: week)
-    
-    let dateFormatter = ISO8601DateFormatter()
-    var dayOfWeek : DayOfWeek = DayOfWeek.Friday
-    for n in node {
-      let nd = dateFormatter.date(from:n.0)!
-      if (nd > td) {
-        break
-      }
-      dayOfWeek = n.1
-    }
-    let jd = jdFromDate(date: td) - Double(7 + DayOfWeek.Tuesday.rawValue - dayOfWeek.rawValue)
-    let eric = dateFromJd(jd: jd)
-    
-//    print("\(eric)")
-    
-    return eric
-
-  }
-  else {
-
-    let node : [(String, DayOfWeek)] = [
-      ("1956-07-22T00:00:00Z", DayOfWeek.Sunday),
-      ("2015-07-10T00:00:00Z", DayOfWeek.Friday),
-    ]
-    
-    let td = dateFromWeek(chartId:chartId, week: week)
-    
-    let dateFormatter = ISO8601DateFormatter()
-    var dayOfWeek : DayOfWeek = DayOfWeek.Friday
-    for n in node {
-      let nd = dateFormatter.date(from:n.0)!
-      if (nd > td) {
-        break
-      }
-      dayOfWeek = n.1
-    }
-    let jd = jdFromDate(date: td) - Double(7 + DayOfWeek.Tuesday.rawValue - dayOfWeek.rawValue)
-    return dateFromJd(jd: jd)
-
-  }
-}
-*/
 public struct MyChartEntry : Codable {
   let chartDate : String?
   let chartId : String?
@@ -176,32 +81,68 @@ public func latestDate(chartId:Int) -> [MyChartEntry] {
 
 }
 
-public func entryCount(chartType:ChartType, date:Date) -> Int {
+private var singlesChartCounts : [Int:Int] = [:]
+private var albumsChartCounts  : [Int:Int] = [:]
+
+public func clearCounts(chartType:ChartType) {
+  switch chartType {
+  case .singles:
+    singlesChartCounts.removeAll()
+  case .albums:
+    albumsChartCounts.removeAll()
+  }
+}
+
+public func setupCounts(chartType:ChartType) {
+  
+  guard singlesChartCounts.isEmpty else {
+    return
+  }
   
   let conn = Database.getConnection()
 
   let shouldClose = conn.state != .Open
   if shouldClose {
     if conn.open() != .Open {
-      return 0
+      return
     }
   }
   
-  var count : Int = 0
-  
   let cmd = conn.createCommand()
     
-  cmd.commandText = "SELECT COUNT([\(CHART_ENTRY.CHART_ENTRY_ID)]) AS NUM FROM [\(TABLE.CHART_ENTRY)] WHERE [\(CHART_ENTRY.CHART_DATE)] = @\(CHART_ENTRY.CHART_DATE)  AND [\(CHART_ENTRY.CHART_ID)] = @\(CHART_ENTRY.CHART_ID)"
+  cmd.commandText = "SELECT [\(CHART_ENTRY.CHART_DATE)], COUNT([\(CHART_ENTRY.CHART_ENTRY_ID)]) AS NUM FROM [\(TABLE.CHART_ENTRY)] WHERE [\(CHART_ENTRY.CHART_ID)] = @\(CHART_ENTRY.CHART_ID) GROUP BY [\(CHART_ENTRY.CHART_DATE)]"
   
-  cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_DATE)", value: date)
   cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ID)", value: chartType.rawValue)
 
   if let reader = cmd.executeReader() {
     
-    if reader.read() {
-      if let num = reader.getInt(index: 0) {
-        count = num
+    while reader.read() {
+      
+      var date : Date?
+      
+      if let d = reader.getDate(index: 0) {
+        date = d
       }
+
+      var count : Int?
+      
+      if let n = reader.getInt(index: 1) {
+        count = n
+      }
+      
+      if let date, let count {
+        switch chartType {
+        case .singles:
+          if let chartNumber = chartNumber(date: date) {
+            singlesChartCounts[chartNumber] = count
+          }
+        case .albums:
+          if let albumChartNumber = albumChartNumber(date: date) {
+            albumsChartCounts[albumChartNumber] = count
+          }
+        }
+      }
+      
     }
     
     reader.close()
@@ -212,7 +153,35 @@ public func entryCount(chartType:ChartType, date:Date) -> Int {
     conn.close()
   }
   
-  return count
+}
+
+public func entryCount(chartType:ChartType, date:Date) -> Int {
+  
+  switch chartType {
+    
+  case .singles:
+    
+    if singlesChartCounts.isEmpty {
+      setupCounts(chartType: chartType)
+    }
+    
+    if let chartNumber = chartNumber(date: date), let count = singlesChartCounts[chartNumber] {
+      return count
+    }
+    
+  case .albums:
+    
+    if albumsChartCounts.isEmpty {
+      setupCounts(chartType: chartType)
+    }
+    
+    if let chartNumber = albumChartNumber(date: date), let count = albumsChartCounts[chartNumber] {
+      return count
+    }
+    
+  }
+  
+  return 0
 
 }
 
@@ -272,7 +241,7 @@ public func timeString(milliseconds:Int) -> String {
 
 private var ranges : [(start:Date, end:Date?, numberOfWeeks:Int?)] = []
 
-private let utcTimeZone = TimeZone(identifier: "UTC")!
+public let utcTimeZone = TimeZone(identifier: "UTC")!
 
 public func isLeapYear(_ year: Int) -> Bool {
   return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)

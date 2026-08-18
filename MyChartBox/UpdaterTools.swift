@@ -521,8 +521,6 @@ public func decodePage2024(input:String) {
         
         if let item {
           entries[item.itemRef] = item
-          
-          print("\(item.chartId) \(item.position): \(item.songTitle!) \(item.artist!)")
         }
         
       }

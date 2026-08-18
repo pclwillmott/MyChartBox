@@ -236,7 +236,7 @@ public class ArtistCollection : NSObject {
     if let reader = cmd.executeReader() {
           
       while reader.read() {
-        let chartListing = ChartListing(chartType: chartType, listingId: reader.getInt(index: 3)!)
+        let chartListing = ChartListing(listingId: reader.getInt(index: 3)!)
         for index in 0...chartListing.sides.count - 1 {
           list.append(ArtistCollectionChartListing(reader: reader, index: index))
         }
@@ -272,7 +272,7 @@ public class ArtistCollectionChartListing : NSObject {
     self.peakPosition = "\(peakPosition)"
     let weeksOnChart = reader.getInt(index: 2)!
     self.weeksOnChart = "\(weeksOnChart)"
-    self.chartListing = ChartListing(chartType: .singles, listingId: reader.getInt(index: 3)!)
+    self.chartListing = ChartListing(listingId: reader.getInt(index: 3)!)
     if peakPosition == 1 {
       positionFlag = .NumberOne
     }

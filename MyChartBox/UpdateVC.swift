@@ -140,10 +140,6 @@ class UpdateVC: NSViewController, NSWindowDelegate {
     
     let datePublished = chartPublishDate(chartNumber: chartNumber)!
     
-    print("\(chartNumber) \(datePublished)")
-    
-//    getChart(chartType: chartType, date: datePublished)
-    
     barProgress.doubleValue += 1.0
     
     lblProgress.stringValue = "\(barProgress.doubleValue) of \(barProgress.maxValue)"

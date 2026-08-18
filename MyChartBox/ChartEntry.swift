@@ -9,13 +9,78 @@
 import Foundation
 
 public class ChartEntry : NSObject {
- 
+
+  // MARK: Constructors
+  
+  override init() {
+    super.init()
+  }
+  
+  init(reader:SqliteDataReader) {
+    super.init()
+    decode(sqliteDataReader: reader)
+  }
+
+  init(
+    chartListingId:Int,
+    chartDate:Date,
+    position:String,
+    lastPosition:String,
+    highestPosition:String,
+    weeksOnChart:String) {
+    
+    super.init()
+
+    let conn = Database.getConnection()
+    
+    let shouldClose = conn.state != .Open
+     
+    if shouldClose {
+       _ = conn.open()
+    }
+     
+    let cmd = conn.createCommand()
+     
+    cmd.commandText = "SELECT " + ChartEntry.columnNames + " FROM [\(TABLE.CHART_ENTRY)] " +
+      "WHERE [\(CHART_ENTRY.CHART_LISTING_ID)] = @\(CHART_ENTRY.CHART_LISTING_ID) AND " +
+      "[\(CHART_ENTRY.CHART_DATE)] = @\(CHART_ENTRY.CHART_DATE)"
+
+    cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_LISTING_ID)", value: chartListingId)
+    cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_DATE)", value: chartDate)
+
+    if let reader = cmd.executeReader() {
+         
+      if reader.read() {
+        decode(sqliteDataReader: reader)
+      }
+         
+      reader.close()
+         
+    }
+    
+    if chartListingId == -1 {
+      self.chartListingId = chartListingId
+      self.chartDate = chartDate
+      self.position = position
+      self.lastPosition = lastPosition
+      self.highestPosition = highestPosition
+      self.weeksOnChart = weeksOnChart
+      save()
+    }
+       
+    if shouldClose {
+      conn.close()
+    }
+
+  }
+
+  // MARK: Private Properties
+  
   private var _chartEntryId    : Int = -1
   private var _chartDate       : Date = Date()
   private var _chartListingId  : Int = -1
   private var _ukChartTitle    : String = ""
   private var _position        : String = ""
-  private var _lastPosition    : String = ""
   private var _highestPosition : String = ""
   private var _weeksOnChart    : String = ""
   private var _modified        : Bool = false
@@ -23,6 +88,8 @@ public class ChartEntry : NSObject {
   private var _index           : Int = -1
   private var _bestTrack       : MusicTrack?
   private var _bestAlbum       : MusicAlbum?
+ 
+  // MARK: Public Properties
   
   public var chartEntryId : Int {
     get {
@@ -37,9 +104,7 @@ public class ChartEntry : NSObject {
   }
   
   public var chartType : ChartType {
-    get {
-      return chartListing.chartType
-    }
+    chartListing.chartType
   }
   
   public var index : Int {
@@ -90,15 +155,9 @@ public class ChartEntry : NSObject {
     }
   }
   
-  public var lastPosition : String {
-    get {
-      return _lastPosition
-    }
-    set(value) {
-      if value != _lastPosition {
-        _lastPosition = value
-        modified = true
-      }
+  public var lastPosition:String = "" {
+    didSet {
+      modified = true
     }
   }
   
@@ -140,16 +199,13 @@ public class ChartEntry : NSObject {
       if let listing = _chartListing {
         return listing
       }
-      _chartListing = ChartListing(chartType: chartType, listingId: _chartListingId)
+      _chartListing = ChartListing(listingId: _chartListingId)
       return _chartListing!
     }
   }
   
   public var bestTrack : MusicTrack? {
     
-//    set(value) {
-//      _bestTrack = value
-//    }
     get {
       _bestTrack = chartListing.bestTrack(index: index)
       return _bestTrack
@@ -162,70 +218,51 @@ public class ChartEntry : NSObject {
     }
   }
   
-  override init() {
-    super.init()
-  }
+  // MARK: Private Methods
   
-  init(reader:SqliteDataReader) {
-    super.init()
-    decode(sqliteDataReader: reader)
-  }
-
-  init(
-    chartListingId:Int,
-    chartDate:Date,
-    position:String,
-    lastPosition:String,
-    highestPosition:String,
-    weeksOnChart:String
-  ) {
+  private func decode(sqliteDataReader:SqliteDataReader?) {
     
-    super.init()
-
-    let conn = Database.getConnection()
-    
-    let shouldClose = conn.state != .Open
-     
-    if shouldClose {
-       _ = conn.open()
-    }
-     
-    let cmd = conn.createCommand()
-     
-    cmd.commandText = "SELECT " + ChartEntry.ColumnNames + " FROM [\(TABLE.CHART_ENTRY)] " +
-      "WHERE [\(CHART_ENTRY.CHART_LISTING_ID)] = @\(CHART_ENTRY.CHART_LISTING_ID) AND " +
-      "[\(CHART_ENTRY.CHART_DATE)] = @\(CHART_ENTRY.CHART_DATE)"
-
-    cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_LISTING_ID)", value: chartListingId)
-    cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_DATE)", value: chartDate)
-
-    if let reader = cmd.executeReader() {
-         
-      if reader.read() {
-        decode(sqliteDataReader: reader)
+    if let reader = sqliteDataReader {
+      
+      chartEntryId = reader.getInt(index: 0)!
+      
+      if !reader.isDBNull(index: 1) {
+        chartDate = reader.getDate(index: 1)!
       }
-         
-      reader.close()
-         
+      
+      if !reader.isDBNull(index: 2) {
+        chartListingId = reader.getInt(index: 2)!
+      }
+      
+      if !reader.isDBNull(index: 3) {
+        position = reader.getString(index: 3)!
+      }
+      
+      if !reader.isDBNull(index: 4) {
+        lastPosition = reader.getString(index: 4)!
+      }
+      
+      if !reader.isDBNull(index: 5) {
+        highestPosition = reader.getString(index: 5)!
+      }
+      
+      if !reader.isDBNull(index: 6) {
+        weeksOnChart = reader.getString(index: 6)!
+      }
+
+      if !reader.isDBNull(index: 7) {
+        //ChartType = reader.getInt(index: 7)!
+        // print("chartType: \(reader.getInt(index: 7)!)")
+      }
     }
     
-    if chartListingId == -1 {
-      self.chartListingId = chartListingId
-      self.chartDate = chartDate
-      self.position = position
-      self.lastPosition = lastPosition
-      self.highestPosition = highestPosition
-      self.weeksOnChart = weeksOnChart
-      Save()
-    }
-       
-    if shouldClose {
-      conn.close()
-    }
-
+    modified = false
+    
   }
+
+  // MARK: Public Methods
   
-  public func Save() {
+  public func save() {
     
     if modified {
       
@@ -298,7 +335,9 @@ public class ChartEntry : NSObject {
 
   }
 
-  public static var ColumnNames : String {
+  // MARK: Class Properties
+  
+  public static var columnNames : String {
     get {
       return
         "[\(CHART_ENTRY.CHART_ENTRY_ID)], " +
@@ -312,44 +351,4 @@ public class ChartEntry : NSObject {
     }
   }
   
-  private func decode(sqliteDataReader:SqliteDataReader?) {
-    
-    if let reader = sqliteDataReader {
-      
-      chartEntryId = reader.getInt(index: 0)!
-      
-      if !reader.isDBNull(index: 1) {
-        chartDate = reader.getDate(index: 1)!
-      }
-      
-      if !reader.isDBNull(index: 2) {
-        chartListingId = reader.getInt(index: 2)!
-      }
-      
-      if !reader.isDBNull(index: 3) {
-        position = reader.getString(index: 3)!
-      }
-      
-      if !reader.isDBNull(index: 4) {
-        lastPosition = reader.getString(index: 4)!
-      }
-      
-      if !reader.isDBNull(index: 5) {
-        highestPosition = reader.getString(index: 5)!
-      }
-      
-      if !reader.isDBNull(index: 6) {
-        weeksOnChart = reader.getString(index: 6)!
-      }
-
-      if !reader.isDBNull(index: 7) {
-        //ChartId = reader.getInt(index: 7)!
-        // print("chartId: \(reader.getInt(index: 7)!)")
-      }
-    }
-    
-    modified = false
-    
-  }
-
 }

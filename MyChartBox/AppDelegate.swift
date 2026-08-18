@@ -78,7 +78,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     } catch {
       print("Error saving JSON: \(error)")
     }
-
+    
   }
   
   // Outlets
