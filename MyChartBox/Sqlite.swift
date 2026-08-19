@@ -125,6 +125,7 @@ class SqliteParameters {
     if !key.isEmpty && key.hasPrefix("@") {
       if let dateValue : Date = value {
         let df = ISO8601DateFormatter()
+        df.timeZone = utcTimeZone
         let str = df.string(from: dateValue)
         self.parameters[key] = " '\(str)' "
       }
@@ -282,6 +283,7 @@ class SqliteDataReader {
     let cString = sqlite3_column_text(statement, (Int32)(index))
     let isoDate = String(cString: cString!)
     let dateFormatter = ISO8601DateFormatter()
+    dateFormatter.timeZone = utcTimeZone
     return dateFormatter.date(from:isoDate)!
   }
   

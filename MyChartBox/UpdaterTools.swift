@@ -20,10 +20,10 @@ func getChart(chartType:ChartType, date:Date) {
   
   var fn = ""
   if chartType == .albums {
-    fn = String(format:"https://www.officialcharts.com/charts/albums-chart/%04d%02d%02d/7502/", year, month, day)
+    fn = String(format:"*************https://www.officialcharts.com/charts/albums-chart/%04d%02d%02d/7502/", year, month, day)
   }
   else {
-    fn = String(format:"https://www.officialcharts.com/charts/singles-chart/%04d%02d%02d/7501/", year, month, day)
+    fn = String(format:"**********https://www.officialcharts.com/charts/singles-chart/%04d%02d%02d/7501/", year, month, day)
   }
 
   // Retrieve page and decode.
@@ -115,7 +115,7 @@ public func decode2024() {
  return
   
 //  let path = "/Users/paul/Desktop/CHARTS/179719.json"
-  let path = "https://backstage.officialcharts.com/ajax/charted-item/chart/448284/179719/"
+  let path = "************https://backstage.officialcharts.com/ajax/charted-item/chart/448284/179719/"
   if let url = URL(string: path) {
     do {
       let data = try Data(contentsOf: url)
@@ -362,7 +362,7 @@ public func decodePage2024(input:String) {
           }
 
           index = bits2.count - 1
-          test = "\"https://backstage.officialcharts.com/ajax/charted-item/chart/"
+          test = "\"**********https://backstage.officialcharts.com/ajax/charted-item/chart/"
           while index >= 0 && bits2[index].prefix(test.count) != test {
             index -= 1
           }

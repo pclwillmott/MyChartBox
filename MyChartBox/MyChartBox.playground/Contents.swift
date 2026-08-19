@@ -1,0 +1,294 @@
+// -----------------------------------------------------------------------------
+// ChartParser.swift
+// MyChartBox
+//
+// Copyright © 2026 Paul C. L. Willmott. All rights reserved.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the “Software”), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in
+// all copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+// -----------------------------------------------------------------------------
+//
+// Revision History:
+//
+//     19/08/2026  Paul Willmott - ChartParser.swift created
+// -----------------------------------------------------------------------------
+
+import Foundation
+import AppKit
+
+public enum ChartItemType : CaseIterable {
+  
+  case chartType
+  case dataArtist
+  case dataTitle
+  case label
+  case catalogueNumber
+  case chartDate
+  case position
+  case lastPosition
+  case highestPosition
+  case weeksOnChart
+  case artistIDNumber
+  case artistIDName
+  case songIDName
+  case firstChartDate
+  
+}
+
+public class NewChartEntry {
+  
+  // MARK: Constructors
+  
+  // MARK: Public Properties
+  
+  public var chartType       : String?
+  public var dataArtist      : String?
+  public var dataTitle       : String?
+  public var label           : String?
+  public var catalogueNumber : String?
+  public var chartDate       : Date?
+  public var position        : String?
+  public var lastPosition    : String?
+  public var highestPosition : String?
+  public var weeksOnChart    : String?
+  public var artistIDNumber  : String?
+  public var artistIDName    : String?
+  public var songIDName      : String?
+  public var firstChartDate  : String?
+      
+  public var isComplete : Bool {
+    
+    if let chartType, let dataArtist, let dataTitle, let label, let catalogueNumber, let chartDate, let position, let lastPosition, let highestPosition, let weeksOnChart, let artistIDNumber, let artistIDName, let songIDName, let firstChartDate {
+      return true
+    }
+    
+    return false
+    
+  }
+
+}
+
+public protocol ChartParserDelegate {
+  func chartParseStarted()
+  func chartParseCompleted()
+  func chartParseAborted()
+  func newChartEntry()
+  func chartItemFound(chartItemType:ChartItemType, item:String)
+}
+
+public class ParserDelegate : ChartParserDelegate {
+  
+  var chart : [NewChartEntry] = []
+
+  var chartEntry : NewChartEntry?
+  
+  let dateFormatter = DateFormatter()
+
+  public func newChartEntry() {
+    chartEntry = NewChartEntry()
+    chart.append(chartEntry!)
+  }
+  
+  public func chartItemFound(chartItemType: ChartItemType, item: String) {
+    
+    switch chartItemType {
+    case .chartType:
+      chartEntry?.chartType = item
+    case .dataArtist:
+      chartEntry?.dataArtist = item
+    case .dataTitle:
+      chartEntry?.dataTitle = item
+    case .label:
+      chartEntry?.label = item
+    case .catalogueNumber:
+      chartEntry?.catalogueNumber = item
+    case .chartDate:
+      dateFormatter.dateFormat = "d/MM/yyyy"
+      if let date = dateFormatter.date(from:item) {
+        chartEntry?.chartDate = date
+      }
+    case .position:
+      chartEntry?.position = item
+    case .lastPosition:
+      chartEntry?.lastPosition = item
+    case .highestPosition:
+      chartEntry?.highestPosition = item
+    case .weeksOnChart:
+      chartEntry?.weeksOnChart = item
+    case .artistIDNumber:
+      chartEntry?.artistIDNumber = item
+    case .artistIDName:
+      chartEntry?.artistIDName = item
+    case .songIDName:
+      chartEntry?.songIDName = item
+    case .firstChartDate:
+      chartEntry?.firstChartDate = item
+    }
+    
+  }
+  
+  public func chartParseStarted() {
+    print("Parse Started")
+  }
+  
+  public func chartParseCompleted() {
+    
+    print("Parse Completed")
+    
+    for chartEntry in chart {
+      if !chartEntry.isComplete {
+        print("chartType:       \(String(describing: chartEntry.chartType))")
+        print("dataArtist:      \(chartEntry.dataArtist)")
+        print("dataTitle:       \(chartEntry.dataTitle)")
+        print("label:           \(chartEntry.label)")
+        print("catalogueNumber: \(chartEntry.catalogueNumber)")
+        print("chartDate:       \(chartEntry.chartDate)")
+        print("position:        \(chartEntry.position)")
+        print("lastPosition:    \(chartEntry.lastPosition)")
+        print("highestPosition: \(chartEntry.highestPosition)")
+        print("weeksOnChart:    \(chartEntry.weeksOnChart)")
+        print("artistIDNumber:  \(chartEntry.artistIDNumber)")
+        print("artistIDName:    \(chartEntry.artistIDName)")
+        print("songIDName:      \(chartEntry.songIDName)")
+        print("firstChartDate:  \(chartEntry.firstChartDate)\n")
+      }
+    }
+  }
+  
+  public func chartParseAborted() {
+    print("Parse Aborted")
+  }
+  
+}
+
+public class ChartParser {
+  
+  // MARK: Constructors
+  
+  // MARK: Public Properties
+  
+  public var delegate : ChartParserDelegate?
+  
+  public func parse(path:String) {
+    
+    let cribs : [(chartItemType:ChartItemType, start:String, end:String)] = [
+      (.songIDName, "href=\"https://www.officialcharts.com/songs/", "/\""),
+      (.dataTitle, "data-title=\"", "\""),
+      (.dataTitle, "</span><!----><span>", "</span></a><br>"),
+      (.dataTitle, "class=\"chart-name font-bold inline-block\"><!----><span class=\"movement-icon\"></span><span>", "</span>"),
+      (.dataTitle, "class=\"chart-name font-bold inline-block\"><!----><span class=\"movement-icon movement-up\"></span><span>", "</span>"),
+      (.dataTitle, "class=\"chart-name font-bold inline-block\"><!----><span class=\"movement-icon movement-down\"></span><span>", "</span>"),
+      (.dataArtist, "data-artist=\"", "\""),
+      (.dataArtist, "class=\"chart-artist text-lg inline-block\"><span>", "</span>"),
+      (.lastPosition, "title=\"Last week\">LW: <span class=\"text-brand-pink font-bold\">", "</span>"),
+      (.lastPosition, "title=\"Last week\">LW: <span class=\"text-brand-cobalt font-bold\">", "</span>"),
+      (.highestPosition, "Peak: <span class=\"text-brand-cobalt font-bold\">", "</span>"),
+      (.weeksOnChart, "Weeks: <span class=\"text-brand-pink font-bold\">", "</span>"),
+      (.label, "<span>Label</span><span class=\"text-lg text-brand-cobalt\">", "</span>"),
+      (.catalogueNumber, "<span>Catalogue number</span><span class=\"text-lg text-brand-cobalt\">", "</span>"),
+      (.firstChartDate, "<span>First Chart Date</span><span class=\"text-lg text-brand-cobalt\"><time class=\"date\" pubdate=\"\" datetime=\"", "\">"),
+      (.artistIDNumber, "href=\"https://www.officialcharts.com/artist/", "\""),
+      (.position, "<span class=\"sr-only\">Number </span><strong>", "</strong>"),
+      
+    ]
+    
+    var string = ""
+    
+    do {
+      string = try String(contentsOfFile: path, encoding: String.Encoding.utf8)
+    }
+    catch {
+      delegate?.chartParseAborted()
+      return
+    }
+    
+    delegate?.chartParseStarted()
+    
+    let bits = string.split(separator: "data-item=\"item-")
+    
+    let chartDate = lookFor(start: "Official Singles Chart<span class=\"sr-only\"> on ", end: "</span>", index: 0) ?? ""
+    
+    var chartType : String
+    if let chartTitle = lookFor(start: "<title>", end: "</title>", index: 0) {
+      chartType = "Singles"
+    }
+    else {
+      chartType = "Albums"
+    }
+
+    for position in 1 ..< bits.count {
+      
+      delegate?.newChartEntry()
+      
+      delegate?.chartItemFound(chartItemType: .chartDate, item: chartDate)
+      
+      delegate?.chartItemFound(chartItemType: .chartType, item: chartType)
+
+      for crib in cribs {
+        if let item = lookFor(start: crib.start, end: crib.end, index: position) {
+          switch crib.chartItemType {
+          case .artistIDNumber:
+            let parts = item.split(separator: "/")
+            delegate?.chartItemFound(chartItemType: .artistIDNumber, item: String(parts[0]))
+            delegate?.chartItemFound(chartItemType: .artistIDName, item: String(parts[1]))
+          default:
+            delegate?.chartItemFound(chartItemType: crib.chartItemType, item: item)
+          }
+        }
+      }
+    }
+    
+ //   print(bits[0])
+    
+    func lookFor(start:String, end:String, index:Int) -> String? {
+      
+      if let startIndex = bits[index].range(of: start)?.lowerBound {
+        
+        let dataStart = bits[index].index(startIndex, offsetBy: start.count)
+        
+        let subStr = String(bits[index][dataStart...bits[index].index(before: bits[index].endIndex)])
+        
+        if let endIndex = subStr.range(of: end)?.lowerBound {
+          
+          var result = String(subStr[subStr.startIndex..<endIndex])
+          
+          result = result.replacing("&amp;", with: "&")
+          result = result.replacing("&#39;", with: "'")
+          result = result.replacing("<wbr>", with: "")
+
+          return result
+          
+        }
+        
+      }
+      
+      return nil
+
+    }
+    
+    delegate?.chartParseCompleted()
+    
+  }
+  
+}
+
+let parserDelegate = ParserDelegate()
+
+let parser = ChartParser()
+parser.delegate = parserDelegate
+parser.parse(path: "/Users/paul/Desktop/CHARTS/Official Singles Chart on 5_7_2015 _ Official Charts.txt")

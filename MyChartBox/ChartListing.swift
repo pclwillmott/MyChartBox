@@ -120,9 +120,9 @@ public class ChartListing : NSObject {
   private var _labelId         : Int = -1
   private var _catalogueNumber : String = ""
   private var _productType     : String = ""
-  private var _modified        : Bool = false
   private var _artist          : Artist?
   private var _sides           : [SingleSide] = []
+  
   var _musicAlbums : [MusicAlbum] = []
   
   
@@ -241,9 +241,7 @@ public class ChartListing : NSObject {
   }
   
   public var labelObj : Label? {
-    get {
-      return Label(labelid:labelId)
-    }
+    Label(labelid:labelId)
   }
   
   public var catalogueNumber : String {
@@ -270,14 +268,7 @@ public class ChartListing : NSObject {
     }
   }
   
-  public var modified : Bool {
-    get {
-      return _modified
-    }
-    set(value) {
-      _modified = value
-    }
-  }
+  public var modified : Bool = false
   
   public var artistObj : Artist {
     get {

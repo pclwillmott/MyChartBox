@@ -482,6 +482,31 @@ class Database {
             Version = 15
                      
           }
+          
+          if Version == 15 {
+            
+            let commands = [
+ 
+              "ALTER TABLE [\(TABLE.ARTIST)] ADD COLUMN [\(ARTIST.ID_NUMBER)] TEXT;",
+
+              "ALTER TABLE [\(TABLE.ARTIST)] ADD COLUMN [\(ARTIST.ID_NAME)] TEXT;",
+
+              "ALTER TABLE [\(TABLE.CHART_LISTING)] ADD COLUMN [\(CHART_LISTING.SONG_ID_NAME)] TEXT;",
+
+              "ALTER TABLE [\(TABLE.CHART_LISTING)] ADD COLUMN [\(CHART_LISTING.FIRST_CHART_DATE)] TEXT;",
+
+              "UPDATE [\(TABLE.VERSION)] " +
+              "SET [\(VERSION.VERSION_NUMBER)] = 16 " +
+              "WHERE [\(VERSION.VERSION_ID)] = 1",
+
+            ]
+            
+            execute(commands: commands)
+            
+            Version = 16
+                     
+          }
+
 
        //   AlbumPlayCount.resetPlayCounts()
         }

@@ -32,6 +32,8 @@ enum ARTIST {
   static let UKCHART_NAME         = "UKCHART_NAME"
   static let ARTIST_NAME          = "ARTIST_NAME"
   static let SORT_NAME            = "SORT_NAME"
+  static let ID_NUMBER            = "ID_NUMBER"
+  static let ID_NAME              = "ID_NAME"
 }
 
 enum LABEL {
@@ -53,6 +55,8 @@ enum CHART_LISTING {
   static let LABEL_ID             = "LABEL_ID"
   static let CATALOGUE_NUMBER     = "CATALOGUE_NUMBER"
   static let PRODUCT_TYPE         = "PRODUCT_TYPE"
+  static let SONG_ID_NAME         = "SONG_ID_NAME"
+  static let FIRST_CHART_DATE     = "FIRST_CHART_DATE"
 }
 
 enum CHART_ENTRY {

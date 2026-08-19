@@ -31,10 +31,12 @@ public class Programme : NSObject {
     // Download chart if not already cached. Charts are cached to avoid
     // unnecessary downloads, and to allow offline operation.
     
+    /*
     if entryCount(chartType:chartType, date: dateOfChart) == 0 {
       getChart(chartType: chartType, date: dateOfChart)
     }
-
+    */
+    
     if entryCount(chartType:self.chartType, date: dateOfChart) == 0 {
       print("no chart found")
       return

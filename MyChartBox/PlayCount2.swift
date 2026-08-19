@@ -150,7 +150,7 @@ class PlayCount2 : NSObject {
         candidates.append(playCount)
         minValue = min(minValue, playCount.playCount)
       }
-    }
+    } *********** WHAT ABOUT ALBUMBS
     
     var index = 0
     
@@ -165,7 +165,13 @@ class PlayCount2 : NSObject {
     
     candidates.shuffle()
     
-    return candidates.count > 0 ? candidates[0] : nil
+    for candidate in candidates {
+      if let date = chartPublishDate(chartNumber: candidate.chartNumb), entryCount(chartType: ChartType(rawValue: chartId)!, date: date) > 0 {
+        return candidate
+      }
+    }
+    
+    return nil
     
   }
   

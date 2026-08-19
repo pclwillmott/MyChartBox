@@ -116,48 +116,45 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
 
   }
   
-  private func getDate() -> Date {
-    
-    var date = datePicker.dateValue
+  private func getDate() -> Date? {
+ 
+    let date = datePicker.dateValue
     
     let shuffle = UserDefaults.standard.bool(forKey: DEFAULT.SHUFFLE)
     
     if shuffle {
 
-      var minYear = 1953
-      
-      let shuffleFrom = UserDefaults.standard.string(forKey: DEFAULT.SHUFFLE_FROM) ?? "1953"
-
-      if let f = Int(shuffleFrom) {
-        minYear = f
-      }
+      let minYear = Int(UserDefaults.standard.string(forKey: DEFAULT.SHUFFLE_FROM) ?? "1956")!
       
       var calendar = Calendar.current
       calendar.timeZone = TimeZone(secondsFromGMT: 0)!
       
-      var maxYear  = max(1957, calendar.component(.year, from: date))
+      var maxYear  = max(1956, calendar.component(.year, from: date))
       
       let shuffleTo = UserDefaults.standard.string(forKey: DEFAULT.SHUFFLE_TO) ?? "TODAY"
 
-      if shuffleTo != "TODAY" {
-        if let t = Int(shuffleTo) {
-          maxYear = t
-        }
+      if shuffleTo != "TODAY", let t = Int(shuffleTo) {
+        maxYear = t
       }
       
-      let playCount = PlayCount.lowestRandomYear(fromYear: minYear, toYear: maxYear, chartId: 1)
+      if let playCount = PlayCount2.chartPlayedLeast(baseDate: date, fromYear: minYear, toYear: maxYear, chartId: 2), let newDate = albumChartPublishDate(chartNumber: playCount.chartNumb) {
+        
+        playCount.incrementPlayCount()
+        
+        return newDate
+        
+      }
 
-      playCount.incrementPlayCount()
-      
-      let month = calendar.component(.month, from: date)
-      let day   = calendar.component(.day,   from: date)
-      let isoDate = String(format: "%04d-%02d-%02dT00:00:00Z", playCount.year, month, day)
-      let dateFormatter = ISO8601DateFormatter()
-      
-      date = dateFormatter.date(from:isoDate)!
+
     }
-    
-    return date
+    else if let chartNumber = albumChartNumber(date: date), let newDate = albumChartPublishDate(chartNumber: chartNumber) {
+      
+      return newDate
+      
+    }
+
+    return nil
+
   }
   
   private func previousAlbum(startAtBeginning:Bool) {
@@ -205,7 +202,9 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
         }
         
         if result {
-          setupChart(date: getDate())
+          if let date = getDate() {
+            setupChart(date: date)
+          }
         }
         
       }
@@ -363,7 +362,7 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
 
     var done = false
     while !done && playList.count == 0 {
-      setupChart(date: getDate())
+      setupChart(date: getDate()!)
       done = !shuffle
     }
     
@@ -413,7 +412,7 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
   // Actions
   
   @IBAction func btnSelectAction(_ sender: NSButton) {
-    setupChart(date: getDate())
+    setupChart(date: getDate()!)
   }
   
   @IBAction func btnFindAction(_ sender: NSButton) {

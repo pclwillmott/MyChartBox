@@ -46,6 +46,8 @@ public func latestDate(chartId:Int) -> [MyChartEntry] {
   
   cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ID)", value: chartId)
 
+  var products : [String:Int] = [:]
+  
   if let reader = cmd.executeReader() {
 
     while reader.read() {
@@ -66,7 +68,10 @@ public func latestDate(chartId:Int) -> [MyChartEntry] {
         artistSortName: reader.getString(index: 12))
       
       result.append(item)
-
+      
+      let productCount = products[item.artist!] ?? 0
+      products[item.artist!] = productCount + 1
+//      print(item.productType)
     }
     
     reader.close()
@@ -76,6 +81,17 @@ public func latestDate(chartId:Int) -> [MyChartEntry] {
   if shouldClose {
     conn.close()
   }
+  
+  for item in products {
+    print("\(item.key) \(item.value)")
+  }
+  
+  let parserDelegate = ParserDelegate()
+
+  let parser = ChartParser()
+  parser.delegate = parserDelegate
+  parser.parse(path: "/Users/paul/Desktop/CHARTS/Official Singles Chart on 5_7_2015 _ Official Charts.txt")
+
   
   return result
 
