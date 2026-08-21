@@ -92,9 +92,10 @@ enum COLLECTION {
 }
 
 enum PLAY_COUNT {
-  static let YEAR_NUMBER          = "YEAR_NUMBER"
+  static let PLAYCOUNT_ID         = "PLAYCOUNT_ID"
+  static let CHART_TYPE           = "CHART_TYPE"
+  static let CHART_NUMBER         = "CHART_NUMBER"
   static let PLAY_COUNT           = "PLAY_COUNT"
-  static let CHART_ID             = "CHART_ID"
 }
 
 enum ALBUM_PLAY_COUNT {

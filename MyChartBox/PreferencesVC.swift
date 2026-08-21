@@ -94,11 +94,11 @@ class PreferencesVC: NSViewController, NSWindowDelegate {
   @IBOutlet weak var cboAlbumShuffleTo: NSComboBox!
   
   @IBAction func resetShufflePlayCounts(_ sender: NSButton) {
-    PlayCount.resetPlayCounts(chartId: 1)
+    PlayCount.resetPlayCounts(chartType: .singles)
   }
   
   @IBAction func resetAlbumShufflePlayCounts(_ sender: NSButton) {
-    PlayCount.resetPlayCounts(chartId: 2)
+    PlayCount.resetPlayCounts(chartType: .albums)
   }
   
   @IBAction func resetAlbumPlayCounts(_ sender: NSButton) {

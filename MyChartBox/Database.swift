@@ -270,12 +270,12 @@ class Database {
             
             let commands = [
               
-              "DROP TABLE IF EXISTS [\(TABLE.PLAY_COUNT)] ",
+     //         "DROP TABLE IF EXISTS [\(TABLE.PLAY_COUNT)] ",
                        
-              "CREATE TABLE [\(TABLE.PLAY_COUNT)] (" +
-                "[\(PLAY_COUNT.YEAR_NUMBER)] INTEGER PRIMARY KEY," +
-                "[\(PLAY_COUNT.PLAY_COUNT)]  INT" +
-              ")",
+     //         "CREATE TABLE [\(TABLE.PLAY_COUNT)] (" +
+     //           "[\(PLAY_COUNT.YEAR_NUMBER)] INTEGER PRIMARY KEY," +
+     //           "[\(PLAY_COUNT.PLAY_COUNT)]  INT" +
+     //         ")",
               
               "UPDATE [\(TABLE.VERSION)] " +
               "SET [\(VERSION.VERSION_NUMBER)] = 7 " +
@@ -465,11 +465,11 @@ class Database {
             
             let commands = [
  
-              "ALTER TABLE [\(TABLE.PLAY_COUNT)] " +
-              "ADD COLUMN [\(PLAY_COUNT.CHART_ID)] INT",
+      //        "ALTER TABLE [\(TABLE.PLAY_COUNT)] " +
+      //        "ADD COLUMN [\(PLAY_COUNT.CHART_ID)] INT",
 
-              "UPDATE [\(TABLE.PLAY_COUNT)] " +
-              "SET [\(PLAY_COUNT.CHART_ID)] = 1",
+      //        "UPDATE [\(TABLE.PLAY_COUNT)] " +
+      //        "SET [\(PLAY_COUNT.CHART_ID)] = 1",
               
               "UPDATE [\(TABLE.VERSION)] " +
               "SET [\(VERSION.VERSION_NUMBER)] = 15 " +
@@ -507,8 +507,31 @@ class Database {
                      
           }
 
+          if Version == 17 {
+            
+            let commands = [
+ 
+              "DROP TABLE IF EXISTS [\(TABLE.PLAY_COUNT)] ",
+                       
+              "CREATE TABLE [\(TABLE.PLAY_COUNT)] (" +
+              "[\(PLAY_COUNT.PLAYCOUNT_ID)] INTEGER PRIMARY KEY," +
+              "[\(PLAY_COUNT.CHART_TYPE)]   INT," +
+              "[\(PLAY_COUNT.CHART_NUMBER)] INT," +
+              "[\(PLAY_COUNT.PLAY_COUNT)]   INT" +
+              ")",
 
-       //   AlbumPlayCount.resetPlayCounts()
+              "UPDATE [\(TABLE.VERSION)] " +
+              "SET [\(VERSION.VERSION_NUMBER)] = 18 " +
+              "WHERE [\(VERSION.VERSION_ID)] = 1",
+
+            ]
+            
+            execute(commands: commands)
+            
+            Version = 18
+                     
+          }
+
         }
         
       }

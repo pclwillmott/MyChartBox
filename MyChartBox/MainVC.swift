@@ -539,7 +539,7 @@ class MainVC: NSViewController, AVAudioPlayerDelegate, AVSpeechSynthesizerDelega
         minYear = max(minYear, 1957)
         maxYear = max(maxYear, 1957)
       }
-      
+      /*
       let playCount = PlayCount.lowestRandomYear(fromYear: minYear, toYear: maxYear)
 
       playCount.incrementPlayCount()
@@ -550,6 +550,7 @@ class MainVC: NSViewController, AVAudioPlayerDelegate, AVSpeechSynthesizerDelega
       let dateFormatter = ISO8601DateFormatter()
       
       date = dateFormatter.date(from:isoDate)!
+       */
     }
     
     return date

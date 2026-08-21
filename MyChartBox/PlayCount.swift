@@ -1,22 +1,51 @@
+// -----------------------------------------------------------------------------
+// PlayCount.swift
+// MyChartBox
 //
-//  PlayCount.swift
-//  MyChartBox
+// Copyright © 2026 Paul C. L. Willmott. All rights reserved.
 //
-//  Created by Paul Willmott on 22/08/2020.
-//  Copyright © 2020 Paul Willmott. All rights reserved.
+// Permission is hereby granted, free of charge, to any person obtaining a copy 
+// of this software and associated documentation files (the “Software”), to deal 
+// in the Software without restriction, including without limitation the rights 
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell 
+// copies of the Software, and to permit persons to whom the Software is 
+// furnished to do so, subject to the following conditions:
 //
+// The above copyright notice and this permission notice shall be included in 
+// all copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, 
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+// SOFTWARE.
+// -----------------------------------------------------------------------------
+//
+// Revision History:
+//
+//     17/08/2026  Paul Willmott - PlayCount2.swift created
+// -----------------------------------------------------------------------------
 
 import Foundation
 
 class PlayCount : NSObject {
   
-  public var year      : Int = 0
-  public var playCount : Int = 0
-  public var chartId   : Int
+  public var playCountId : Int
+  public var chartType : ChartType
+  public var chartNumb : Int
+  public var playCount : Int
   
-  init(year:Int, chartId:Int = 1) {
+  init(chartType:ChartType, chartNumber:Int) {
     
-    self.chartId = chartId
+    self.playCountId = -1
+    
+    self.chartType = chartType
+    
+    self.chartNumb = chartNumber
+    
+    self.playCount = 0
     
     super.init()
     
@@ -32,17 +61,20 @@ class PlayCount : NSObject {
     
     let cmd = conn.createCommand()
      
-    cmd.commandText = "SELECT [\(PLAY_COUNT.YEAR_NUMBER)], [\(PLAY_COUNT.PLAY_COUNT)] FROM [\(TABLE.PLAY_COUNT)] WHERE [\(PLAY_COUNT.YEAR_NUMBER)] = @\(PLAY_COUNT.YEAR_NUMBER) AND [\(PLAY_COUNT.CHART_ID)] = @\(PLAY_COUNT.CHART_ID)"
+    cmd.commandText = "SELECT [\(PLAY_COUNT.PLAYCOUNT_ID)], [\(PLAY_COUNT.PLAY_COUNT)] FROM [\(TABLE.PLAY_COUNT)] WHERE [\(PLAY_COUNT.CHART_TYPE)] = @\(PLAY_COUNT.CHART_TYPE) AND [\(PLAY_COUNT.CHART_NUMBER)] = @\(PLAY_COUNT.CHART_NUMBER)"
     
-    cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.YEAR_NUMBER)", value: year)
-    cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.CHART_ID)", value: chartId)
+    cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.CHART_TYPE)", value: chartType.rawValue)
+    cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.CHART_NUMBER)", value: chartNumb)
 
     if let reader = cmd.executeReader() {
          
       if reader.read() {
+        if !reader.isDBNull(index: 0) {
+          self.playCountId = reader.getInt(index: 0)!
+          newRow = false
+        }
         if !reader.isDBNull(index: 1) {
           self.playCount = reader.getInt(index: 1)!
-          newRow = false
         }
       }
          
@@ -53,14 +85,17 @@ class PlayCount : NSObject {
     if newRow {
       
       cmd.commandText = "INSERT INTO [\(TABLE.PLAY_COUNT)] (" +
-        "[\(PLAY_COUNT.YEAR_NUMBER)], [\(PLAY_COUNT.PLAY_COUNT)], [\(PLAY_COUNT.CHART_ID)]" +
+        "[\(PLAY_COUNT.PLAYCOUNT_ID)], [\(PLAY_COUNT.CHART_TYPE)], [\(PLAY_COUNT.CHART_NUMBER)], [\(PLAY_COUNT.PLAY_COUNT)]" +
       ") VALUES (" +
-        "@\(PLAY_COUNT.YEAR_NUMBER), @\(PLAY_COUNT.PLAY_COUNT), @\(PLAY_COUNT.CHART_ID)" +
+        "@\(PLAY_COUNT.PLAYCOUNT_ID), @\(PLAY_COUNT.CHART_TYPE), @\(PLAY_COUNT.CHART_NUMBER), @\(PLAY_COUNT.PLAY_COUNT)" +
       ")"
       
-      cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.YEAR_NUMBER)", value: year)
-      cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.PLAY_COUNT)", value: 0)
-      cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.CHART_ID)", value: chartId)
+      playCountId = Database.nextCode(tableName: TABLE.PLAY_COUNT, primaryKey: PLAY_COUNT.PLAYCOUNT_ID) ?? 1
+      
+      cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.PLAYCOUNT_ID)", value: playCountId)
+      cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.CHART_TYPE)", value: chartType.rawValue)
+      cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.CHART_NUMBER)", value: chartNumb)
+      cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.PLAY_COUNT)", value: playCount)
 
       let _ = cmd.executeNonQuery()
       
@@ -70,14 +105,12 @@ class PlayCount : NSObject {
       conn.close()
     }
     
-    self.year = year
-
   }
   
-  public static func resetPlayCounts(chartId:Int = 1) {
+  public static func resetPlayCounts(chartType:ChartType) {
 
     let commands = [
-      "UPDATE [\(TABLE.PLAY_COUNT)] SET [\(PLAY_COUNT.PLAY_COUNT)] = 0 WHERE [\(PLAY_COUNT.CHART_ID)] = \(chartId)"
+      "UPDATE [\(TABLE.PLAY_COUNT)] SET [\(PLAY_COUNT.PLAY_COUNT)] = 0 WHERE [\(PLAY_COUNT.CHART_TYPE)] = \(chartType.rawValue)"
     ]
     
     Database.execute(commands: commands)
@@ -97,14 +130,14 @@ class PlayCount : NSObject {
      
     cmd.commandText = "UPDATE [\(TABLE.PLAY_COUNT)] SET " +
       "[\(PLAY_COUNT.PLAY_COUNT)] = @\(PLAY_COUNT.PLAY_COUNT) " +
-      "WHERE [\(PLAY_COUNT.YEAR_NUMBER)] = @\(PLAY_COUNT.YEAR_NUMBER) AND " +
-      "[\(PLAY_COUNT.CHART_ID)] = @\(PLAY_COUNT.CHART_ID)"
+      "WHERE [\(PLAY_COUNT.CHART_TYPE)] = @\(PLAY_COUNT.CHART_TYPE) AND " +
+      "[\(PLAY_COUNT.CHART_NUMBER)] = @\(PLAY_COUNT.CHART_NUMBER)"
     
     self.playCount += 1
       
-    cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.YEAR_NUMBER)", value: self.year)
-    cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.PLAY_COUNT)", value: self.playCount)
-    cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.CHART_ID)", value: self.chartId)
+    cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.CHART_TYPE)", value: chartType.rawValue)
+    cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.CHART_NUMBER)", value: chartNumb)
+    cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.PLAY_COUNT)", value: playCount)
 
     let _ = cmd.executeNonQuery()
       
@@ -114,66 +147,40 @@ class PlayCount : NSObject {
 
   }
   
-  public static func minimumPlayCount(fromYear:Int, toYear:Int, chartId:Int = 1) -> Int {
+  public static func chartPlayedLeast(baseDate:Date, fromYear:Int, toYear:Int, chartType:ChartType) -> PlayCount? {
     
-    let conn = Database.getConnection()
+    var candidates : [PlayCount] = []
     
-    let shouldClose = conn.state != .Open
-     
-    if shouldClose {
-       _ = conn.open()
-    }
+    var minValue = Int.max
     
-    var minValue = 0
-     
-    let cmd = conn.createCommand()
-     
-    cmd.commandText = "SELECT MIN([\(PLAY_COUNT.PLAY_COUNT)]) AS MIN_PLAY_COUNT FROM [\(TABLE.PLAY_COUNT)] WHERE [\(PLAY_COUNT.YEAR_NUMBER)] >= @FROM_YEAR AND [\(PLAY_COUNT.YEAR_NUMBER)] <= @TO_YEAR AND [\(PLAY_COUNT.CHART_ID)] = @CHART_ID"
-    
-    cmd.parameters.addWithValue(key: "@FROM_YEAR", value: fromYear)
-    cmd.parameters.addWithValue(key: "@TO_YEAR", value: toYear)
-    cmd.parameters.addWithValue(key: "@CHART_ID", value: chartId)
-
-    if let reader = cmd.executeReader() {
-         
-      if reader.read() {
-        if !reader.isDBNull(index: 0) {
-          minValue = reader.getInt(index: 0)!
-        }
+    for year in fromYear ... toYear {
+      if let testDate = newChartDate(chartType: chartType, localDate: baseDate, year: year), let number = chartNumber2(chartType: chartType, date: testDate) {
+        let playCount = PlayCount(chartType: chartType, chartNumber: number)
+        candidates.append(playCount)
+        minValue = min(minValue, playCount.playCount)
       }
-         
-      reader.close()
-         
-    }
+    } 
     
-    if shouldClose {
-      conn.close()
-    }
+    var index = 0
     
-    return minValue
-  }
-  
-  public static var ColumnNames : String {
-    get {
-      return "[\(PLAY_COUNT.YEAR_NUMBER)], [\(PLAY_COUNT.PLAY_COUNT)], [\(PLAY_COUNT.CHART_ID)]"
-    }
-  }
-  
-  public static func lowestRandomYear(fromYear:Int, toYear:Int, chartId:Int = 1) -> PlayCount {
-    
-    if toYear <= fromYear {
-      return PlayCount(year: fromYear, chartId: chartId)
-    }
-    
-    let min = minimumPlayCount(fromYear: fromYear, toYear: toYear, chartId: chartId)
-    
-    repeat {
-      let year = Int.random(in: fromYear ... toYear)
-      let playCount = PlayCount(year: year, chartId: chartId)
-      if  playCount.playCount == min {
-        return playCount
+    while index < candidates.count {
+      if candidates[index].playCount != minValue {
+        candidates.remove(at: index)
       }
-    } while true
+      else {
+        index += 1
+      }
+    }
+    
+    candidates.shuffle()
+    
+    for candidate in candidates {
+      if let date = chartPublishDate2(chartType: chartType, chartNumber: candidate.chartNumb), entryCount(chartType: chartType, date: date) > 0 {
+        return candidate
+      }
+    }
+    
+    return nil
     
   }
   

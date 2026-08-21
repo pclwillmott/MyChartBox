@@ -154,46 +154,6 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
     
   }
   
-  private func getDate() -> Date? {
-    
-    let date = datePicker.dateValue
-    
-    let shuffle = UserDefaults.standard.bool(forKey: DEFAULT.SHUFFLE)
-    
-    if shuffle {
-
-      let minYear = Int(UserDefaults.standard.string(forKey: DEFAULT.SHUFFLE_FROM) ?? "1952")!
-      
-      var calendar = Calendar.current
-      calendar.timeZone = TimeZone(secondsFromGMT: 0)!
-      
-      var maxYear  = max(1952, calendar.component(.year, from: date))
-      
-      let shuffleTo = UserDefaults.standard.string(forKey: DEFAULT.SHUFFLE_TO) ?? "TODAY"
-
-      if shuffleTo != "TODAY", let t = Int(shuffleTo) {
-        maxYear = t
-      }
-      
-      if let playCount = PlayCount2.chartPlayedLeast(baseDate: date, fromYear: minYear, toYear: maxYear, chartId: 1), let newDate = chartPublishDate(chartNumber: playCount.chartNumb) {
-        
-        playCount.incrementPlayCount()
-        
-        return newDate
-        
-      }
-
-
-    }
-    else if let chartNumber = chartNumber(date: date), let newDate = chartPublishDate(chartNumber: chartNumber) {
-      
-      return newDate
-      
-    }
-
-    return nil
-
-  }
 
   // Public Methods
   
@@ -227,7 +187,7 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
   }
   
   @IBAction func btnSelectAction(_ sender: NSButton) {
-    if let date = getDate() {
+    if let date = getDate(chartType: .singles, pickerDate: datePicker.dateValue) {
       setupChart(date: date)
     }
   }
@@ -252,7 +212,7 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
   // Chart Player Delegate Functions
   
   func nextChart(sender: PlayerControlPlus) {
-    if let date = getDate() {
+    if let date = getDate(chartType: .singles, pickerDate: datePicker.dateValue) {
       setupChart(date: date)
     }
   }
@@ -278,7 +238,7 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
       }
       
       if result {
-        if let date = getDate() {
+        if let date = getDate(chartType: .singles, pickerDate: datePicker.dateValue) {
           setupChart(date: date)
         }
       }

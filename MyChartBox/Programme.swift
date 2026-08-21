@@ -22,9 +22,9 @@ public class Programme : NSObject {
     
     self.chartType = isSinglesMode ? .singles : .albums
 
-    self.chartNumb = isSinglesMode ? chartNumber(date: date)! : albumChartNumber(date: date)!
+    self.chartNumb = chartNumber2(chartType: chartType, date: date)!
     
-    dateOfChart = isSinglesMode ? chartPublishDate(chartNumber: chartNumb)! : albumChartPublishDate(chartNumber: chartNumb)!
+    dateOfChart = chartPublishDate2(chartType: chartType, chartNumber: chartNumb)!
     
     super.init()
     
@@ -182,11 +182,12 @@ public class Programme : NSObject {
     df.timeStyle = .none
     df.timeZone = utcTimeZone
 
-    let startDate = chartType == .singles ? chartStartDate(chartNumber: chartNumb)! : albumChartStartDate(chartNumber: chartNumb)!
+    if let startDate = chartStartDate2(chartType: chartType, chartNumber: chartNumb), let endDate = chartEndDate2(chartType: chartType, chartNumber: chartNumb) {
+      
+      return ("\(df.string(from: startDate)) - \(df.string(from: endDate)) (#\(chartNumb))").uppercased()
+    }
     
-    let endDate = chartType == .singles ? chartEndDate(chartNumber: chartNumb)! : albumChartEndDate(chartNumber: chartNumb)!
-    
-    return ("\(df.string(from: startDate)) - \(df.string(from: endDate)) (#\(chartNumb))").uppercased()
+    return "chartDates.error"
     
   }
   

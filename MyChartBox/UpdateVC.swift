@@ -108,17 +108,19 @@ class UpdateVC: NSViewController, NSWindowDelegate {
   
     chartType = cboChart.stringValue == "Singles" ? .singles : .albums
     
-    let lastNumber = chartType == .singles ? lastPublishedChart() : lastPublishedAlbumChart()
- 
-    for chartNumber in (0 ... lastNumber).reversed() {
+    if let lastNumber = lastPublishedChart(chartType: chartType) {
       
-      if let datePublished = chartType == .singles ? chartPublishDate(chartNumber: chartNumber) : albumChartPublishDate(chartNumber: chartNumber), entryCount(chartType: chartType, date: datePublished) == 0 {
-      
-        missing.append(chartNumber)
-      
-        if missing.count == Int(cboMaxLoads.intValue) {
-          break
+      for chartNumber in (0 ... lastNumber).reversed() {
+        
+        if let datePublished = chartPublishDate2(chartType: chartType, chartNumber: chartNumber), entryCount(chartType: chartType, date: datePublished) == 0 {
+          
+          missing.append(chartNumber)
+          
+          if missing.count == Int(cboMaxLoads.intValue) {
+            break
+          }
         }
+        
       }
       
     }
@@ -138,7 +140,7 @@ class UpdateVC: NSViewController, NSWindowDelegate {
     
     let chartNumber = missing.removeFirst()
     
-    let datePublished = chartPublishDate(chartNumber: chartNumber)!
+    let datePublished = chartPublishDate2(chartType: chartType, chartNumber: chartNumber)!
     
     barProgress.doubleValue += 1.0
     

@@ -54,6 +54,7 @@ struct MyChartBoxTests {
     for range in ranges {
       let start =  dateFormatter.date(from:range.start)!
       #expect(chartNumber(date: start) == range.chartNumber)
+      #expect(chartNumber2(chartType: .singles, date: start) == range.chartNumber)
     }
     
   }
