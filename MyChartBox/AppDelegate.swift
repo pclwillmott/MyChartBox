@@ -40,7 +40,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
       UserDefaults.standard.set(RepeatMode.Off.rawValue, forKey: DEFAULT.REPEAT)
       
-      UserDefaults.standard.set("1953", forKey: DEFAULT.SHUFFLE_FROM)
+      UserDefaults.standard.set("1952", forKey: DEFAULT.SHUFFLE_FROM)
       UserDefaults.standard.set("TODAY", forKey: DEFAULT.SHUFFLE_TO)
 
     }
@@ -266,6 +266,50 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     updateView()
   }
   
+  @IBAction func mnuReadFile(_ sender: Any) {
+    
+    let panel = NSOpenPanel()
+    panel.allowsMultipleSelection = false
+    panel.canChooseDirectories = false
+    
+    if panel.runModal() == .OK, let url = panel.url {
+      
+      let parserDelegate = ParserDelegate()
+
+      let parser = ChartParser()
+      parser.delegate = parserDelegate
+      parser.parse(path: url.path())
+
+      if parserDelegate.allOK {
+        
+        for entry in parserDelegate.chart {
+          
+          let chart = Chart(chartType: entry.chartType!)
+          
+          let artist = Artist(ukChartName: entry.dataArtist!, idNumber: entry.artistIDNumber, idName: entry.artistIDName)
+          
+          artist.save()
+          
+          let label = Label(ukChartName: entry.label!)
+          
+          let chartListing = ChartListing(chartType: chart.chartType, artistId: artist.artistId, ukChartTitle: entry.dataTitle!, labelId: label.labelId, catalogueNumber: entry.catalogueNumber!, productType: "SINGLE", songIDName: entry.songIDName, firstChartDate: entry.firstChartDate)
+          
+          chartListing.save()
+          
+          let chartEntry = ChartEntry(chartListingId: chartListing.chartListingId, chartDate: entry.chartDate!, position: "\(entry.position!)", lastPosition: entry.lastPosition!, highestPosition: entry.highestPosition!, weeksOnChart: entry.weeksOnChart!)
+          
+          chartEntry.save()
+
+        }
+        
+        clearCounts(chartType: parserDelegate.chart[0].chartType!)
+        
+      }
+      
+    }
+    
+  }
+   
   @IBAction func mnuAssociateClick(_ sender: Any) {
     associate()
   }

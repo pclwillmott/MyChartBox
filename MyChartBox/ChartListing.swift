@@ -53,10 +53,19 @@ public class ChartListing : NSObject {
     ukChartTitle:String,
     labelId:Int,
     catalogueNumber:String,
-    productType:String
+    productType:String,
+    songIDName:String?,
+    firstChartDate:Date?
   ) {
     
-    _chartType = chartType
+    self.chartType = chartType
+    self.artistId = artistId
+    self.ukChartTitle = ukChartTitle
+    self.labelId = labelId
+    self.catalogueNumber = catalogueNumber
+    self.productType = productType
+    self.songIDName = songIDName
+    self.firstChartDate = firstChartDate
     
     super.init()
     
@@ -96,12 +105,6 @@ public class ChartListing : NSObject {
     }
     
     if chartListingId == -1 {
-      self.chartType = chartType
-      self.artistId = artistId
-      self.ukChartTitle = ukChartTitle
-      self.labelId = labelId
-      self.catalogueNumber = catalogueNumber
-      self.productType = productType
       save()
     }
     
@@ -113,6 +116,7 @@ public class ChartListing : NSObject {
   
   // MARK: Private Properties
   
+  /*
   private var _chartListingId  : Int = -1
   private var _chartType       : ChartType = .singles
   private var _artistId        : Int = -1
@@ -120,14 +124,21 @@ public class ChartListing : NSObject {
   private var _labelId         : Int = -1
   private var _catalogueNumber : String = ""
   private var _productType     : String = ""
-  private var _artist          : Artist?
-  private var _sides           : [SingleSide] = []
+   */
+  private var _artist : Artist?
+  private var _label  : Label?
+  private var _sides  : [SingleSide] = []
   
   var _musicAlbums : [MusicAlbum] = []
   
-  
   // MARK: Public Properties
   
+  public var chartListingId : Int = -1 {
+    didSet {
+      modified = true
+    }
+  }
+  /*
   public var chartListingId : Int {
     get {
       return _chartListingId
@@ -139,7 +150,15 @@ public class ChartListing : NSObject {
       }
     }
   }
+  */
   
+  public var chartType : ChartType = .singles {
+    didSet {
+      modified = true
+    }
+  }
+  
+  /*
   public var chartType : ChartType {
     get {
       return _chartType
@@ -151,7 +170,15 @@ public class ChartListing : NSObject {
       }
     }
   }
+  */
   
+  public var artistId : Int = -1 {
+    didSet {
+      modified = true
+    }
+  }
+  
+  /*
   public var artistId : Int {
     get {
       return _artistId
@@ -163,7 +190,27 @@ public class ChartListing : NSObject {
       }
     }
   }
+   */
   
+  public var artistObj : Artist {
+    
+    if let _artist {
+      return _artist
+    }
+    
+    _artist = Artist(artistId: artistId)
+    
+    return _artist!
+    
+  }
+  
+  public var ukChartTitle : String = "" {
+    didSet {
+      modified = true
+    }
+  }
+  
+  /*
   public var ukChartTitle : String {
     get {
       return _ukChartTitle
@@ -175,59 +222,15 @@ public class ChartListing : NSObject {
       }
     }
   }
+ */
   
-  var ukChartTitleClean : String {
-    get {
-      
-      let singleSides = sides
-      
-      var temp = ""
-      
-      switch (singleSides.count) {
-      case 2:
-        temp = "the double A side "
-        break
-      case 3:
-        temp = "the triple A side "
-        break;
-      case 4:
-        temp = "the quadruple A side "
-        break
-      default:
-        break
-      }
-      
-      for i in 0...singleSides.count - 1 {
-        if i > 0 {
-          if i == singleSides.count - 1 {
-            temp += " and "
-          }
-          else {
-            temp += ", "
-          }
-        }
-        temp += singleSides[i].ukChartTitleClean
-      }
-      
-      return temp
+  public var labelId : Int = -1 {
+    didSet {
+      modified = true
     }
   }
   
-  public var sides : [SingleSide] {
-    get {
-      if _sides.count == 0 {
-        let bits = ukChartTitle.split(separator: "/")
-        for bit in bits {
-          let side = SingleSide()
-          side.ukChartTitle = String(bit)
-          side.artistId = artistId
-          _sides.append(side)
-        }
-      }
-      return _sides
-    }
-  }
-  
+  /*
   public var labelId : Int {
     get {
       return _labelId
@@ -239,11 +242,26 @@ public class ChartListing : NSObject {
       }
     }
   }
+  */
   
   public var labelObj : Label? {
-    Label(labelid:labelId)
+    
+    if let _label {
+      return _label
+    }
+    
+    _label = Label(labelid:labelId)
+    
+    return _label
+    
   }
   
+  public var catalogueNumber : String = "" {
+    didSet {
+      modified = true
+    }
+  }
+  /*
   public var catalogueNumber : String {
     get {
       return _catalogueNumber
@@ -255,7 +273,15 @@ public class ChartListing : NSObject {
       }
     }
   }
+  */
   
+  public var productType : String = "" {
+    didSet {
+      modified = true
+    }
+  }
+  
+  /*
   public var productType : String {
     get {
       return _productType
@@ -267,37 +293,83 @@ public class ChartListing : NSObject {
       }
     }
   }
+  */
+  
+  public var songIDName : String? {
+    didSet {
+      modified = true
+    }
+  }
+  
+  public var firstChartDate : Date? {
+    didSet {
+      modified = true
+    }
+  }
   
   public var modified : Bool = false
   
-  public var artistObj : Artist {
-    get {
-      if let artist = _artist {
-        return artist
-      }
-      _artist = Artist(artistId: artistId)
-      return _artist!
+  var ukChartTitleClean : String {
+ 
+    let singleSides = sides
+      
+    var temp = ""
+    
+    switch (singleSides.count) {
+    case 2:
+      temp = "the double A side "
+    case 3:
+      temp = "the triple A side "
+    case 4:
+      temp = "the quadruple A side "
+    default:
+      break
     }
+
+    for i in 0...singleSides.count - 1 {
+      if i > 0 {
+        if i == singleSides.count - 1 {
+          temp += " and "
+        }
+        else {
+          temp += ", "
+        }
+      }
+      temp += singleSides[i].ukChartTitleClean
+    }
+    
+    return temp
+
+  }
+  
+  public var sides : [SingleSide] {
+    if _sides.count == 0 {
+      let bits = ukChartTitle.split(separator: "/")
+      for bit in bits {
+        let side = SingleSide()
+        side.ukChartTitle = String(bit)
+        side.artistId = artistId
+        _sides.append(side)
+      }
+    }
+    return _sides
   }
   
   public var musicAlbums : [MusicAlbum] {
-    get {
       
-      if _musicAlbums.count == 0 {
-        
-        let matches = musicLibrary.find(artistName: artistObj.ukChartName, albumName: ukChartTitle)
-        
-        for album in matches {
-          _musicAlbums.append(album)
-        }
-        
+    if _musicAlbums.count == 0 {
+      
+      let matches = musicLibrary.find(artistName: artistObj.ukChartName, albumName: ukChartTitle)
+      
+      for album in matches {
+        _musicAlbums.append(album)
       }
       
-      return _musicAlbums
     }
+    
+    return _musicAlbums
+    
   }
-  
-  
   
   // MARK: Private Methods
   
@@ -330,7 +402,15 @@ public class ChartListing : NSObject {
       if !reader.isDBNull(index: 6) {
         productType = reader.getString(index: 6)!
       }
-      
+
+      if !reader.isDBNull(index: 7) {
+        songIDName = reader.getString(index: 7)!
+      }
+
+      if !reader.isDBNull(index: 8) {
+        firstChartDate = reader.getDate(index: 8)!
+      }
+
     }
     
     modified = false
@@ -341,71 +421,75 @@ public class ChartListing : NSObject {
   
   public func save() {
     
-    if modified {
-      
-      var sql = ""
-      
-      if chartListingId == -1 {
-        sql = "INSERT INTO [\(TABLE.CHART_LISTING)] (" +
-        "[\(CHART_LISTING.CHART_LISTING_ID)], " +
-        "[\(CHART_LISTING.CHART_ID)], " +
-        "[\(CHART_LISTING.ARTIST_ID)], " +
-        "[\(CHART_LISTING.UKCHART_TITLE)], " +
-        "[\(CHART_LISTING.LABEL_ID)], " +
-        "[\(CHART_LISTING.CATALOGUE_NUMBER)], " +
-        "[\(CHART_LISTING.PRODUCT_TYPE)]" +
-        ") VALUES (" +
-        "@\(CHART_LISTING.CHART_LISTING_ID), " +
-        "@\(CHART_LISTING.CHART_ID), " +
-        "@\(CHART_LISTING.ARTIST_ID), " +
-        "@\(CHART_LISTING.UKCHART_TITLE), " +
-        "@\(CHART_LISTING.LABEL_ID), " +
-        "@\(CHART_LISTING.CATALOGUE_NUMBER), " +
-        "@\(CHART_LISTING.PRODUCT_TYPE)" +
-        ")"
-        chartListingId = Database.nextCode(tableName: TABLE.CHART_LISTING, primaryKey: CHART_LISTING.CHART_LISTING_ID)!
-      }
-      else {
-        sql = "UPDATE [\(TABLE.CHART_LISTING)] SET " +
-        "[\(CHART_LISTING.CHART_ID)] = @\(CHART_LISTING.CHART_ID), " +
-        "[\(CHART_LISTING.ARTIST_ID)] = @\(CHART_LISTING.ARTIST_ID), " +
-        "[\(CHART_LISTING.UKCHART_TITLE)] = @\(CHART_LISTING.UKCHART_TITLE), " +
-        "[\(CHART_LISTING.LABEL_ID)] = @\(CHART_LISTING.LABEL_ID), " +
-        "[\(CHART_LISTING.CATALOGUE_NUMBER)] = @\(CHART_LISTING.CATALOGUE_NUMBER), " +
-        "[\(CHART_LISTING.PRODUCT_TYPE)] = @\(CHART_LISTING.PRODUCT_TYPE) " +
-        "WHERE [\(CHART_LISTING.CHART_LISTING_ID)] = @\(CHART_LISTING.CHART_LISTING_ID)"
-      }
-      
-      let conn = Database.getConnection()
-      
-      let shouldClose = conn.state != .Open
-      
-      if shouldClose {
-        _ = conn.open()
-      }
-      
-      let cmd = conn.createCommand()
-      
-      cmd.commandText = sql
-      
-      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.CHART_LISTING_ID)", value: chartListingId)
-      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.CHART_ID)", value: chartType.rawValue)
-      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.ARTIST_ID)", value: artistId)
-      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.UKCHART_TITLE)", value: ukChartTitle)
-      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.LABEL_ID)", value: labelId)
-      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.CATALOGUE_NUMBER)", value: catalogueNumber)
-      cmd.parameters.addWithValue(key: "@\(CHART_LISTING.PRODUCT_TYPE)", value: productType)
-      
-      _ = cmd.executeNonQuery()
-      
-      if shouldClose {
-        conn.close()
-      }
-      
-      modified = false
-      
+    var sql = ""
+    
+    if chartListingId == -1 {
+      sql = "INSERT INTO [\(TABLE.CHART_LISTING)] (" +
+      "[\(CHART_LISTING.CHART_LISTING_ID)], " +
+      "[\(CHART_LISTING.CHART_ID)], " +
+      "[\(CHART_LISTING.ARTIST_ID)], " +
+      "[\(CHART_LISTING.UKCHART_TITLE)], " +
+      "[\(CHART_LISTING.LABEL_ID)], " +
+      "[\(CHART_LISTING.CATALOGUE_NUMBER)], " +
+      "[\(CHART_LISTING.PRODUCT_TYPE)], " +
+      "[\(CHART_LISTING.SONG_ID_NAME)], " +
+      "[\(CHART_LISTING.FIRST_CHART_DATE)]" +
+      ") VALUES (" +
+      "@\(CHART_LISTING.CHART_LISTING_ID), " +
+      "@\(CHART_LISTING.CHART_ID), " +
+      "@\(CHART_LISTING.ARTIST_ID), " +
+      "@\(CHART_LISTING.UKCHART_TITLE), " +
+      "@\(CHART_LISTING.LABEL_ID), " +
+      "@\(CHART_LISTING.CATALOGUE_NUMBER), " +
+      "@\(CHART_LISTING.PRODUCT_TYPE), " +
+      "@\(CHART_LISTING.SONG_ID_NAME), " +
+      "@\(CHART_LISTING.FIRST_CHART_DATE)" +
+      ")"
+      chartListingId = Database.nextCode(tableName: TABLE.CHART_LISTING, primaryKey: CHART_LISTING.CHART_LISTING_ID)!
+    }
+    else {
+      sql = "UPDATE [\(TABLE.CHART_LISTING)] SET " +
+      "[\(CHART_LISTING.CHART_ID)] = @\(CHART_LISTING.CHART_ID), " +
+      "[\(CHART_LISTING.ARTIST_ID)] = @\(CHART_LISTING.ARTIST_ID), " +
+      "[\(CHART_LISTING.UKCHART_TITLE)] = @\(CHART_LISTING.UKCHART_TITLE), " +
+      "[\(CHART_LISTING.LABEL_ID)] = @\(CHART_LISTING.LABEL_ID), " +
+      "[\(CHART_LISTING.CATALOGUE_NUMBER)] = @\(CHART_LISTING.CATALOGUE_NUMBER), " +
+      "[\(CHART_LISTING.PRODUCT_TYPE)] = @\(CHART_LISTING.PRODUCT_TYPE), " +
+      "[\(CHART_LISTING.SONG_ID_NAME)] = @\(CHART_LISTING.SONG_ID_NAME), " +
+      "[\(CHART_LISTING.FIRST_CHART_DATE)] = @\(CHART_LISTING.FIRST_CHART_DATE) " +
+      "WHERE [\(CHART_LISTING.CHART_LISTING_ID)] = @\(CHART_LISTING.CHART_LISTING_ID)"
     }
     
+    let conn = Database.getConnection()
+    
+    let shouldClose = conn.state != .Open
+    
+    if shouldClose {
+      _ = conn.open()
+    }
+    
+    let cmd = conn.createCommand()
+    
+    cmd.commandText = sql
+    
+    cmd.parameters.addWithValue(key: "@\(CHART_LISTING.CHART_LISTING_ID)", value: chartListingId)
+    cmd.parameters.addWithValue(key: "@\(CHART_LISTING.CHART_ID)", value: chartType.rawValue)
+    cmd.parameters.addWithValue(key: "@\(CHART_LISTING.ARTIST_ID)", value: artistId)
+    cmd.parameters.addWithValue(key: "@\(CHART_LISTING.UKCHART_TITLE)", value: ukChartTitle)
+    cmd.parameters.addWithValue(key: "@\(CHART_LISTING.LABEL_ID)", value: labelId)
+    cmd.parameters.addWithValue(key: "@\(CHART_LISTING.CATALOGUE_NUMBER)", value: catalogueNumber)
+    cmd.parameters.addWithValue(key: "@\(CHART_LISTING.PRODUCT_TYPE)", value: productType)
+    cmd.parameters.addWithValue(key: "@\(CHART_LISTING.SONG_ID_NAME)", value: songIDName)
+    cmd.parameters.addWithValue(key: "@\(CHART_LISTING.FIRST_CHART_DATE)", value: firstChartDate)
+
+    _ = cmd.executeNonQuery()
+    
+    if shouldClose {
+      conn.close()
+    }
+    
+    modified = false
+
   }
   
   public func bestAlbum() -> MusicAlbum? {
@@ -578,7 +662,9 @@ public class ChartListing : NSObject {
     "[\(CHART_LISTING.UKCHART_TITLE)], " +
     "[\(CHART_LISTING.LABEL_ID)], " +
     "[\(CHART_LISTING.CATALOGUE_NUMBER)], " +
-    "[\(CHART_LISTING.PRODUCT_TYPE)]"
+    "[\(CHART_LISTING.PRODUCT_TYPE)], " +
+    "[\(CHART_LISTING.SONG_ID_NAME)], " +
+    "[\(CHART_LISTING.FIRST_CHART_DATE)]"
   }
     
 }

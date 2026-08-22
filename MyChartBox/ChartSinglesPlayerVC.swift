@@ -35,6 +35,8 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
 
     datePicker.dateValue = Date()
 
+    datePicker.isHidden = UserDefaults.standard.bool(forKey: DEFAULT.SHUFFLE)
+    
     let announcer = UserDefaults.standard.bool(forKey: DEFAULT.ANNOUNCER)
     chkAnnounceSongs.state = (announcer) ? .on : .off
     playerControl.announceSongs = announcer
@@ -109,13 +111,16 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
             lastSong = newSong
             
             let artistName = entry.artistObj.artistNameClean
+            
             let title = entry.ukChartTitleClean
+            
             let position = Int(chartListing.position)!
+            
             let lastPosition = Int(chartListing.lastPosition)
             
             if position == 1 {
               
-              if chartListing.lastPosition == "New" {
+              if chartListing.lastPosition.uppercased() == "NEW" {
                 nextMessage += "Straight in at number one is "
               }
               else {
@@ -125,10 +130,10 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
               nextMessage += "\(artistName) with \(title)! "
               
             }
-            else if chartListing.lastPosition == "Re" {
+            else if chartListing.lastPosition.uppercased() == "RE" {
               nextMessage += "Re-entry at number \(position) for \(artistName), with \(title). "
             }
-            else if chartListing.lastPosition == "New" {
+            else if chartListing.lastPosition.uppercased() == "NEW" {
               nextMessage += "New entry at number \(position) for \(artistName) with \(title). "
             }
             else if lastPosition! > position {
@@ -238,9 +243,12 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
       }
       
       if result {
-        if let date = getDate(chartType: .singles, pickerDate: datePicker.dateValue) {
-          setupChart(date: date)
-        }
+        repeat {
+          if let date = getDate(chartType: .singles, pickerDate: datePicker.dateValue) {
+            setupChart(date: date)
+            break
+          }
+        } while true
       }
       
     }

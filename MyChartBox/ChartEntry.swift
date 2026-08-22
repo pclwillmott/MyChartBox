@@ -28,7 +28,14 @@ public class ChartEntry : NSObject {
     lastPosition:String,
     highestPosition:String,
     weeksOnChart:String) {
-    
+
+    _chartListingId = chartListingId
+    _chartDate = chartDate
+    _position = position
+    _lastPosition = lastPosition
+    _highestPosition = highestPosition
+    _weeksOnChart = weeksOnChart
+
     super.init()
 
     let conn = Database.getConnection()
@@ -58,13 +65,7 @@ public class ChartEntry : NSObject {
          
     }
     
-    if chartListingId == -1 {
-      self.chartListingId = chartListingId
-      self.chartDate = chartDate
-      self.position = position
-      self.lastPosition = lastPosition
-      self.highestPosition = highestPosition
-      self.weeksOnChart = weeksOnChart
+    if chartEntryId == -1 {
       save()
     }
        
@@ -81,6 +82,7 @@ public class ChartEntry : NSObject {
   private var _chartListingId  : Int = -1
   private var _ukChartTitle    : String = ""
   private var _position        : String = ""
+  private var _lastPosition    : String = ""
   private var _highestPosition : String = ""
   private var _weeksOnChart    : String = ""
   private var _modified        : Bool = false
@@ -90,7 +92,19 @@ public class ChartEntry : NSObject {
   private var _bestAlbum       : MusicAlbum?
  
   // MARK: Public Properties
-  
+
+  public var lastPosition : String {
+    get {
+      return _lastPosition
+    }
+    set(value) {
+      if value != _lastPosition {
+        _lastPosition = value
+        modified = true
+      }
+    }
+  }
+
   public var chartEntryId : Int {
     get {
       return _chartEntryId
@@ -152,12 +166,6 @@ public class ChartEntry : NSObject {
         _position = value
         modified = true
       }
-    }
-  }
-  
-  public var lastPosition:String = "" {
-    didSet {
-      modified = true
     }
   }
   
@@ -264,74 +272,71 @@ public class ChartEntry : NSObject {
   
   public func save() {
     
-    if modified {
-      
-      var sql = ""
-      
-      if chartEntryId == -1 {
-        sql = "INSERT INTO [\(TABLE.CHART_ENTRY)] (" +
-        "[\(CHART_ENTRY.CHART_ENTRY_ID)], " +
-        "[\(CHART_ENTRY.CHART_DATE)], " +
-        "[\(CHART_ENTRY.CHART_LISTING_ID)], " +
-        "[\(CHART_ENTRY.POSITION)], " +
-        "[\(CHART_ENTRY.LAST_POSITION)], " +
-        "[\(CHART_ENTRY.HIGHEST_POSITION)], " +
-        "[\(CHART_ENTRY.WEEKS_ON_CHART)], " +
-        "[\(CHART_ENTRY.CHART_ID)]" +
-        ") VALUES (" +
-        "@\(CHART_ENTRY.CHART_ENTRY_ID), " +
-        "@\(CHART_ENTRY.CHART_DATE), " +
-        "@\(CHART_ENTRY.CHART_LISTING_ID), " +
-        "@\(CHART_ENTRY.POSITION), " +
-        "@\(CHART_ENTRY.LAST_POSITION), " +
-        "@\(CHART_ENTRY.HIGHEST_POSITION), " +
-        "@\(CHART_ENTRY.WEEKS_ON_CHART), " +
-        "@\(CHART_ENTRY.CHART_ID)" +
-        ")"
-        chartEntryId = Database.nextCode(tableName: TABLE.CHART_ENTRY, primaryKey: CHART_ENTRY.CHART_ENTRY_ID)!
-      }
-      else {
-        sql = "UPDATE [\(TABLE.CHART_ENTRY)] SET " +
-        "[\(CHART_ENTRY.CHART_DATE)] = @\(CHART_ENTRY.CHART_DATE), " +
-        "[\(CHART_ENTRY.CHART_LISTING_ID)] = @\(CHART_ENTRY.CHART_LISTING_ID), " +
-        "[\(CHART_ENTRY.POSITION)] = @\(CHART_ENTRY.POSITION), " +
-        "[\(CHART_ENTRY.LAST_POSITION)] = @\(CHART_ENTRY.LAST_POSITION), " +
-        "[\(CHART_ENTRY.HIGHEST_POSITION)] = @\(CHART_ENTRY.HIGHEST_POSITION), " +
-        "[\(CHART_ENTRY.WEEKS_ON_CHART)] = @\(CHART_ENTRY.WEEKS_ON_CHART), " +
-        "[\(CHART_ENTRY.CHART_ID)] = @\(CHART_ENTRY.CHART_ID) " +
-        "WHERE [\(CHART_ENTRY.CHART_ENTRY_ID)] = @\(CHART_ENTRY.CHART_ENTRY_ID)"
-      }
-
-      let conn = Database.getConnection()
-      
-      let shouldClose = conn.state != .Open
-       
-      if shouldClose {
-         _ = conn.open()
-      }
-       
-      let cmd = conn.createCommand()
-       
-      cmd.commandText = sql
-      
-      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ENTRY_ID)", value: chartEntryId)
-      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_DATE)", value: chartDate)
-      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_LISTING_ID)", value: chartListingId)
-      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.POSITION)", value: position)
-      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.LAST_POSITION)", value: lastPosition)
-      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.HIGHEST_POSITION)", value: highestPosition)
-      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.WEEKS_ON_CHART)", value: weeksOnChart)
-      cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ID)", value: chartType.rawValue)
-
-      _ = cmd.executeNonQuery()
-
-      if shouldClose {
-        conn.close()
-      }
-      
-      modified = false
-
+    var sql = ""
+    
+    if chartEntryId == -1 {
+      sql = "INSERT INTO [\(TABLE.CHART_ENTRY)] (" +
+      "[\(CHART_ENTRY.CHART_ENTRY_ID)], " +
+      "[\(CHART_ENTRY.CHART_DATE)], " +
+      "[\(CHART_ENTRY.CHART_LISTING_ID)], " +
+      "[\(CHART_ENTRY.POSITION)], " +
+      "[\(CHART_ENTRY.LAST_POSITION)], " +
+      "[\(CHART_ENTRY.HIGHEST_POSITION)], " +
+      "[\(CHART_ENTRY.WEEKS_ON_CHART)], " +
+      "[\(CHART_ENTRY.CHART_ID)]" +
+      ") VALUES (" +
+      "@\(CHART_ENTRY.CHART_ENTRY_ID), " +
+      "@\(CHART_ENTRY.CHART_DATE), " +
+      "@\(CHART_ENTRY.CHART_LISTING_ID), " +
+      "@\(CHART_ENTRY.POSITION), " +
+      "@\(CHART_ENTRY.LAST_POSITION), " +
+      "@\(CHART_ENTRY.HIGHEST_POSITION), " +
+      "@\(CHART_ENTRY.WEEKS_ON_CHART), " +
+      "@\(CHART_ENTRY.CHART_ID)" +
+      ")"
+      chartEntryId = Database.nextCode(tableName: TABLE.CHART_ENTRY, primaryKey: CHART_ENTRY.CHART_ENTRY_ID)!
     }
+    else {
+      sql = "UPDATE [\(TABLE.CHART_ENTRY)] SET " +
+      "[\(CHART_ENTRY.CHART_DATE)] = @\(CHART_ENTRY.CHART_DATE), " +
+      "[\(CHART_ENTRY.CHART_LISTING_ID)] = @\(CHART_ENTRY.CHART_LISTING_ID), " +
+      "[\(CHART_ENTRY.POSITION)] = @\(CHART_ENTRY.POSITION), " +
+      "[\(CHART_ENTRY.LAST_POSITION)] = @\(CHART_ENTRY.LAST_POSITION), " +
+      "[\(CHART_ENTRY.HIGHEST_POSITION)] = @\(CHART_ENTRY.HIGHEST_POSITION), " +
+      "[\(CHART_ENTRY.WEEKS_ON_CHART)] = @\(CHART_ENTRY.WEEKS_ON_CHART), " +
+      "[\(CHART_ENTRY.CHART_ID)] = @\(CHART_ENTRY.CHART_ID) " +
+      "WHERE [\(CHART_ENTRY.CHART_ENTRY_ID)] = @\(CHART_ENTRY.CHART_ENTRY_ID)"
+      
+    }
+
+    let conn = Database.getConnection()
+    
+    let shouldClose = conn.state != .Open
+     
+    if shouldClose {
+       _ = conn.open()
+    }
+     
+    let cmd = conn.createCommand()
+     
+    cmd.commandText = sql
+    
+    cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ENTRY_ID)", value: chartEntryId)
+    cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_DATE)", value: chartDate)
+    cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_LISTING_ID)", value: chartListingId)
+    cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.POSITION)", value: position)
+    cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.LAST_POSITION)", value: lastPosition)
+    cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.HIGHEST_POSITION)", value: highestPosition)
+    cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.WEEKS_ON_CHART)", value: weeksOnChart)
+    cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ID)", value: chartType.rawValue)
+    
+    _ = cmd.executeNonQuery()
+    
+    if shouldClose {
+      conn.close()
+    }
+    
+    modified = false
 
   }
 

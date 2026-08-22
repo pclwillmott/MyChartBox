@@ -56,8 +56,14 @@ public class Artist : NSObject {
 
   }
 
-  init(ukChartName:String) {
-    
+  init(ukChartName:String, idNumber:String?, idName:String?) {
+ 
+    self.ukChartName = ukChartName
+    self.artistName = ukChartName
+    self.sortName = ukChartName
+    self.idName = idName
+    self.idNumber = idNumber
+
     super.init()
 
     let conn = Database.getConnection()
@@ -86,9 +92,6 @@ public class Artist : NSObject {
     }
     
     if artistId == -1 {
-      self.ukChartName = ukChartName
-      self.artistName = ukChartName
-      self.sortName = ukChartName
       save()
     }
        
@@ -264,66 +267,62 @@ public class Artist : NSObject {
   
   public func save() {
     
-    if modified {
-      
-      var sql = ""
-      
-      if artistId == -1 {
-        sql = "INSERT INTO [\(TABLE.ARTIST)] (" +
-        "[\(ARTIST.ARTIST_ID)], " +
-        "[\(ARTIST.UKCHART_NAME)], " +
-        "[\(ARTIST.ARTIST_NAME)], " +
-        "[\(ARTIST.SORT_NAME)], " +
-        "[\(ARTIST.ID_NUMBER)], " +
-        "[\(ARTIST.ID_NAME)]" +
-        ") VALUES (" +
-        "@\(ARTIST.ARTIST_ID), " +
-        "@\(ARTIST.UKCHART_NAME), " +
-        "@\(ARTIST.ARTIST_NAME), " +
-        "@\(ARTIST.SORT_NAME), " +
-        "@\(ARTIST.ID_NUMBER), " +
-        "@\(ARTIST.ID_NAME)" +
-        ")"
-        artistId = Database.nextCode(tableName: TABLE.ARTIST, primaryKey: ARTIST.ARTIST_ID)!
-      }
-      else {
-        sql = "UPDATE [\(TABLE.ARTIST)] SET " +
-        "[\(ARTIST.UKCHART_NAME)] = @\(ARTIST.UKCHART_NAME), " +
-        "[\(ARTIST.ARTIST_NAME)] = @\(ARTIST.ARTIST_NAME), " +
-        "[\(ARTIST.SORT_NAME)] = @\(ARTIST.SORT_NAME), " +
-        "[\(ARTIST.ID_NUMBER)] = @\(ARTIST.ID_NUMBER), " +
-        "[\(ARTIST.ID_NAME)] = @\(ARTIST.ID_NAME) " +
-        "WHERE [\(ARTIST.ARTIST_ID)] = @\(ARTIST.ARTIST_ID)"
-      }
-
-      let conn = Database.getConnection()
-      
-      let shouldClose = conn.state != .Open
-       
-      if shouldClose {
-         _ = conn.open()
-      }
-       
-      let cmd = conn.createCommand()
-       
-      cmd.commandText = sql
-      
-      cmd.parameters.addWithValue(key: "@\(ARTIST.ARTIST_ID)", value: artistId)
-      cmd.parameters.addWithValue(key: "@\(ARTIST.UKCHART_NAME)", value: ukChartName)
-      cmd.parameters.addWithValue(key: "@\(ARTIST.ARTIST_NAME)", value: artistName)
-      cmd.parameters.addWithValue(key: "@\(ARTIST.SORT_NAME)", value: sortName)
-      cmd.parameters.addWithValue(key: "@\(ARTIST.ID_NUMBER)", value: idNumber)
-      cmd.parameters.addWithValue(key: "@\(ARTIST.ID_NAME)", value: idNumber)
-
-      _ = cmd.executeNonQuery()
-
-      if shouldClose {
-        conn.close()
-      }
-      
-      modified = false
-      
+    var sql = ""
+    
+    if artistId == -1 {
+      sql = "INSERT INTO [\(TABLE.ARTIST)] (" +
+      "[\(ARTIST.ARTIST_ID)], " +
+      "[\(ARTIST.UKCHART_NAME)], " +
+      "[\(ARTIST.ARTIST_NAME)], " +
+      "[\(ARTIST.SORT_NAME)], " +
+      "[\(ARTIST.ID_NUMBER)], " +
+      "[\(ARTIST.ID_NAME)]" +
+      ") VALUES (" +
+      "@\(ARTIST.ARTIST_ID), " +
+      "@\(ARTIST.UKCHART_NAME), " +
+      "@\(ARTIST.ARTIST_NAME), " +
+      "@\(ARTIST.SORT_NAME), " +
+      "@\(ARTIST.ID_NUMBER), " +
+      "@\(ARTIST.ID_NAME)" +
+      ")"
+      artistId = Database.nextCode(tableName: TABLE.ARTIST, primaryKey: ARTIST.ARTIST_ID)!
     }
+    else {
+      sql = "UPDATE [\(TABLE.ARTIST)] SET " +
+      "[\(ARTIST.UKCHART_NAME)] = @\(ARTIST.UKCHART_NAME), " +
+      "[\(ARTIST.ARTIST_NAME)] = @\(ARTIST.ARTIST_NAME), " +
+      "[\(ARTIST.SORT_NAME)] = @\(ARTIST.SORT_NAME), " +
+      "[\(ARTIST.ID_NUMBER)] = @\(ARTIST.ID_NUMBER), " +
+      "[\(ARTIST.ID_NAME)] = @\(ARTIST.ID_NAME) " +
+      "WHERE [\(ARTIST.ARTIST_ID)] = @\(ARTIST.ARTIST_ID)"
+    }
+
+    let conn = Database.getConnection()
+    
+    let shouldClose = conn.state != .Open
+     
+    if shouldClose {
+       _ = conn.open()
+    }
+     
+    let cmd = conn.createCommand()
+     
+    cmd.commandText = sql
+    
+    cmd.parameters.addWithValue(key: "@\(ARTIST.ARTIST_ID)", value: artistId)
+    cmd.parameters.addWithValue(key: "@\(ARTIST.UKCHART_NAME)", value: ukChartName)
+    cmd.parameters.addWithValue(key: "@\(ARTIST.ARTIST_NAME)", value: artistName)
+    cmd.parameters.addWithValue(key: "@\(ARTIST.SORT_NAME)", value: sortName)
+    cmd.parameters.addWithValue(key: "@\(ARTIST.ID_NUMBER)", value: idNumber)
+    cmd.parameters.addWithValue(key: "@\(ARTIST.ID_NAME)", value: idName)
+
+    _ = cmd.executeNonQuery()
+
+    if shouldClose {
+      conn.close()
+    }
+    
+    modified = false
 
   }
   

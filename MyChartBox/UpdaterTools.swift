@@ -611,9 +611,9 @@ func decodePage(chartType:ChartType, input:String, chartDate:Date) {
             label = String(label.prefix(label.count)).replacingOccurrences(of: "&amp;", with: "&")
             label = String(label.prefix(label.count)).replacingOccurrences(of: "&#39;", with: "'")
             let chartObj = Chart(chartType: chartType)
-            let artistObj = Artist(ukChartName: artist)
+            let artistObj = Artist(ukChartName: artist, idNumber: nil, idName: nil)
             let labelObj = Label(ukChartName: label)
-            let chartListingObj = ChartListing(chartType: chartObj.chartType, artistId: artistObj.artistId, ukChartTitle: title, labelId: labelObj.labelId, catalogueNumber: number.0, productType: number.1)
+            let chartListingObj = ChartListing(chartType: chartObj.chartType, artistId: artistObj.artistId, ukChartTitle: title, labelId: labelObj.labelId, catalogueNumber: number.0, productType: number.1, songIDName: nil, firstChartDate: nil)
             let chartEntryObj = ChartEntry(chartListingId: chartListingObj.chartListingId, chartDate: chartDate, position: position, lastPosition: last_position, highestPosition: peak, weeksOnChart: weeks)
             
             

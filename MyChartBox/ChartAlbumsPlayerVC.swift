@@ -29,6 +29,8 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
 
     datePicker.dateValue = Date()
 
+    datePicker.isHidden = UserDefaults.standard.bool(forKey: DEFAULT.SHUFFLE)
+
     lblChartDates.stringValue = ""
     
   }
@@ -81,7 +83,7 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
     
     let minPosition = limits[cboTop.stringValue] ?? 100
     
-//    let programmeMode : ProgrammeMode = minPosition == -1 ? .MaxRuntime : minPosition == -2 ? .TargetTime : .All
+    let programmeMode : ProgrammeMode = minPosition == -1 ? .MaxRuntime : minPosition == -2 ? .TargetTime : .All
     
     programme = Programme(isSinglesMode:false, date: date, minPosition: minPosition)
     
@@ -161,9 +163,12 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
         }
         
         if result {
-          if let date = getDate(chartType: .albums, pickerDate: datePicker.dateValue) {
-            setupChart(date: date)
-          }
+          repeat {
+            if let date = getDate(chartType: .albums, pickerDate: datePicker.dateValue) {
+              setupChart(date: date)
+              break
+            }
+          } while true
         }
         
       }
@@ -317,14 +322,8 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
   
   @objc func play(playerControl:PlayerControl) {
 
-    let shuffle = UserDefaults.standard.bool(forKey: DEFAULT.SHUFFLE)
-
-    var done = false
-    while !done && playList.count == 0 {
-      if let date = getDate(chartType: .albums, pickerDate: datePicker.dateValue) {
-        setupChart(date: date)
-      }
-      done = !shuffle
+    if playList.count == 0, let date = getDate(chartType: .albums, pickerDate: datePicker.dateValue) {
+      setupChart(date: date)
     }
     
     if playIndex < playList.count {
@@ -332,6 +331,7 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
       albumPlayerVC = albumPlayer(album: playList[playIndex].album, delegate: self, startAtBeginning: true)
       albumPlayerVC?.playerControl.slave = playerControl
      }
+    
   }
   
   @objc func pause(playerControl:PlayerControl) {

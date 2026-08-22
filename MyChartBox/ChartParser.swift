@@ -61,7 +61,7 @@ public class NewChartEntry {
   public var label           : String?
   public var catalogueNumber : String?
   public var chartDate       : Date?
-  public var position        : String?
+  public var position        : Int?
   public var lastPosition    : String?
   public var highestPosition : String?
   public var weeksOnChart    : String?
@@ -92,12 +92,22 @@ public protocol ChartParserDelegate {
 
 public class ParserDelegate : ChartParserDelegate {
   
-  var chart : [NewChartEntry] = []
+  public var chart : [NewChartEntry] = []
+  
+  public var chartType : ChartType? {
+    chart.isEmpty ? nil : chart[0].chartType
+  }
+  
+  var positions : Set<Int> = []
+  
+  var maxPosition : Int = 0
 
   var chartEntry : NewChartEntry?
   
   let dateFormatter = DateFormatter()
 
+  public var allOK = false
+  
   public func newChartEntry() {
     chartEntry = NewChartEntry()
     chart.append(chartEntry!)
@@ -122,7 +132,11 @@ public class ParserDelegate : ChartParserDelegate {
         chartEntry?.chartDate = date
       }
     case .position:
-      chartEntry?.position = item
+      chartEntry?.position = Int(item)
+      if let position = chartEntry?.position {
+        positions.insert(position)
+        maxPosition = max(maxPosition, position)
+      }
     case .lastPosition:
       chartEntry?.lastPosition = item
     case .highestPosition:
@@ -146,20 +160,29 @@ public class ParserDelegate : ChartParserDelegate {
   
   public func chartParseStarted() {
     dateFormatter.timeZone = utcTimeZone
-    print("Parse Started")
+//    print("Parse Started")
   }
   
   public func chartParseCompleted() {
     
-    print("Parse Completed")
+//    print("Parse Completed")
     
-    var allOK = true
+    var test : Set<Int> = []
+    for index in 1...maxPosition {
+      test.insert(index)
+    }
+
+    allOK = positions == test
+    
+    if let chartType = chart[0].chartType, let chartDate = chart[0].chartDate, let chartNumber = chartNumber2(chartType: chartType, date: chartDate), let position = maxPosition2(chartType: chartType, chartNumber: chartNumber) {
+      allOK = allOK && position == maxPosition
+    }
     
     for chartEntry in chart {
       
       allOK = allOK && chartEntry.isComplete
       
-      if chartEntry.isComplete {
+      if !chartEntry.isComplete {
         print("chartType:       \(chartEntry.chartType)")
         print("dataArtist:      \(chartEntry.dataArtist)")
         print("dataTitle:       \(chartEntry.dataTitle)")
@@ -181,7 +204,7 @@ public class ParserDelegate : ChartParserDelegate {
   }
   
   public func chartParseAborted() {
-    print("Parse Aborted")
+//    print("Parse Aborted")
   }
   
 }
@@ -220,7 +243,8 @@ public class ChartParser {
     var string = ""
     
     do {
-      string = try String(contentsOfFile: path, encoding: String.Encoding.utf8)
+      let temp = path.replacing("%20", with: " ")
+      string = try String(contentsOfFile: temp, encoding: String.Encoding.utf8)
     }
     catch {
       delegate?.chartParseAborted()
@@ -263,8 +287,6 @@ public class ChartParser {
       }
     }
     
- //   print(bits[0])
-    
     func lookFor(start:String, end:String, index:Int) -> String? {
       
       if let startIndex = bits[index].range(of: start)?.lowerBound {
@@ -296,14 +318,3 @@ public class ChartParser {
   }
   
 }
-
-//let parserDelegate = ParserDelegate()
-
-//let parser = ChartParser(chartType: .singles)
-//parser.delegate = parserDelegate
-//parser.parse(path: "/Users/paul/Desktop/CHARTS/Official Singles Chart on 5_7_2015 _ Official Charts.txt")
-
-
-
-
-
