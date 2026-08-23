@@ -90,8 +90,9 @@ public func latestDate(chartId:Int) -> [MyChartEntry] {
 
 }
 
-private var singlesChartCounts : [Int:Int] = [:]
-private var albumsChartCounts  : [Int:Int] = [:]
+public var singlesChartCounts : [Int:Int] = [:]
+
+public var albumsChartCounts  : [Int:Int] = [:]
 
 public func clearCounts(chartType:ChartType) {
   switch chartType {
@@ -607,6 +608,7 @@ public func getDate(chartType:ChartType, pickerDate:Date) -> Date? {
   if shuffle {
 
     let shuffleFromKey = chartType == .singles ? DEFAULT.SHUFFLE_FROM : DEFAULT.ALBUM_SHUFFLE_FROM
+    
     let shuffleToKey = chartType == .singles ? DEFAULT.SHUFFLE_TO : DEFAULT.ALBUM_SHUFFLE_TO
     
     let defaultMinYear = chartType == .singles ? 1952 : 1956
@@ -642,4 +644,128 @@ public func getDate(chartType:ChartType, pickerDate:Date) -> Date? {
 
   return nil
 
+}
+
+public func chartDates(chartType:ChartType, chartNumber:Int) -> String {
+    
+  var calendar = Calendar.init(identifier: Calendar.Identifier.gregorian)
+  calendar.timeZone = utcTimeZone
+  
+  let df = DateFormatter()
+  df.calendar = calendar
+  df.dateStyle = .medium
+  df.timeStyle = .none
+  df.timeZone = utcTimeZone
+
+  if let startDate = chartStartDate2(chartType: chartType, chartNumber: chartNumber), let endDate = chartEndDate2(chartType: chartType, chartNumber: chartNumber) {
+    
+    return ("\(df.string(from: startDate)) - \(df.string(from: endDate)) (#\(chartNumber))").uppercased()
+  }
+  
+  return "chartDates.error"
+  
+}
+
+public func getProducts(chartType:ChartType) {
+  
+  let conn = Database.getConnection()
+
+  let shouldClose = conn.state != .Open
+  if shouldClose {
+    if conn.open() != .Open {
+      return
+    }
+  }
+  
+  let cmd = conn.createCommand()
+    
+  cmd.commandText = "SELECT \(ChartListing.columnNames) FROM [\(TABLE.CHART_LISTING)] WHERE [\(CHART_LISTING.CHART_ID)] = @\(CHART_LISTING.CHART_ID) ORDER BY [\(CHART_LISTING.ARTIST_ID)], [\(CHART_LISTING.UKCHART_TITLE)], [\(CHART_LISTING.LABEL_ID)], [\(CHART_LISTING.CATALOGUE_NUMBER)], [\(CHART_LISTING.PRODUCT_TYPE)]"
+  
+  cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ID)", value: chartType.rawValue)
+
+  var products : [String:Int] = [:]
+  
+  if let reader = cmd.executeReader() {
+    
+    var ok = reader.read()
+    
+    while ok {
+    
+      var chartListing = ChartListing(sqliteDataReader: reader)!
+        
+      var entry = "\(chartListing.artistId)-\(chartListing.ukChartTitle)-\(chartListing.labelId)-\(chartListing.catalogueNumber)"
+      
+      let group = entry
+      
+      var listings : [ChartListing] = []
+      
+      while ok && entry == group {
+        
+        if let count = products[chartListing.productType] {
+          products[chartListing.productType] = count + 1
+        }
+        else {
+          products[chartListing.productType] = 1
+        }
+        
+        listings.append(chartListing)
+        
+        ok = reader.read()
+        
+        if ok {
+          
+          chartListing = ChartListing(sqliteDataReader: reader)!
+          
+          entry = "\(chartListing.artistId)-\(chartListing.ukChartTitle)-\(chartListing.labelId)-\(chartListing.catalogueNumber)"
+          
+          if chartListing.productType != "SINGLE" && chartListing.productType != "DIGITALSONG" {
+            print("\(chartListing.chartListingId) \"\(chartListing.artistObj.ukChartName)\" \"\(chartListing.ukChartTitle)\"  \"\(chartListing.labelObj!.ukChartName)\" \"\(chartListing.catalogueNumber)\"  \"\(chartListing.productType)\"\n")
+          }
+
+        }
+        
+      }
+      
+      var different : [String:Int] = [:]
+      
+      for listing in listings {
+        if let count = different[listing.productType] {
+          different[listing.productType] = count + 1
+        }
+        else {
+          different[listing.productType] = 1
+        }
+      }
+      
+      if different.count > 1 {
+        for chartListing in listings {
+          let entry = "\(chartListing.artistId)-\(chartListing.ukChartTitle)-\(chartListing.labelId)-\(chartListing.catalogueNumber)-\(chartListing.productType)"
+          print(entry)
+        }
+        print()
+      }
+      
+    }
+    
+    reader.close()
+    
+  }
+  
+  
+  for (product, count) in products {
+    print("\(product) \(count)")
+  }
+  print("\(products.count)")
+  
+  
+  if shouldClose {
+    conn.close()
+  }
+  
+  let chartListing = ChartListing(listingId: 215)
+  chartListing.catalogueNumber = "CS1009/CONTEMPO CS7032"
+  chartListing.productType = "SINGLE"
+  chartListing.save()
+  print("\(chartListing.ukChartTitle)")
+  
 }

@@ -10,7 +10,7 @@ import Foundation
 import Cocoa
 
 @available(OSX 10.14, *)
-var mainVC : MainVC?
+//var mainVC : MainVC?
 
 enum AppStoryboard : String {
   

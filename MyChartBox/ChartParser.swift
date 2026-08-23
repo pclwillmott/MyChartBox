@@ -72,11 +72,7 @@ public class NewChartEntry {
       
   public var isComplete : Bool {
     
-    if let chartType, let dataArtist, let dataTitle, let label, let catalogueNumber, let chartDate, let position, let lastPosition, let highestPosition, let weeksOnChart, let artistIDNumber, let artistIDName, let songIDName, let firstChartDate {
-      return true
-    }
-    
-    return false
+    chartType != nil && (dataArtist != nil) && dataTitle != nil && label != nil && catalogueNumber != nil && chartDate != nil && position != nil && lastPosition != nil && highestPosition != nil && weeksOnChart != nil && artistIDName != nil && artistIDNumber != nil && songIDName != nil && firstChartDate != nil
     
   }
 
@@ -163,19 +159,45 @@ public class ParserDelegate : ChartParserDelegate {
 //    print("Parse Started")
   }
   
+  private var goodMessage = ""
+  private var badMessage = ""
+  
+  public var alertMessage : String {
+    allOK ? goodMessage : badMessage
+  }
+  
   public func chartParseCompleted() {
     
 //    print("Parse Completed")
+    
+    allOK = !chart.isEmpty
+    
+    if !allOK {
+      badMessage = "No chart entries found."
+      return
+    }
     
     var test : Set<Int> = []
     for index in 1...maxPosition {
       test.insert(index)
     }
-
-    allOK = positions == test
     
+    allOK = allOK && positions == test
+    
+    if !allOK {
+      badMessage = "Entries for the following chart positions are missing: \(test.subtracting(positions))."
+      return
+    }
+
     if let chartType = chart[0].chartType, let chartDate = chart[0].chartDate, let chartNumber = chartNumber2(chartType: chartType, date: chartDate), let position = maxPosition2(chartType: chartType, chartNumber: chartNumber) {
+      
       allOK = allOK && position == maxPosition
+      
+      if !allOK {
+        badMessage = "The chart entry for the last position was not position \(position)."
+        return
+      }
+      
     }
     
     for chartEntry in chart {
@@ -183,6 +205,59 @@ public class ParserDelegate : ChartParserDelegate {
       allOK = allOK && chartEntry.isComplete
       
       if !chartEntry.isComplete {
+        
+        var items : [String] = []
+        
+        if chartEntry.chartType == nil {
+          items.append("Chart Type")
+        }
+        if chartEntry.dataArtist == nil {
+          items.append("Artist Name")
+        }
+        if chartEntry.dataTitle == nil {
+          items.append("Song Title")
+        }
+        if chartEntry.label == nil {
+          items.append("Label Name")
+        }
+        if chartEntry.catalogueNumber == nil {
+          items.append("Catalogue Number")
+        }
+        if chartEntry.chartDate == nil {
+          items.append("Chart Date")
+        }
+        if chartEntry.position == nil {
+          items.append("Position")
+        }
+        if chartEntry.lastPosition == nil {
+          items.append("Last Position")
+        }
+        if chartEntry.highestPosition == nil {
+          items.append("Highest Position")
+        }
+        if chartEntry.weeksOnChart == nil {
+          items.append("Weeks On Chart")
+        }
+        if chartEntry.artistIDNumber == nil {
+          items.append("Artist ID Number")
+        }
+        if chartEntry.artistIDName == nil {
+          items.append("Artist ID Name")
+        }
+        if chartEntry.songIDName == nil {
+          items.append("Song ID Name")
+        }
+        if chartEntry.firstChartDate == nil {
+          items.append("First Chart Date")
+        }
+        var list = ""
+        for item in items {
+          list += "\(item), "
+        }
+        list.removeLast(2)
+        badMessage = "A chart entry is missing the following data: \(list)"
+        return
+        /*
         print("chartType:       \(chartEntry.chartType)")
         print("dataArtist:      \(chartEntry.dataArtist)")
         print("dataTitle:       \(chartEntry.dataTitle)")
@@ -197,9 +272,20 @@ public class ParserDelegate : ChartParserDelegate {
         print("artistIDName:    \(chartEntry.artistIDName)")
         print("songIDName:      \(chartEntry.songIDName)")
         print("firstChartDate:  \(chartEntry.firstChartDate)\n")
+         */
       }
       
     }
+    
+    let chartType = chart[0].chartType!
+    
+    goodMessage = chartType == .singles ? "UK Singles Chart " : "UK Albums Chart \n\n"
+    
+    let chartDate = chart[0].chartDate!
+    
+    let chartNumber = chartNumber2(chartType: chartType, date: chartDate)!
+    
+    goodMessage += "\(chartDates(chartType: chartType, chartNumber: chartNumber))"
     
   }
   

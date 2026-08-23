@@ -68,7 +68,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
     
  //   decode2024()
-    
+  
+    /*
     do {
       let path = "/Users/paul/Desktop/CHARTS/DUMP.json"
 
@@ -78,7 +79,136 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     } catch {
       print("Error saving JSON: \(error)")
     }
+    */
     
+ //   getProducts(chartType: .singles)
+    
+  }
+  
+  @IBAction func nextChartDate(_ sender: Any) {
+    
+    var completed : Set<Int> = []
+    
+    var maxKey = -1
+    
+    clearCounts(chartType: .singles)
+    setupCounts(chartType: .singles)
+    
+    for (key, value) in singlesChartCounts {
+      if value > 0 {
+        completed.insert(key)
+        maxKey = max(maxKey, key)
+      }
+    }
+    
+    var test : Set<Int> = []
+    
+    for index in 0...maxKey {
+      test.insert(index)
+    }
+    
+    var missing = test.subtracting(completed)
+    
+    var results : [Int] = []
+    
+    for miss in missing {
+      results.append(miss)
+    }
+    
+    results.append(maxKey + 1)
+    
+    results.sort {$0 <= $1}
+
+    var message = ""
+    
+    if let chartNumber = results.first, let chartDate = chartPublishDate2(chartType: .singles, chartNumber: chartNumber), chartDate < normalizeDate(localDate: Date()) {
+      
+      var calendar = Calendar.init(identifier: Calendar.Identifier.gregorian)
+      calendar.timeZone = utcTimeZone
+      
+      let df = DateFormatter()
+      df.calendar = calendar
+      df.dateStyle = .medium
+      df.timeStyle = .none
+      df.timeZone = utcTimeZone
+
+      message += "\(df.string(from: chartDate))"
+      
+    }
+    else {
+      message += "Up To Date"
+    }
+    
+    var alert = NSAlert()
+    
+    alert.messageText = "UK Singles Chart"
+    alert.informativeText = message
+    alert.addButton(withTitle: String(localized: "OK"))
+    alert.alertStyle = .informational
+    
+    alert.runModal()
+
+    completed = []
+    
+    maxKey = -1
+    
+    clearCounts(chartType: .albums)
+    setupCounts(chartType: .albums)
+    
+    for (key, value) in albumsChartCounts {
+      if value > 0 {
+        completed.insert(key)
+        maxKey = max(maxKey, key)
+      }
+    }
+    
+    test = []
+    
+    for index in 0...maxKey {
+      test.insert(index)
+    }
+    
+    missing = test.subtracting(completed)
+    
+    results = []
+    
+    for miss in missing {
+      results.append(miss)
+    }
+    
+    results.append(maxKey + 1)
+    
+    results.sort {$0 <= $1}
+    
+    message = ""
+    
+    if let chartNumber = results.first, let chartDate = chartPublishDate2(chartType: .albums, chartNumber: chartNumber), chartDate < normalizeDate(localDate: Date()) {
+      
+      var calendar = Calendar.init(identifier: Calendar.Identifier.gregorian)
+      calendar.timeZone = utcTimeZone
+      
+      let df = DateFormatter()
+      df.calendar = calendar
+      df.dateStyle = .medium
+      df.timeStyle = .none
+      df.timeZone = utcTimeZone
+
+      message += "\(df.string(from: chartDate))"
+      
+    }
+    else {
+      message += "Up To Date"
+    }
+    
+    alert = NSAlert()
+    
+    alert.messageText = "UK Albums Chart"
+    alert.informativeText = message
+    alert.addButton(withTitle: String(localized: "OK"))
+    alert.alertStyle = .informational
+    
+    alert.runModal()
+
   }
   
   // Outlets
@@ -303,6 +433,27 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         
         clearCounts(chartType: parserDelegate.chart[0].chartType!)
+        
+        let alert = NSAlert()
+        
+        alert.messageText = "Load Completed"
+        alert.informativeText = parserDelegate.alertMessage
+        alert.addButton(withTitle: String(localized: "OK"))
+        alert.alertStyle = .informational
+        
+        alert.runModal()
+
+      }
+      else {
+        
+        let alert = NSAlert()
+        
+        alert.messageText = "Load Failed"
+        alert.informativeText = parserDelegate.alertMessage
+        alert.addButton(withTitle: String(localized: "OK"))
+        alert.alertStyle = .critical
+        
+        alert.runModal()
         
       }
       

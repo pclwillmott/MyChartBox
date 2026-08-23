@@ -37,6 +37,11 @@
                                                 <action selector="mnuReadFile:" target="Voe-Tx-rLC" id="ulj-BM-ct9"/>
                                             </connections>
                                         </menuItem>
+                                        <menuItem title="Next Chart Date" hidden="YES" keyEquivalent="n" allowsKeyEquivalentWhenHidden="YES" id="ZPI-3D-LjA">
+                                            <connections>
+                                                <action selector="nextChartDate:" target="Voe-Tx-rLC" id="xeU-Wi-bUc"/>
+                                            </connections>
+                                        </menuItem>
                                         <menuItem isSeparatorItem="YES" id="wFC-TO-SCJ"/>
                                         <menuItem title="Hide MyChartBox" keyEquivalent="h" id="Olw-nP-bQN">
                                             <connections>

@@ -140,7 +140,7 @@ class Database {
             Version = 2
           }
           
-          print("Version: \(Version)");
+   //       print("Version: \(Version)");
           
           if Version == 2 {
             

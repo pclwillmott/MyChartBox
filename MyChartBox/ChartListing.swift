@@ -12,6 +12,14 @@ public class ChartListing : NSObject {
   
   // MARK: Constructors
   
+  init?(sqliteDataReader:SqliteDataReader?) {
+    super.init()
+    guard let sqliteDataReader else {
+      return nil
+    }
+    decode(sqliteDataReader:sqliteDataReader)
+  }
+  
   init(listingId:Int) {
     
     super.init()

@@ -159,10 +159,9 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
     
   }
   
-
-  // Public Methods
+  // MARK: Public Methods
   
-  // Outlets
+  // MARK: Outlets
   
   @IBOutlet weak var datePicker: NSDatePicker!
   @IBOutlet weak var cboTop: NSComboBox!
