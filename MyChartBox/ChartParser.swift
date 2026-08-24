@@ -30,25 +30,6 @@
 
 import Foundation
 
-public enum ChartItemType : CaseIterable {
-  
-  case chartType
-  case dataArtist
-  case dataTitle
-  case label
-  case catalogueNumber
-  case chartDate
-  case position
-  case lastPosition
-  case highestPosition
-  case weeksOnChart
-  case artistIDNumber
-  case artistIDName
-  case songIDName
-  case firstChartDate
-  
-}
-
 public class NewChartEntry {
   
   // MARK: Constructors
@@ -59,7 +40,7 @@ public class NewChartEntry {
   public var dataArtist      : String?
   public var dataTitle       : String?
   public var label           : String?
-  public var catalogueNumber : String?
+  public var catalogueNumber : String = ""
   public var chartDate       : Date?
   public var position        : Int?
   public var lastPosition    : String?
@@ -72,7 +53,7 @@ public class NewChartEntry {
       
   public var isComplete : Bool {
     
-    chartType != nil && (dataArtist != nil) && dataTitle != nil && label != nil && catalogueNumber != nil && chartDate != nil && position != nil && lastPosition != nil && highestPosition != nil && weeksOnChart != nil && artistIDName != nil && artistIDNumber != nil && songIDName != nil && firstChartDate != nil
+    chartType != nil && (dataArtist != nil) && dataTitle != nil && label != nil && /* catalogueNumber != nil && */ chartDate != nil && position != nil && lastPosition != nil && highestPosition != nil && weeksOnChart != nil && artistIDName != nil && artistIDNumber != nil /* && songIDName != nil */ && firstChartDate != nil
     
   }
 
@@ -220,9 +201,9 @@ public class ParserDelegate : ChartParserDelegate {
         if chartEntry.label == nil {
           items.append("Label Name")
         }
-        if chartEntry.catalogueNumber == nil {
-          items.append("Catalogue Number")
-        }
+//        if chartEntry.catalogueNumber == nil {
+//          items.append("Catalogue Number")
+//        }
         if chartEntry.chartDate == nil {
           items.append("Chart Date")
         }
@@ -244,9 +225,9 @@ public class ParserDelegate : ChartParserDelegate {
         if chartEntry.artistIDName == nil {
           items.append("Artist ID Name")
         }
-        if chartEntry.songIDName == nil {
-          items.append("Song ID Name")
-        }
+//        if chartEntry.songIDName == nil {
+//          items.append("Song ID Name")
+//        }
         if chartEntry.firstChartDate == nil {
           items.append("First Chart Date")
         }
@@ -256,8 +237,7 @@ public class ParserDelegate : ChartParserDelegate {
         }
         list.removeLast(2)
         badMessage = "A chart entry is missing the following data: \(list)"
-        return
-        /*
+        
         print("chartType:       \(chartEntry.chartType)")
         print("dataArtist:      \(chartEntry.dataArtist)")
         print("dataTitle:       \(chartEntry.dataTitle)")
@@ -272,8 +252,9 @@ public class ParserDelegate : ChartParserDelegate {
         print("artistIDName:    \(chartEntry.artistIDName)")
         print("songIDName:      \(chartEntry.songIDName)")
         print("firstChartDate:  \(chartEntry.firstChartDate)\n")
-         */
-      }
+         
+        return
+       }
       
     }
     
@@ -341,8 +322,10 @@ public class ChartParser {
     
     let bits = string.split(separator: "data-item=\"item-")
     
-    let chartDate = lookFor(start: "Official Singles Chart<span class=\"sr-only\"> on ", end: "</span>", index: 0) ?? ""
-    
+//    let chartDate = lookFor(start: "Official Singles Chart<span class=\"sr-only\"> on ", end: "</span>", index: 0) ?? ""
+
+    let chartDate = lookFor(start: "<title>Official Singles Chart Top 100 on ", end: " | Official Charts</title>", index: 0) ?? ""
+
     var chartType : String
     if let chartTitle = lookFor(start: "<title>", end: "</title>", index: 0) {
       chartType = "Singles"

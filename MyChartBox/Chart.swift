@@ -161,12 +161,9 @@ class Chart : NSObject {
   }
   
   public static var ColumnNames : String {
-    get {
-      return
-        "[\(CHART.CHART_ID)], " +
-        "[\(CHART.UKCHART_ID)], " +
-        "[\(CHART.CHART_NAME)] "
-    }
+    "[\(CHART.CHART_ID)], " +
+    "[\(CHART.UKCHART_ID)], " +
+    "[\(CHART.CHART_NAME)] "
   }
   
   private func decode(sqliteDataReader:SqliteDataReader?) {

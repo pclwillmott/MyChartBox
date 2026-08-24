@@ -422,7 +422,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
           
           let label = Label(ukChartName: entry.label!)
           
-          let chartListing = ChartListing(chartType: chart.chartType, artistId: artist.artistId, ukChartTitle: entry.dataTitle!, labelId: label.labelId, catalogueNumber: entry.catalogueNumber!, productType: "SINGLE", songIDName: entry.songIDName, firstChartDate: entry.firstChartDate)
+          let chartListing = ChartListing(chartType: chart.chartType, artistId: artist.artistId, ukChartTitle: entry.dataTitle!, labelId: label.labelId, catalogueNumber: entry.catalogueNumber, productType: "SINGLE", songIDName: entry.songIDName, firstChartDate: entry.firstChartDate)
           
           chartListing.save()
           

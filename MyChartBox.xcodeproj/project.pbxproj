@@ -62,6 +62,7 @@
 		DAB2F61C25A4B37900085EE1 /* ArtistAlbumsPlayer.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = DAB2F61B25A4B37900085EE1 /* ArtistAlbumsPlayer.storyboard */; };
 		DAB2F62125A4B54900085EE1 /* ArtistAlbumsPlayerVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAB2F62025A4B54900085EE1 /* ArtistAlbumsPlayerVC.swift */; };
 		DAB629B025B328790000147D /* PlayerControlPlus.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAB629AF25B328790000147D /* PlayerControlPlus.swift */; };
+		DABE1DA6303C5B5000D981E3 /* ChartItemType.swift in Sources */ = {isa = PBXBuildFile; fileRef = DABE1DA5303C5B5000D981E3 /* ChartItemType.swift */; };
 		DAC010BB3031F11A008AE5AF /* MyChartBoxTests.xctestplan in Resources */ = {isa = PBXBuildFile; fileRef = DAC010BA3031F11A008AE5AF /* MyChartBoxTests.xctestplan */; };
 		DAD2744B24F16A4300BB78D1 /* Preferences.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = DAD2744A24F16A4300BB78D1 /* Preferences.storyboard */; };
 		DAD2744D24F16C6400BB78D1 /* PreferencesVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD2744C24F16C6400BB78D1 /* PreferencesVC.swift */; };
@@ -140,6 +141,7 @@
 		DAB2F61B25A4B37900085EE1 /* ArtistAlbumsPlayer.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = ArtistAlbumsPlayer.storyboard; sourceTree = "<group>"; };
 		DAB2F62025A4B54900085EE1 /* ArtistAlbumsPlayerVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistAlbumsPlayerVC.swift; sourceTree = "<group>"; };
 		DAB629AF25B328790000147D /* PlayerControlPlus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerControlPlus.swift; sourceTree = "<group>"; };
+		DABE1DA5303C5B5000D981E3 /* ChartItemType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartItemType.swift; sourceTree = "<group>"; };
 		DAC010B13031F0E4008AE5AF /* MyChartBoxTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MyChartBoxTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DAC010BA3031F11A008AE5AF /* MyChartBoxTests.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = MyChartBoxTests.xctestplan; sourceTree = "<group>"; };
 		DAD2744A24F16A4300BB78D1 /* Preferences.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Preferences.storyboard; sourceTree = "<group>"; };
@@ -201,6 +203,7 @@
 			isa = PBXGroup;
 			children = (
 				DA8B97213036047000CB1E48 /* ChartParser.swift */,
+				DABE1DA5303C5B5000D981E3 /* ChartItemType.swift */,
 				DA98766F25A0C7DC004D5A53 /* AlbumPlayCount.swift */,
 				DAE561302593AECC009114E2 /* AlbumPlayer.storyboard */,
 				DA3BE2A8259A1B210093D4B6 /* AlbumPlayerTableViewDS.swift */,
@@ -409,6 +412,7 @@
 				DA0EAEDC24B2A4B400584B52 /* MainVC.swift in Sources */,
 				DA183E2B24D99F6500E487E8 /* TrackTableViewDS.swift in Sources */,
 				DA98767B25A0D4E5004D5A53 /* MusicArtist.swift in Sources */,
+				DABE1DA6303C5B5000D981E3 /* ChartItemType.swift in Sources */,
 				DA9D118C24BB5B1E000742C4 /* ChartEntry.swift in Sources */,
 				DA05AA9A25C6F34E0086E6B0 /* ChartAlbumsPlayerVC.swift in Sources */,
 				DA8A44352586890100471B4D /* UpdaterTools.swift in Sources */,
