@@ -34,7 +34,7 @@ class PlayCount : NSObject {
   
   public var playCountId : Int
   public var chartType : ChartType
-  public var chartNumb : Int
+  public var chartNumber : Int
   public var playCount : Int
   
   init(chartType:ChartType, chartNumber:Int) {
@@ -43,7 +43,7 @@ class PlayCount : NSObject {
     
     self.chartType = chartType
     
-    self.chartNumb = chartNumber
+    self.chartNumber = chartNumber
     
     self.playCount = 0
     
@@ -64,7 +64,7 @@ class PlayCount : NSObject {
     cmd.commandText = "SELECT [\(PLAY_COUNT.PLAYCOUNT_ID)], [\(PLAY_COUNT.PLAY_COUNT)] FROM [\(TABLE.PLAY_COUNT)] WHERE [\(PLAY_COUNT.CHART_TYPE)] = @\(PLAY_COUNT.CHART_TYPE) AND [\(PLAY_COUNT.CHART_NUMBER)] = @\(PLAY_COUNT.CHART_NUMBER)"
     
     cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.CHART_TYPE)", value: chartType.rawValue)
-    cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.CHART_NUMBER)", value: chartNumb)
+    cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.CHART_NUMBER)", value: chartNumber)
 
     if let reader = cmd.executeReader() {
          
@@ -94,7 +94,7 @@ class PlayCount : NSObject {
       
       cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.PLAYCOUNT_ID)", value: playCountId)
       cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.CHART_TYPE)", value: chartType.rawValue)
-      cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.CHART_NUMBER)", value: chartNumb)
+      cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.CHART_NUMBER)", value: chartNumber)
       cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.PLAY_COUNT)", value: playCount)
 
       let _ = cmd.executeNonQuery()
@@ -136,7 +136,7 @@ class PlayCount : NSObject {
     self.playCount += 1
       
     cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.CHART_TYPE)", value: chartType.rawValue)
-    cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.CHART_NUMBER)", value: chartNumb)
+    cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.CHART_NUMBER)", value: chartNumber)
     cmd.parameters.addWithValue(key: "@\(PLAY_COUNT.PLAY_COUNT)", value: playCount)
 
     let _ = cmd.executeNonQuery()
@@ -175,7 +175,7 @@ class PlayCount : NSObject {
     candidates.shuffle()
     
     for candidate in candidates {
-      if let date = chartPublishDate2(chartType: chartType, chartNumber: candidate.chartNumb), entryCount(chartType: chartType, date: date) > 0 {
+      if let date = chartPublishDate2(chartType: chartType, chartNumber: candidate.chartNumber), entryCount(chartType: chartType, date: date) > 0 {
         return candidate
       }
     }

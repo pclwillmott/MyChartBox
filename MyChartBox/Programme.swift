@@ -9,38 +9,32 @@
 import Foundation
 
 public enum ProgrammeMode {
-  case All
-  case MaxRuntime
-  case TargetTime
+  case all
+  case maxRuntime
+  case targetTime
 }
 
 public class Programme : NSObject {
 
   // MARK: Constructors
 
-  init(isSinglesMode:Bool, date:Date, minPosition:Int) {
+  // At this point the chart should be known to be downloaded and correct.
+  init(chartType:ChartType, chartNumber:Int, minPosition:Int) {
     
-    self.chartType = isSinglesMode ? .singles : .albums
+    self.chartType = chartType
+    
+    self.chartNumber = chartNumber
 
-    self.chartNumb = chartNumber2(chartType: chartType, date: date)!
-    
-    dateOfChart = chartPublishDate2(chartType: chartType, chartNumber: chartNumb)!
-    
+    self.calendar = Calendar.init(identifier: Calendar.Identifier.gregorian)
+
     super.init()
     
-    // Download chart if not already cached. Charts are cached to avoid
-    // unnecessary downloads, and to allow offline operation.
+    calendar.timeZone = utcTimeZone
     
-    /*
-    if entryCount(chartType:chartType, date: dateOfChart) == 0 {
-      getChart(chartType: chartType, date: dateOfChart)
-    }
-    */
-    
-    if entryCount(chartType:self.chartType, date: dateOfChart) == 0 {
-      print("no chart found")
-      return
-    }
+    dateFormatter.calendar = calendar
+    dateFormatter.dateStyle = .medium
+    dateFormatter.timeStyle = .none
+    dateFormatter.timeZone = utcTimeZone
 
     let conn = Database.getConnection()
      
@@ -55,13 +49,13 @@ public class Programme : NSObject {
     let minimumPosition = minPosition < 0 ? 100 : minPosition
     
     if minPosition == -1 {
-      programmeMode = .MaxRuntime
+      programmeMode = .maxRuntime
     }
     else if minPosition == -2 {
-      programmeMode = .TargetTime
+      programmeMode = .targetTime
     }
     else {
-      programmeMode = .All
+      programmeMode = .all
     }
     
     cmd.commandText =
@@ -77,7 +71,7 @@ public class Programme : NSObject {
 
     if let reader = cmd.executeReader() {
 
-      if isSinglesMode {
+      if chartType == .singles {
 
         while reader.read() {
 
@@ -111,31 +105,45 @@ public class Programme : NSObject {
 
   // MARK: Private Properties
   
-  private var programmeMode : ProgrammeMode = .All
+  private var programmeMode : ProgrammeMode = .all
+  
+  private var calendar : Calendar
+  
+  private let dateFormatter = DateFormatter()
+
   
   // MARK: Public Properties
   
-  public var chartEntries = [ChartEntry]()
-  
-  public var dateOfChart : Date
-  
-  public var chartNumb : Int
-  
   public var chartType : ChartType
   
-  public var dateString : String {
-    get {
-      
-      var calendar = Calendar.init(identifier: Calendar.Identifier.gregorian)
-      calendar.timeZone = utcTimeZone
-      
-      let df = DateFormatter()
-      df.calendar = calendar
-      df.timeZone = utcTimeZone
+  public var chartNumber : Int
+  
+  public var dateOfChart : Date {
+    chartPublishDate2(chartType: chartType, chartNumber: chartNumber)!
+  }
+  
+  public var startDate : Date {
+    chartStartDate2(chartType: chartType, chartNumber: chartNumber)!
+  }
+  
+  public var endDate : Date {
+    chartEndDate2(chartType: chartType, chartNumber: chartNumber)!
+  }
+  
+  public var chartDates : String {
+    ("\(dateFormatter.string(from: startDate)) - \(dateFormatter.string(from: endDate)) (#\(chartNumber))").uppercased()
+  }
+  
+  public var isDecember : Bool {
+    calendar.component(Calendar.Component.month, from: Date()) == 12
+  }
 
-      return
-        "\(calendar.component(Calendar.Component.day, from: dateOfChart))  \(df.monthSymbols[calendar.component(Calendar.Component.month, from: dateOfChart)-1]) \(calendar.component(Calendar.Component.year, from: dateOfChart))"
-    }
+  public var chartEntries : [ChartEntry] = []
+  
+  public var dateString : String {
+      
+    "\(calendar.component(Calendar.Component.day, from: dateOfChart))  \(dateFormatter.monthSymbols[calendar.component(Calendar.Component.month, from: dateOfChart)-1]) \(calendar.component(Calendar.Component.year, from: dateOfChart))"
+
   }
   
   // Total running time of tracks in milliseconds of completed tracks
@@ -154,40 +162,6 @@ public class Programme : NSObject {
     }
     
     return time
-  }
-  
-
-  public var isDecember : Bool {
-    get {
-      
-      var calendar = Calendar.init(identifier: Calendar.Identifier.gregorian)
-      
-      calendar.timeZone = utcTimeZone
-      
-      let month = calendar.component(Calendar.Component.month, from: Date())
-      
-      return month == 12
-      
-    }
-  }
-
-  public var chartDates : String {
-      
-    var calendar = Calendar.init(identifier: Calendar.Identifier.gregorian)
-    calendar.timeZone = utcTimeZone
-    
-    let df = DateFormatter()
-    df.calendar = calendar
-    df.dateStyle = .medium
-    df.timeStyle = .none
-    df.timeZone = utcTimeZone
-
-    if let startDate = chartStartDate2(chartType: chartType, chartNumber: chartNumb), let endDate = chartEndDate2(chartType: chartType, chartNumber: chartNumb) {
-      
-      return ("\(df.string(from: startDate)) - \(df.string(from: endDate)) (#\(chartNumb))").uppercased()
-    }
-    
-    return "chartDates.error"
     
   }
   

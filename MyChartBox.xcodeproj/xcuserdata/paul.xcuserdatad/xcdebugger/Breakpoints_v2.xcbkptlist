@@ -30,8 +30,8 @@
             filePath = "MyChartBox/Dates.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "722"
-            endingLineNumber = "722"
+            startingLineNumber = "719"
+            endingLineNumber = "719"
             landmarkName = "getProducts(chartType:)"
             landmarkType = "9">
          </BreakpointContent>

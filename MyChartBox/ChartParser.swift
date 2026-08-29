@@ -53,7 +53,7 @@ public class NewChartEntry {
       
   public var isComplete : Bool {
     
-    chartType != nil && (dataArtist != nil) && dataTitle != nil && label != nil && /* catalogueNumber != nil && */ chartDate != nil && position != nil && lastPosition != nil && highestPosition != nil && weeksOnChart != nil && artistIDName != nil && artistIDNumber != nil /* && songIDName != nil */ && firstChartDate != nil
+    chartType != nil && (dataArtist != nil) && dataTitle != nil && label != nil && /* catalogueNumber != nil && */ chartDate != nil && position != nil && lastPosition != nil && highestPosition != nil && weeksOnChart != nil && artistIDName != nil /* && artistIDNumber != nil && songIDName != nil */ && firstChartDate != nil
     
   }
 
@@ -104,8 +104,12 @@ public class ParserDelegate : ChartParserDelegate {
     case .catalogueNumber:
       chartEntry?.catalogueNumber = item
     case .chartDate:
+      var temp = item
+  //    if temp.isEmpty {
+  //      temp = "21/08/2026"
+  //    }
       dateFormatter.dateFormat = "d/MM/yyyy"
-      if let date = dateFormatter.date(from:item) {
+      if let date = dateFormatter.date(from:temp) {
         chartEntry?.chartDate = date
       }
     case .position:
@@ -168,6 +172,9 @@ public class ParserDelegate : ChartParserDelegate {
     if !allOK {
       badMessage = "Entries for the following chart positions are missing: \(test.subtracting(positions))."
       return
+      // 3 August 2023 - 9 August 2023 #52 Missing -> #52 is 'Enough Is Enough' by Post Malone.
+      // 11 Aug 2023 #91 missing
+   //   allOK = true
     }
 
     if let chartType = chart[0].chartType, let chartDate = chart[0].chartDate, let chartNumber = chartNumber2(chartType: chartType, date: chartDate), let position = maxPosition2(chartType: chartType, chartNumber: chartNumber) {
@@ -219,9 +226,9 @@ public class ParserDelegate : ChartParserDelegate {
         if chartEntry.weeksOnChart == nil {
           items.append("Weeks On Chart")
         }
-        if chartEntry.artistIDNumber == nil {
-          items.append("Artist ID Number")
-        }
+//        if chartEntry.artistIDNumber == nil {
+//          items.append("Artist ID Number")
+//        }
         if chartEntry.artistIDName == nil {
           items.append("Artist ID Name")
         }
@@ -254,8 +261,23 @@ public class ParserDelegate : ChartParserDelegate {
         print("firstChartDate:  \(chartEntry.firstChartDate)\n")
          
         return
-       }
-      
+      }
+      else {
+        print("chartType:       \(chartEntry.chartType)")
+        print("dataArtist:      \(chartEntry.dataArtist)")
+        print("dataTitle:       \(chartEntry.dataTitle)")
+        print("label:           \(chartEntry.label)")
+        print("catalogueNumber: \(chartEntry.catalogueNumber)")
+        print("chartDate:       \(chartEntry.chartDate)")
+        print("position:        \(chartEntry.position)")
+        print("lastPosition:    \(chartEntry.lastPosition)")
+        print("highestPosition: \(chartEntry.highestPosition)")
+        print("weeksOnChart:    \(chartEntry.weeksOnChart)")
+        print("artistIDNumber:  \(chartEntry.artistIDNumber)")
+        print("artistIDName:    \(chartEntry.artistIDName)")
+        print("songIDName:      \(chartEntry.songIDName)")
+        print("firstChartDate:  \(chartEntry.firstChartDate)\n")
+      }
     }
     
     let chartType = chart[0].chartType!
@@ -347,8 +369,17 @@ public class ChartParser {
           switch crib.chartItemType {
           case .artistIDNumber:
             let parts = item.split(separator: "/")
-            delegate?.chartItemFound(chartItemType: .artistIDNumber, item: String(parts[0]))
-            delegate?.chartItemFound(chartItemType: .artistIDName, item: String(parts[1]))
+            if parts.count > 0 {
+              if let _ = Int(String(parts[0])) {
+                delegate?.chartItemFound(chartItemType: .artistIDNumber, item: String(parts[0]))
+              }
+              else {
+                delegate?.chartItemFound(chartItemType: .artistIDName, item: String(parts[0]))
+              }
+            }
+            if parts.count > 1 {
+              delegate?.chartItemFound(chartItemType: .artistIDName, item: String(parts[1]))
+            }
           default:
             delegate?.chartItemFound(chartItemType: crib.chartItemType, item: item)
           }

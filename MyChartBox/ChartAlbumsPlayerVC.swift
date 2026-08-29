@@ -11,6 +11,8 @@ import AVFoundation
 
 class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDelegate, PlayerControlDelegate {
   
+  // MARK: Constructors
+  
   override func viewDidLoad() {
     
     super.viewDidLoad()
@@ -35,7 +37,7 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
     
   }
   
-  // Private Properties
+  // MARK: Private Properties
   
   typealias AlbumListItem = (album:MusicAlbum, index:Int)
   
@@ -73,19 +75,19 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
     }
   }
   
-  // Public Properties
+  // MARK: Public Properties
   
-  // Private Methods
+  // MARK: Private Methods
   
-  private func setupChart(date:Date) {
+  private func setupChart(chartNumber:Int) {
     
     let limits = ["Number Ones": 1, "Top 5":5, "Top 10":10, "Top 40":40, "Top 50":50, "Top 75":75, "Top 100":100, "Max Runtime":-1, "Target Time":-2]
     
     let minPosition = limits[cboTop.stringValue] ?? 100
     
-    let programmeMode : ProgrammeMode = minPosition == -1 ? .MaxRuntime : minPosition == -2 ? .TargetTime : .All
+    let programmeMode : ProgrammeMode = minPosition == -1 ? .maxRuntime : minPosition == -2 ? .targetTime : .all
     
-    programme = Programme(isSinglesMode:false, date: date, minPosition: minPosition)
+    programme = Programme(chartType: .albums, chartNumber: chartNumber, minPosition: minPosition)
     
     tableViewDS.chartEntries = programme.chartEntries
     tableView.dataSource = tableViewDS
@@ -162,13 +164,8 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
           repeatCount = 0
         }
         
-        if result {
-          repeat {
-            if let date = getDate(chartType: .albums, pickerDate: datePicker.dateValue) {
-              setupChart(date: date)
-              break
-            }
-          } while true
+        if result, let chartNumber = getChartNumber(chartType: .albums, pickerDate: datePicker.dateValue) {
+          setupChart(chartNumber: chartNumber)
         }
         
       }
@@ -322,8 +319,8 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
   
   @objc func play(playerControl:PlayerControl) {
 
-    if playList.count == 0, let date = getDate(chartType: .albums, pickerDate: datePicker.dateValue) {
-      setupChart(date: date)
+    if playList.count == 0, let chartNumber = getChartNumber(chartType: .albums, pickerDate: datePicker.dateValue) {
+      setupChart(chartNumber: chartNumber)
     }
     
     if playIndex < playList.count {
@@ -373,7 +370,9 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
   // Actions
   
   @IBAction func btnSelectAction(_ sender: NSButton) {
-    setupChart(date: getDate(chartType: .albums, pickerDate: datePicker.dateValue)!)
+    if let chartNumber = getChartNumber(chartType: .albums, pickerDate: datePicker.dateValue) {
+      setupChart(chartNumber: chartNumber)
+    }
   }
   
   @IBAction func btnFindAction(_ sender: NSButton) {

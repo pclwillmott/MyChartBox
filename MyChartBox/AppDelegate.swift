@@ -83,6 +83,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     
  //   getProducts(chartType: .singles)
     
+    // 11 Aug 2023 #91 missing
+    
+//    let dateFormatter = ISO8601DateFormatter()
+//    dateFormatter.timeZone = utcTimeZone
+// 3 August 2023 - 9 August 2023 #52
+//    let chartDate = dateFormatter.date(from:"2023-04-11T00:00:00Z")!
+    
+//    let x = createMissingEntry(chartType: .singles, chartDate: chartDate, position: 52)
+    
   }
   
   @IBAction func nextChartDate(_ sender: Any) {

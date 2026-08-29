@@ -32,6 +32,7 @@
 		DA5C812424E22B1000A1AC57 /* ArtistView.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = DA5C812324E22B1000A1AC57 /* ArtistView.storyboard */; };
 		DA6379EC24E36C70008C3B23 /* ChartArtistTableViewDS.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA6379EB24E36C70008C3B23 /* ChartArtistTableViewDS.swift */; };
 		DA691A392598E47300C3A4A7 /* AlbumPlayerVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA691A382598E47300C3A4A7 /* AlbumPlayerVC.swift */; };
+		DA6CAFB53040631E0094645E /* GetChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA6CAFB43040631E0094645E /* GetChart.swift */; };
 		DA6D428824E2CCAF0089F63F /* ArtistViewVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA6D428724E2CCAF0089F63F /* ArtistViewVC.swift */; };
 		DA6D428A24E2D1690089F63F /* ComboBoxDS.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA6D428924E2D1690089F63F /* ComboBoxDS.swift */; };
 		DA709B3025A2175800952A28 /* Associate.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = DA709B2F25A2175800952A28 /* Associate.storyboard */; };
@@ -110,6 +111,7 @@
 		DA5C812324E22B1000A1AC57 /* ArtistView.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = ArtistView.storyboard; sourceTree = "<group>"; };
 		DA6379EB24E36C70008C3B23 /* ChartArtistTableViewDS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartArtistTableViewDS.swift; sourceTree = "<group>"; };
 		DA691A382598E47300C3A4A7 /* AlbumPlayerVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumPlayerVC.swift; sourceTree = "<group>"; };
+		DA6CAFB43040631E0094645E /* GetChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetChart.swift; sourceTree = "<group>"; };
 		DA6D428724E2CCAF0089F63F /* ArtistViewVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistViewVC.swift; sourceTree = "<group>"; };
 		DA6D428924E2D1690089F63F /* ComboBoxDS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComboBoxDS.swift; sourceTree = "<group>"; };
 		DA709B2F25A2175800952A28 /* Associate.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Associate.storyboard; sourceTree = "<group>"; };
@@ -234,6 +236,7 @@
 				DA9D117F24BA1041000742C4 /* Constants.swift */,
 				DA9D118124BA226D000742C4 /* Database.swift */,
 				DA9D118F24BB83F5000742C4 /* Dates.swift */,
+				DA6CAFB43040631E0094645E /* GetChart.swift */,
 				DA07DAF324DD789200047C65 /* DJ.swift */,
 				DA0EAEE224B2A4B500584B52 /* Info.plist */,
 				DA9D118524BB392F000742C4 /* Label.swift */,
@@ -413,6 +416,7 @@
 				DA183E2B24D99F6500E487E8 /* TrackTableViewDS.swift in Sources */,
 				DA98767B25A0D4E5004D5A53 /* MusicArtist.swift in Sources */,
 				DABE1DA6303C5B5000D981E3 /* ChartItemType.swift in Sources */,
+				DA6CAFB53040631E0094645E /* GetChart.swift in Sources */,
 				DA9D118C24BB5B1E000742C4 /* ChartEntry.swift in Sources */,
 				DA05AA9A25C6F34E0086E6B0 /* ChartAlbumsPlayerVC.swift in Sources */,
 				DA8A44352586890100471B4D /* UpdaterTools.swift in Sources */,

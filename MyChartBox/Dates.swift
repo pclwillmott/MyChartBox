@@ -601,7 +601,7 @@ public func normalizeDate(localDate:Date) -> Date {
 
 }
 
-public func getDate(chartType:ChartType, pickerDate:Date) -> Date? {
+public func getChartNumber(chartType:ChartType, pickerDate:Date) -> Int? {
   
   let shuffle = UserDefaults.standard.bool(forKey: DEFAULT.SHUFFLE)
   
@@ -626,20 +626,17 @@ public func getDate(chartType:ChartType, pickerDate:Date) -> Date? {
       maxYear = t
     }
     
-    if let playCount = PlayCount.chartPlayedLeast(baseDate: Date(), fromYear: minYear, toYear: maxYear, chartType: chartType), let newDate = chartPublishDate2(chartType: chartType, chartNumber: playCount.chartNumb) {
+    if let playCount = PlayCount.chartPlayedLeast(baseDate: Date(), fromYear: minYear, toYear: maxYear, chartType: chartType) {
       
       playCount.incrementPlayCount()
       
-      return newDate
+      return playCount.chartNumber
       
     }
 
-
   }
-  else if let chartNumber = chartNumber2(chartType: chartType, date: pickerDate), let newDate = chartPublishDate2(chartType: chartType, chartNumber: chartNumber) {
-    
-    return newDate
-    
+  else if let chartNumber = chartNumber2(chartType: chartType, date: pickerDate) {
+    return chartNumber
   }
 
   return nil

@@ -79,7 +79,7 @@ class PlayerControlPlus : PlayerControl, AVAudioPlayerDelegate, AVSpeechSynthesi
   
   public var allowDuplicates : Bool = false
   
-  public var programmeMode : ProgrammeMode = .All
+  public var programmeMode : ProgrammeMode = .all
 
   public var sortOrder : SortOrder {
     get {
@@ -581,13 +581,13 @@ class PlayerControlPlus : PlayerControl, AVAudioPlayerDelegate, AVSpeechSynthesi
     initPlayIndexDone = true
     
     switch programmeMode {
-    case .All:
+    case .all:
       playIndex = 0
       return
-    case .MaxRuntime:
+    case .maxRuntime:
       runTime = Double(UserDefaults.standard.integer(forKey: DEFAULT.MAX_RUNTIME)) * 60.0 * 1000.0
       break
-    case .TargetTime:
+    case .targetTime:
       let hours = UserDefaults.standard.integer(forKey: DEFAULT.TARGET_TIME_HOUR)
       let minutes = UserDefaults.standard.integer(forKey: DEFAULT.TARGET_TIME_MINUTES)
       let dateNow = Date()

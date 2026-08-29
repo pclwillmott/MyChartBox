@@ -57,16 +57,16 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
   
   // Private Methods
   
-  private func setupChart(date:Date) {
+  private func setupChart(chartNumber:Int) {
     
     let limits = ["Number Ones": 1, "Top 5":5, "Top 10":10, "Top 40":40, "Top 50":50, "Top 75":75, "Top 100":100, "Max Runtime":-1, "Target Time":-2]
     
     let minPosition = limits[cboTop.stringValue] ?? 100
     
-    let programmeMode : ProgrammeMode = minPosition == -1 ? .MaxRuntime : minPosition == -2 ? .TargetTime : .All
+    let programmeMode : ProgrammeMode = minPosition == -1 ? .maxRuntime : minPosition == -2 ? .targetTime : .all
     
-    programme = Programme(isSinglesMode:true, date: date, minPosition: minPosition)
-    
+    programme = Programme(chartType: .singles, chartNumber: chartNumber, minPosition: minPosition)
+
     playerControl.programmeMode = programmeMode
 
     playerControl.startAnnouncement = " . Welcome to the Chart Show! Here is The UK chart for \(programme.dateString)."
@@ -191,8 +191,8 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
   }
   
   @IBAction func btnSelectAction(_ sender: NSButton) {
-    if let date = getDate(chartType: .singles, pickerDate: datePicker.dateValue) {
-      setupChart(date: date)
+    if let chartNumber = getChartNumber(chartType: .singles, pickerDate: datePicker.dateValue) {
+      setupChart(chartNumber: chartNumber)
     }
   }
   
@@ -216,8 +216,8 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
   // Chart Player Delegate Functions
   
   func nextChart(sender: PlayerControlPlus) {
-    if let date = getDate(chartType: .singles, pickerDate: datePicker.dateValue) {
-      setupChart(date: date)
+    if let chartNumber = getChartNumber(chartType: .singles, pickerDate: datePicker.dateValue) {
+      setupChart(chartNumber: chartNumber)
     }
   }
   
@@ -241,13 +241,8 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
         repeatCount = 0
       }
       
-      if result {
-        repeat {
-          if let date = getDate(chartType: .singles, pickerDate: datePicker.dateValue) {
-            setupChart(date: date)
-            break
-          }
-        } while true
+      if result, let chartNumber = getChartNumber(chartType: .singles, pickerDate: datePicker.dateValue) {
+        setupChart(chartNumber: chartNumber)
       }
       
     }
