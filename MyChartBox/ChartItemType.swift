@@ -46,5 +46,7 @@ public enum ChartItemType : CaseIterable {
   case artistIDName
   case songIDName
   case firstChartDate
+  case historyChartDate
+  case historyChartPosition
   
 }

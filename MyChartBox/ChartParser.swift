@@ -50,6 +50,8 @@ public class NewChartEntry {
   public var artistIDName    : String?
   public var songIDName      : String?
   public var firstChartDate  : Date?
+  public var historyChartDate : [Date] = []
+  public var historyChartPosition : [Int] = []
       
   public var isComplete : Bool {
     
@@ -134,6 +136,15 @@ public class ParserDelegate : ChartParserDelegate {
       dateFormatter.dateFormat = "yyyy-MM-dd"
       if let date = dateFormatter.date(from:item) {
         chartEntry?.firstChartDate = date
+      }
+    case .historyChartDate:
+      dateFormatter.dateFormat = "yyyy-MM-dd"
+      if let date = dateFormatter.date(from:item) {
+        chartEntry?.historyChartDate.append(date - 7.0 * 60.0 * 60.0 * 24.0)
+      }
+    case .historyChartPosition:
+      if let position = Int(item) {
+        chartEntry?.historyChartPosition.append(position)
       }
     }
     
@@ -263,20 +274,34 @@ public class ParserDelegate : ChartParserDelegate {
         return
       }
       else {
-        print("chartType:       \(chartEntry.chartType)")
+
         print("dataArtist:      \(chartEntry.dataArtist)")
         print("dataTitle:       \(chartEntry.dataTitle)")
-        print("label:           \(chartEntry.label)")
-        print("catalogueNumber: \(chartEntry.catalogueNumber)")
-        print("chartDate:       \(chartEntry.chartDate)")
-        print("position:        \(chartEntry.position)")
-        print("lastPosition:    \(chartEntry.lastPosition)")
-        print("highestPosition: \(chartEntry.highestPosition)")
-        print("weeksOnChart:    \(chartEntry.weeksOnChart)")
-        print("artistIDNumber:  \(chartEntry.artistIDNumber)")
-        print("artistIDName:    \(chartEntry.artistIDName)")
-        print("songIDName:      \(chartEntry.songIDName)")
-        print("firstChartDate:  \(chartEntry.firstChartDate)\n")
+        if chartEntry.historyChartPosition.count == chartEntry.historyChartDate.count {
+          for index in 0..<chartEntry.historyChartDate.count {
+            print("\(chartEntry.historyChartDate[index]) \(chartEntry.historyChartPosition[index])")
+          }
+        }
+        else {
+          print("error")
+          return
+        }
+        if false {
+          print("chartType:       \(chartEntry.chartType)")
+          print("dataArtist:      \(chartEntry.dataArtist)")
+          print("dataTitle:       \(chartEntry.dataTitle)")
+          print("label:           \(chartEntry.label)")
+          print("catalogueNumber: \(chartEntry.catalogueNumber)")
+          print("chartDate:       \(chartEntry.chartDate)")
+          print("position:        \(chartEntry.position)")
+          print("lastPosition:    \(chartEntry.lastPosition)")
+          print("highestPosition: \(chartEntry.highestPosition)")
+          print("weeksOnChart:    \(chartEntry.weeksOnChart)")
+          print("artistIDNumber:  \(chartEntry.artistIDNumber)")
+          print("artistIDName:    \(chartEntry.artistIDName)")
+          print("songIDName:      \(chartEntry.songIDName)")
+          print("firstChartDate:  \(chartEntry.firstChartDate)\n")
+        }
       }
     }
     
@@ -326,7 +351,8 @@ public class ChartParser {
       (.firstChartDate, "<span>First Chart Date</span><span class=\"text-lg text-brand-cobalt\"><time class=\"date\" pubdate=\"\" datetime=\"", "\">"),
       (.artistIDNumber, "href=\"https://www.officialcharts.com/artist/", "\""),
       (.position, "<span class=\"sr-only\">Number </span><strong>", "</strong>"),
-      
+      (.historyChartDate, "<time class=\"flex-grow sr-only\" datetime=\"", "\">"),
+      (.historyChartPosition, "<span class=\"text-lg inline-block min-w-6\">", "</span>"),
     ]
     
     var string = ""
@@ -346,10 +372,12 @@ public class ChartParser {
     
 //    let chartDate = lookFor(start: "Official Singles Chart<span class=\"sr-only\"> on ", end: "</span>", index: 0) ?? ""
 
-    let chartDate = lookFor(start: "<title>Official Singles Chart Top 100 on ", end: " | Official Charts</title>", index: 0) ?? ""
+    var bit = String(bits[0])
+    
+    let chartDate = lookFor(start: "<title>Official Singles Chart Top 100 on ", end: " | Official Charts</title>", bit:&bit) ?? ""
 
     var chartType : String
-    if let chartTitle = lookFor(start: "<title>", end: "</title>", index: 0) {
+    if let chartTitle = lookFor(start: "<title>", end: "</title>", bit: &bit) {
       chartType = "Singles"
     }
     else {
@@ -364,8 +392,10 @@ public class ChartParser {
       
       delegate?.chartItemFound(chartItemType: .chartType, item: chartType)
 
+      var bit = String(bits[position])
+      
       for crib in cribs {
-        if let item = lookFor(start: crib.start, end: crib.end, index: position) {
+        while let item = lookFor(start: crib.start, end: crib.end, bit:&bit) {
           switch crib.chartItemType {
           case .artistIDNumber:
             let parts = item.split(separator: "/")
@@ -387,18 +417,24 @@ public class ChartParser {
       }
     }
     
-    func lookFor(start:String, end:String, index:Int) -> String? {
+    func lookFor(start:String, end:String, bit: inout String) -> String? {
       
-      if let startIndex = bits[index].range(of: start)?.lowerBound {
+      if let range = bit.range(of: start) {
         
-        let dataStart = bits[index].index(startIndex, offsetBy: start.count)
+        let startIndex = range.lowerBound
         
-        let subStr = String(bits[index][dataStart...bits[index].index(before: bits[index].endIndex)])
+        let dataStart = bit.index(startIndex, offsetBy: start.count)
+        
+        let subStr = String(bit[dataStart...bit.index(before: bit.endIndex)])
         
         if let endIndex = subStr.range(of: end)?.lowerBound {
           
           var result = String(subStr[subStr.startIndex..<endIndex])
           
+          let endIndex = bit.index(startIndex, offsetBy: start.count + end.count + result.count)
+          
+          bit.removeSubrange(startIndex...endIndex)
+
           result = result.replacing("&amp;", with: "&")
           result = result.replacing("&#39;", with: "'")
           result = result.replacing("<wbr>", with: "")
