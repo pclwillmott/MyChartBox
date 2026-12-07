@@ -50,12 +50,62 @@ public class NewChartEntry {
   public var artistIDName    : String?
   public var songIDName      : String?
   public var firstChartDate  : Date?
-  public var historyChartDate : [Date] = []
   public var historyChartPosition : [Int] = []
-      
+  public var historyChartDate : [Date] = []
+  
+  private func normalize(name:String) -> String {
+    
+    var temp = name.lowercased()
+    
+    let notAllowed : Set<Character> = ["(", ")","\'", "/", "*", "."]
+    
+    for char in notAllowed {
+      temp = temp.replacingOccurrences(of: "\(char)", with: "")
+    }
+    
+    temp = temp.replacingOccurrences(of: " ", with: "-")
+
+    temp = temp.replacingOccurrences(of: "&", with: "and")
+
+    return temp
+
+  }
+  
+  public var calcArtistIDName : String? {
+    
+    guard let dataArtist else {
+      return nil
+    }
+    
+    return normalize(name: dataArtist)
+    
+  }
+  
+  public var calcSongIDName : String? {
+    
+    guard let calcArtistIDName, let dataTitle else {
+      return nil
+    }
+    
+    var temp = calcArtistIDName
+    
+    temp = temp.replacingOccurrences(of: "-and-", with: "-")
+    
+    return temp + "-" + normalize(name: dataTitle)
+    
+  }
+  
   public var isComplete : Bool {
     
-    chartType != nil && (dataArtist != nil) && dataTitle != nil && label != nil && /* catalogueNumber != nil && */ chartDate != nil && position != nil && lastPosition != nil && highestPosition != nil && weeksOnChart != nil && artistIDName != nil /* && artistIDNumber != nil && songIDName != nil */ && firstChartDate != nil
+    if lastPosition == nil {
+      lastPosition = "New"
+    }
+    
+    if firstChartDate != historyChartDate[0] {
+      firstChartDate = historyChartDate[0]
+    }
+
+    return chartType != nil && (dataArtist != nil) && dataTitle != nil && label != nil && /* catalogueNumber != nil && */ chartDate != nil && position != nil /* && lastPosition != nil */ && highestPosition != nil && weeksOnChart != nil && artistIDName != nil /* && artistIDNumber != nil */ && songIDName != nil && firstChartDate != nil
     
   }
 
@@ -106,13 +156,16 @@ public class ParserDelegate : ChartParserDelegate {
     case .catalogueNumber:
       chartEntry?.catalogueNumber = item
     case .chartDate:
-      var temp = item
-  //    if temp.isEmpty {
-  //      temp = "21/08/2026"
-  //    }
-      dateFormatter.dateFormat = "d/MM/yyyy"
-      if let date = dateFormatter.date(from:temp) {
+      dateFormatter.dateFormat = "yyyyMMdd"
+      if let date = dateFormatter.date(from:item) {
         chartEntry?.chartDate = date
+      }
+      else {
+        dateFormatter.dateFormat = "dd/MM/yyyy"
+        if let date = dateFormatter.date(from:item) {
+          chartEntry?.chartDate = date
+        }
+
       }
     case .position:
       chartEntry?.position = Int(item)
@@ -137,14 +190,14 @@ public class ParserDelegate : ChartParserDelegate {
       if let date = dateFormatter.date(from:item) {
         chartEntry?.firstChartDate = date
       }
-    case .historyChartDate:
-      dateFormatter.dateFormat = "yyyy-MM-dd"
-      if let date = dateFormatter.date(from:item) {
-        chartEntry?.historyChartDate.append(date - 7.0 * 60.0 * 60.0 * 24.0)
-      }
     case .historyChartPosition:
       if let position = Int(item) {
         chartEntry?.historyChartPosition.append(position)
+      }
+    case .historyChartDate:
+      dateFormatter.dateFormat = "yyyyMMdd"
+      if let date = dateFormatter.date(from:item) {
+        chartEntry?.historyChartDate.append(date)
       }
     }
     
@@ -228,9 +281,6 @@ public class ParserDelegate : ChartParserDelegate {
         if chartEntry.position == nil {
           items.append("Position")
         }
-        if chartEntry.lastPosition == nil {
-          items.append("Last Position")
-        }
         if chartEntry.highestPosition == nil {
           items.append("Highest Position")
         }
@@ -243,9 +293,9 @@ public class ParserDelegate : ChartParserDelegate {
         if chartEntry.artistIDName == nil {
           items.append("Artist ID Name")
         }
-//        if chartEntry.songIDName == nil {
-//          items.append("Song ID Name")
-//        }
+        if chartEntry.songIDName == nil {
+          items.append("Song ID Name")
+        }
         if chartEntry.firstChartDate == nil {
           items.append("First Chart Date")
         }
@@ -274,7 +324,7 @@ public class ParserDelegate : ChartParserDelegate {
         return
       }
       else {
-
+        /*
         print("dataArtist:      \(chartEntry.dataArtist)")
         print("dataTitle:       \(chartEntry.dataTitle)")
         if chartEntry.historyChartPosition.count == chartEntry.historyChartDate.count {
@@ -282,25 +332,31 @@ public class ParserDelegate : ChartParserDelegate {
             print("\(chartEntry.historyChartDate[index]) \(chartEntry.historyChartPosition[index])")
           }
         }
+         
         else {
           print("error")
           return
         }
-        if false {
-          print("chartType:       \(chartEntry.chartType)")
-          print("dataArtist:      \(chartEntry.dataArtist)")
-          print("dataTitle:       \(chartEntry.dataTitle)")
-          print("label:           \(chartEntry.label)")
-          print("catalogueNumber: \(chartEntry.catalogueNumber)")
-          print("chartDate:       \(chartEntry.chartDate)")
-          print("position:        \(chartEntry.position)")
-          print("lastPosition:    \(chartEntry.lastPosition)")
-          print("highestPosition: \(chartEntry.highestPosition)")
-          print("weeksOnChart:    \(chartEntry.weeksOnChart)")
-          print("artistIDNumber:  \(chartEntry.artistIDNumber)")
-          print("artistIDName:    \(chartEntry.artistIDName)")
-          print("songIDName:      \(chartEntry.songIDName)")
-          print("firstChartDate:  \(chartEntry.firstChartDate)\n")
+        */
+        
+ //       if chartEntry.artistIDName != chartEntry.calcArtistIDName || chartEntry.songIDName != chartEntry.calcSongIDName {
+        if true {
+          print("chartType:        \(chartEntry.chartType)")
+          print("dataArtist:       \(chartEntry.dataArtist)")
+          print("dataTitle:        \(chartEntry.dataTitle)")
+          print("label:            \(chartEntry.label)")
+          print("catalogueNumber:  \(chartEntry.catalogueNumber)")
+          print("chartDate:        \(chartEntry.chartDate)")
+          print("position:         \(chartEntry.position)")
+          print("lastPosition:     \(chartEntry.lastPosition)")
+          print("highestPosition:  \(chartEntry.highestPosition)")
+          print("weeksOnChart:     \(chartEntry.weeksOnChart)")
+          print("artistIDNumber:   \(chartEntry.artistIDNumber)")
+          print("artistIDName:     \(chartEntry.artistIDName)")
+          print("calcArtistIDName: \(chartEntry.calcArtistIDName)")
+          print("songIDName:       \(chartEntry.songIDName)")
+          print("calcSongIDName:   \(chartEntry.calcSongIDName)")
+          print("firstChartDate:   \(chartEntry.firstChartDate)\n")
         }
       }
     }
@@ -340,6 +396,7 @@ public class ChartParser {
       (.dataTitle, "class=\"chart-name font-bold inline-block\"><!----><span class=\"movement-icon\"></span><span>", "</span>"),
       (.dataTitle, "class=\"chart-name font-bold inline-block\"><!----><span class=\"movement-icon movement-up\"></span><span>", "</span>"),
       (.dataTitle, "class=\"chart-name font-bold inline-block\"><!----><span class=\"movement-icon movement-down\"></span><span>", "</span>"),
+      (.dataTitle, "class=\"chart-name font-bold inline-block\"><!----><!----><span>", "</span>"),
       (.dataArtist, "data-artist=\"", "\""),
       (.dataArtist, "class=\"chart-artist text-lg inline-block\"><span>", "</span>"),
       (.lastPosition, "title=\"Last week\">LW: <span class=\"text-brand-pink font-bold\">", "</span>"),
@@ -351,8 +408,9 @@ public class ChartParser {
       (.firstChartDate, "<span>First Chart Date</span><span class=\"text-lg text-brand-cobalt\"><time class=\"date\" pubdate=\"\" datetime=\"", "\">"),
       (.artistIDNumber, "href=\"https://www.officialcharts.com/artist/", "\""),
       (.position, "<span class=\"sr-only\">Number </span><strong>", "</strong>"),
-      (.historyChartDate, "<time class=\"flex-grow sr-only\" datetime=\"", "\">"),
+ //     (.historyChartDate, "<time class=\"flex-grow sr-only\" datetime=\"", "\">"),
       (.historyChartPosition, "<span class=\"text-lg inline-block min-w-6\">", "</span>"),
+      (.historyChartDate, "href=\"https://www.officialcharts.com/charts/singles-chart/", "/7501/\""),
     ]
     
     var string = ""
@@ -374,14 +432,31 @@ public class ChartParser {
 
     var bit = String(bits[0])
     
-    let chartDate = lookFor(start: "<title>Official Singles Chart Top 100 on ", end: " | Official Charts</title>", bit:&bit) ?? ""
+    
+    var chartDate = lookFor(start: "<title>Official Singles Chart Top 100 on ", end: " | Official Charts</title>", bit:&bit)
 
+    if chartDate == nil {
+      chartDate = lookFor(start: "<link rel=\"canonical\" href=\"https://www.officialcharts.com/charts/singles-chart/", end: "/7501/\">", bit:&bit)
+    }
+
+    if chartDate == nil {
+      chartDate = lookFor(start: "<meta name=\"title\" content=\"Official Singles Chart Top 100 on ", end: " | Official Charts\">", bit:&bit)
+    }
+    
+    bit = String(bits[0])
+    
     var chartType : String
+    
     if let chartTitle = lookFor(start: "<title>", end: "</title>", bit: &bit) {
       chartType = "Singles"
     }
     else {
       chartType = "Albums"
+    }
+    
+    guard let chartDate else {
+      print("missing chartDate")
+      return
     }
 
     for position in 1 ..< bits.count {
@@ -436,9 +511,10 @@ public class ChartParser {
           bit.removeSubrange(startIndex...endIndex)
 
           result = result.replacing("&amp;", with: "&")
+          result = result.replacing("&amp%3B", with: "&")
           result = result.replacing("&#39;", with: "'")
           result = result.replacing("<wbr>", with: "")
-
+          
           return result
           
         }

@@ -435,7 +435,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
           
           chartListing.save()
           
-          let chartEntry = ChartEntry(chartListingId: chartListing.chartListingId, chartDate: entry.chartDate!, position: "\(entry.position!)", lastPosition: entry.lastPosition!, highestPosition: entry.highestPosition!, weeksOnChart: entry.weeksOnChart!)
+          let chartEntry = ChartEntry(chartListingId: chartListing.chartListingId, chartDate: entry.chartDate!, position: "\(entry.position!)", lastPosition: entry.lastPosition ?? "New", highestPosition: entry.highestPosition!, weeksOnChart: entry.weeksOnChart!)
           
           chartEntry.save()
 
