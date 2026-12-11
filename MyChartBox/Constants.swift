@@ -20,6 +20,7 @@ enum TABLE {
   static let PLAY_COUNT           = "PLAY_COUNT"
   static let MUSIC_TRACK          = "MUSIC_TRACK"
   static let ALBUM_PLAY_COUNT     = "ALBUM_PLAY_COUNT"
+  static let CHART_RUN            = "CHART_RUN"
 }
 
 enum VERSION {
@@ -101,6 +102,18 @@ enum PLAY_COUNT {
 enum ALBUM_PLAY_COUNT {
   static let ALBUM_ID             = "ALBUM_ID"
   static let PLAY_COUNT           = "PLAY_COUNT"
+}
+
+enum CHART_RUN {
+  static let CHART_RUN_ID         = "CHART_RUN_ID"
+  static let ARTIST_ID_NAME       = "ARTIST_ID_NAME"
+  static let SONG_ID_NAME         = "SONG_ID_NAME"
+  static let START_DATE           = "START_DATE"
+  static let CHART_DATES          = "CHART_DATES"
+  static let POSITIONS            = "POSITIONS"
+  static let LAST_POSITIONS       = "LAST_POSITIONS"
+  static let HIGHEST_POSITIONS    = "HIGHEST_POSITIONS"
+  static let WEEKS_ON_CHART       = "WEEKS_ON_CHART"
 }
 
 // Preferences' Keys

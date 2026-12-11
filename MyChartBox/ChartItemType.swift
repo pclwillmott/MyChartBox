@@ -48,5 +48,6 @@ public enum ChartItemType : CaseIterable {
   case firstChartDate
   case historyChartDate
   case historyChartPosition
+  case historyNumberOfWeeks
   
 }

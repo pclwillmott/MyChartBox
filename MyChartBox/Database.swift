@@ -532,6 +532,38 @@ class Database {
                      
           }
 
+          if false && Version == 18 {
+            
+       //     ***** CHANGE TO USE CHART_NUMBER ? ******
+            
+            let commands = [
+ 
+              "DROP TABLE IF EXISTS [\(TABLE.CHART_RUN)] ",
+                       
+              "CREATE TABLE [\(TABLE.CHART_RUN)] (" +
+              "[\(CHART_RUN.CHART_RUN_ID)]      INTEGER PRIMARY KEY," +
+              "[\(CHART_RUN.ARTIST_ID_NAME)]    TEXT," +
+              "[\(CHART_RUN.SONG_ID_NAME)]      TEXT," +
+              "[\(CHART_RUN.START_DATE)]        TEXT," +
+              "[\(CHART_RUN.CHART_DATES)]       TEXT," +
+              "[\(CHART_RUN.POSITIONS)]         TEXT," +
+              "[\(CHART_RUN.LAST_POSITIONS)]    TEXT," +
+              "[\(CHART_RUN.HIGHEST_POSITIONS)] TEXT," +
+              "[\(CHART_RUN.WEEKS_ON_CHART)]    TEXT" +
+              ")",
+
+              "UPDATE [\(TABLE.VERSION)] " +
+              "SET [\(VERSION.VERSION_NUMBER)] = 19 " +
+              "WHERE [\(VERSION.VERSION_ID)] = 1",
+
+            ]
+            
+            execute(commands: commands)
+            
+            Version = 19
+                     
+          }
+
         }
         
       }

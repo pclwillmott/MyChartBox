@@ -52,6 +52,7 @@ public class NewChartEntry {
   public var firstChartDate  : Date?
   public var historyChartPosition : [Int] = []
   public var historyChartDate : [Date] = []
+  public var historyNumberOfWeeks : [Int] = []
   
   private func normalize(name:String) -> String {
     
@@ -199,6 +200,10 @@ public class ParserDelegate : ChartParserDelegate {
       if let date = dateFormatter.date(from:item) {
         chartEntry?.historyChartDate.append(date)
       }
+    case .historyNumberOfWeeks:
+      if let weeks = Int(item) {
+        chartEntry?.historyNumberOfWeeks.append(weeks)
+      }
     }
     
   }
@@ -324,23 +329,104 @@ public class ParserDelegate : ChartParserDelegate {
         return
       }
       else {
-        /*
+        
         print("dataArtist:      \(chartEntry.dataArtist)")
         print("dataTitle:       \(chartEntry.dataTitle)")
+/*
         if chartEntry.historyChartPosition.count == chartEntry.historyChartDate.count {
           for index in 0..<chartEntry.historyChartDate.count {
             print("\(chartEntry.historyChartDate[index]) \(chartEntry.historyChartPosition[index])")
           }
         }
-         
         else {
           print("error")
           return
         }
-        */
+ */
+        
+        var index = 0
+        
+        var lastPos = "New"
+        var highest = 9999
+        var weeksOnChart = 0
+        var lastChartNumber = -1
+
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = utcTimeZone
+
+        for weeks in chartEntry.historyNumberOfWeeks {
+          
+ //         print("\(weeks) \(weeks == 1 ? "Week" : "Weeks")")
+          
+          var chartIndex = chartNumber2(chartType: .singles, date: chartEntry.historyChartDate[index])!
+
+          var donotchange = false
+
+          let testDate = chartEntry.historyChartDate[index]
+          
+          if chartPublishDate2(chartType: .singles, chartNumber: chartNumber2(chartType: .singles, date: testDate)!) != testDate {
+            print("*** FAILURE ***")
+          }
+          
+          if chartIndex < lastChartNumber {
+            donotchange = true
+            if weeks > 1 {
+              let nextYear = calendar.date(byAdding: .year, value: 1, to: chartEntry.historyChartDate[index])
+              chartIndex = chartNumber2(chartType: .singles, date: chartEntry.historyChartDate[index + 1])! - 1
+              print("\(chartEntry.historyChartDate[index]) \(nextYear) \(chartPublishDate2(chartType: .singles, chartNumber: chartIndex))")
+            }
+            else {
+
+
+              print("error: 4 - Single Week bad chart date")
+              return
+            }
+          }
+          
+          for week in 1...weeks {
+            weeksOnChart += 1
+            highest = min(highest, chartEntry.historyChartPosition[index])
+            if chartIndex != chartNumber2(chartType: .singles, date: chartEntry.historyChartDate[index])! {
+              if week != 1 && !donotchange {
+                chartEntry.historyChartDate[index] = chartPublishDate2(chartType: .singles, chartNumber: chartIndex)!
+              }
+         //     print("error 3: \(chartIndex) \(chartEntry.historyChartDate[index])  \(chartPublishDate2(chartType: .singles, chartNumber: chartIndex)!)")
+         //     return
+            }
+            if chartIndex != chartNumber2(chartType: .singles, date: chartEntry.historyChartDate[index])! {
+              print("error 3: \(chartIndex) \(chartEntry.historyChartDate[index])  \(chartPublishDate2(chartType: .singles, chartNumber: chartIndex)!)")
+         //     return
+            }
+            if chartIndex != chartNumber2(chartType: .singles, date: chartEntry.historyChartDate[index])! {
+              if week == 1 {
+                chartEntry.historyChartDate[index] = chartPublishDate2(chartType: .singles, chartNumber: chartIndex)!
+              }
+              print("error 3: \(chartIndex) \(chartEntry.historyChartDate[index])  \(chartPublishDate2(chartType: .singles, chartNumber: chartIndex)!)")
+         //     return
+            }
+            chartIndex += 1
+  //          print("  \(chartEntry.historyChartDate[index]) \(chartEntry.historyChartPosition[index]) \(chartNumber2(chartType: .singles, date: chartEntry.historyChartDate[index])!) \(lastPos) \(highest) \(weeksOnChart)")
+            lastPos = "\(chartEntry.historyChartPosition[index])"
+            index += 1
+          }
+          lastPos = "Re"
+          
+          lastChartNumber = chartIndex
+        }
+        if index != chartEntry.historyChartPosition.count {
+          print("error 2 \(index) \(chartEntry.historyChartPosition.count)")
+          return
+        }
+        if index != chartEntry.historyChartDate.count {
+          print("error 1 \(index) \(chartEntry.historyChartDate.count)")
+          return
+        }
+
+         
+        
         
  //       if chartEntry.artistIDName != chartEntry.calcArtistIDName || chartEntry.songIDName != chartEntry.calcSongIDName {
-        if true {
+        if false {
           print("chartType:        \(chartEntry.chartType)")
           print("dataArtist:       \(chartEntry.dataArtist)")
           print("dataTitle:        \(chartEntry.dataTitle)")
@@ -389,28 +475,31 @@ public class ChartParser {
   
   public func parse(path:String) {
     
-    let cribs : [(chartItemType:ChartItemType, start:String, end:String)] = [
-      (.songIDName, "href=\"https://www.officialcharts.com/songs/", "/\""),
-      (.dataTitle, "data-title=\"", "\""),
-      (.dataTitle, "</span><!----><span>", "</span></a><br>"),
-      (.dataTitle, "class=\"chart-name font-bold inline-block\"><!----><span class=\"movement-icon\"></span><span>", "</span>"),
-      (.dataTitle, "class=\"chart-name font-bold inline-block\"><!----><span class=\"movement-icon movement-up\"></span><span>", "</span>"),
-      (.dataTitle, "class=\"chart-name font-bold inline-block\"><!----><span class=\"movement-icon movement-down\"></span><span>", "</span>"),
-      (.dataTitle, "class=\"chart-name font-bold inline-block\"><!----><!----><span>", "</span>"),
-      (.dataArtist, "data-artist=\"", "\""),
-      (.dataArtist, "class=\"chart-artist text-lg inline-block\"><span>", "</span>"),
-      (.lastPosition, "title=\"Last week\">LW: <span class=\"text-brand-pink font-bold\">", "</span>"),
-      (.lastPosition, "title=\"Last week\">LW: <span class=\"text-brand-cobalt font-bold\">", "</span>"),
-      (.highestPosition, "Peak: <span class=\"text-brand-cobalt font-bold\">", "</span>"),
-      (.weeksOnChart, "Weeks: <span class=\"text-brand-pink font-bold\">", "</span>"),
-      (.label, "<span>Label</span><span class=\"text-lg text-brand-cobalt\">", "</span>"),
-      (.catalogueNumber, "<span>Catalogue number</span><span class=\"text-lg text-brand-cobalt\">", "</span>"),
-      (.firstChartDate, "<span>First Chart Date</span><span class=\"text-lg text-brand-cobalt\"><time class=\"date\" pubdate=\"\" datetime=\"", "\">"),
-      (.artistIDNumber, "href=\"https://www.officialcharts.com/artist/", "\""),
-      (.position, "<span class=\"sr-only\">Number </span><strong>", "</strong>"),
- //     (.historyChartDate, "<time class=\"flex-grow sr-only\" datetime=\"", "\">"),
-      (.historyChartPosition, "<span class=\"text-lg inline-block min-w-6\">", "</span>"),
-      (.historyChartDate, "href=\"https://www.officialcharts.com/charts/singles-chart/", "/7501/\""),
+    let cribs : [(chartItemType:ChartItemType, start:String, end:String, end2:String?)] = [
+      (.songIDName, "href=\"https://www.officialcharts.com/songs/", "/\"", nil),
+      (.dataTitle, "data-title=\"", "\"", nil),
+      (.dataTitle, "</span><!----><span>", "</span></a><br>", nil),
+      (.dataTitle, "class=\"chart-name font-bold inline-block\"><!----><span class=\"movement-icon\"></span><span>", "</span>", nil),
+      (.dataTitle, "class=\"chart-name font-bold inline-block\"><!----><span class=\"movement-icon movement-up\"></span><span>", "</span>", nil),
+      (.dataTitle, "class=\"chart-name font-bold inline-block\"><!----><span class=\"movement-icon movement-down\"></span><span>", "</span>", nil),
+      (.dataTitle, "class=\"chart-name font-bold inline-block\"><!----><!----><span>", "</span>", nil),
+      (.dataArtist, "data-artist=\"", "\"", nil),
+      (.dataArtist, "class=\"chart-artist text-lg inline-block\"><span>", "</span>", nil),
+      (.lastPosition, "title=\"Last week\">LW: <span class=\"text-brand-pink font-bold\">", "</span>", nil),
+      (.lastPosition, "title=\"Last week\">LW: <span class=\"text-brand-cobalt font-bold\">", "</span>", nil),
+      (.highestPosition, "Peak: <span class=\"text-brand-cobalt font-bold\">", "</span>", nil),
+      (.weeksOnChart, "Weeks: <span class=\"text-brand-pink font-bold\">", "</span>", nil),
+      (.label, "<span>Label</span><span class=\"text-lg text-brand-cobalt\">", "</span>", nil),
+      (.catalogueNumber, "<span>Catalogue number</span><span class=\"text-lg text-brand-cobalt\">", "</span>", nil),
+      (.firstChartDate, "<span>First Chart Date</span><span class=\"text-lg text-brand-cobalt\"><time class=\"date\" pubdate=\"\" datetime=\"", "\">", nil),
+      (.artistIDNumber, "href=\"https://www.officialcharts.com/artist/", "\"", nil),
+      (.position, "<span class=\"sr-only\">Number </span><strong>", "</strong>", nil),
+ //     (.historyChartDate, "<time class=\"flex-grow sr-only\" datetime=\"", "\">", nil),
+      (.historyChartPosition, "<span class=\"text-lg inline-block min-w-6\">", "</span>", nil),
+      (.historyChartDate, "href=\"https://www.officialcharts.com/charts/singles-chart/", "/7501/\"", nil),
+      (.historyNumberOfWeeks, "border-brand-pink\">", " week<span>s</span> - ", " week<!----> - "),
+  //    "border-brand-pink\">1 week<!----> - "
+      // 2 week<span>s</span> - 27
     ]
     
     var string = ""
@@ -433,21 +522,21 @@ public class ChartParser {
     var bit = String(bits[0])
     
     
-    var chartDate = lookFor(start: "<title>Official Singles Chart Top 100 on ", end: " | Official Charts</title>", bit:&bit)
+    var chartDate = lookFor(itemType: .chartDate, start: "<title>Official Singles Chart Top 100 on ", end: " | Official Charts</title>", bit:&bit)
 
     if chartDate == nil {
-      chartDate = lookFor(start: "<link rel=\"canonical\" href=\"https://www.officialcharts.com/charts/singles-chart/", end: "/7501/\">", bit:&bit)
+      chartDate = lookFor(itemType: .chartDate, start: "<link rel=\"canonical\" href=\"https://www.officialcharts.com/charts/singles-chart/", end: "/7501/\">", bit:&bit)
     }
 
     if chartDate == nil {
-      chartDate = lookFor(start: "<meta name=\"title\" content=\"Official Singles Chart Top 100 on ", end: " | Official Charts\">", bit:&bit)
+      chartDate = lookFor(itemType: .chartDate, start: "<meta name=\"title\" content=\"Official Singles Chart Top 100 on ", end: " | Official Charts\">", bit:&bit)
     }
     
     bit = String(bits[0])
     
     var chartType : String
     
-    if let chartTitle = lookFor(start: "<title>", end: "</title>", bit: &bit) {
+    if let chartTitle = lookFor(itemType: .chartType, start: "<title>", end: "</title>", bit: &bit) {
       chartType = "Singles"
     }
     else {
@@ -470,7 +559,8 @@ public class ChartParser {
       var bit = String(bits[position])
       
       for crib in cribs {
-        while let item = lookFor(start: crib.start, end: crib.end, bit:&bit) {
+
+        while let item = lookFor(itemType: crib.chartItemType, start: crib.start, end: crib.end, end2: crib.end2, bit:&bit) {
           switch crib.chartItemType {
           case .artistIDNumber:
             let parts = item.split(separator: "/")
@@ -492,7 +582,7 @@ public class ChartParser {
       }
     }
     
-    func lookFor(start:String, end:String, bit: inout String) -> String? {
+    func lookFor(itemType:ChartItemType, start:String, end:String, end2:String? = nil, bit: inout String) -> String? {
       
       if let range = bit.range(of: start) {
         
@@ -502,21 +592,50 @@ public class ChartParser {
         
         let subStr = String(bit[dataStart...bit.index(before: bit.endIndex)])
         
+        var result1 : String?
+        var result2 : String?
+        
         if let endIndex = subStr.range(of: end)?.lowerBound {
+          result1 = String(subStr[subStr.startIndex..<endIndex])
+        }
+
+        if let end2, let endIndex = subStr.range(of: end2)?.lowerBound {
+          result2 = String(subStr[subStr.startIndex..<endIndex])
+        }
+        
+        var result : String?
+        
+        var endUsed : String?
+        
+        if let result1 {
+          result = result1
+          endUsed = end
+        }
+        
+        if let result2 {
+          if result == nil {
+            result = result2
+            endUsed = end2
+          }
+          else if let result1, result2.count < result1.count {
+            result = result2
+            endUsed = end2
+          }
+        }
+        
+        if result != nil, endUsed != nil {
           
-          var result = String(subStr[subStr.startIndex..<endIndex])
-          
-          let endIndex = bit.index(startIndex, offsetBy: start.count + end.count + result.count)
+          let endIndex = bit.index(startIndex, offsetBy: start.count + endUsed!.count + result!.count)
           
           bit.removeSubrange(startIndex...endIndex)
+          
+          result = result!.replacing("&amp;", with: "&")
+          result = result!.replacing("&amp%3B", with: "&")
+          result = result!.replacing("&#39;", with: "'")
+          result = result!.replacing("<wbr>", with: "")
+          
+          return result!
 
-          result = result.replacing("&amp;", with: "&")
-          result = result.replacing("&amp%3B", with: "&")
-          result = result.replacing("&#39;", with: "'")
-          result = result.replacing("<wbr>", with: "")
-          
-          return result
-          
         }
         
       }
@@ -524,6 +643,7 @@ public class ChartParser {
       return nil
 
     }
+
     
     delegate?.chartParseCompleted()
     
