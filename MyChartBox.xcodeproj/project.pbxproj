@@ -69,6 +69,9 @@
 		DAD2744D24F16C6400BB78D1 /* PreferencesVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD2744C24F16C6400BB78D1 /* PreferencesVC.swift */; };
 		DAE561312593AECC009114E2 /* AlbumPlayer.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = DAE561302593AECC009114E2 /* AlbumPlayer.storyboard */; };
 		DAE85E7A24B2A984006BF0D3 /* Sqlite.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAE85E7924B2A984006BF0D3 /* Sqlite.swift */; };
+		DAF00A5030CD94D4005327AE /* OCCArtist.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAF00A4F30CD94D4005327AE /* OCCArtist.swift */; };
+		DAF00A5230CD9F88005327AE /* OCCSong.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAF00A5130CD9F88005327AE /* OCCSong.swift */; };
+		DAF00A5430CDB0B9005327AE /* OCCChartEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAF00A5330CDB0B9005327AE /* OCCChartEntry.swift */; };
 		DAFA7EEA24C4748A003D1BC2 /* iTunesLibrary.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DAFA7EE924C4748A003D1BC2 /* iTunesLibrary.framework */; };
 /* End PBXBuildFile section */
 
@@ -150,6 +153,9 @@
 		DAD2744C24F16C6400BB78D1 /* PreferencesVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesVC.swift; sourceTree = "<group>"; };
 		DAE561302593AECC009114E2 /* AlbumPlayer.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = AlbumPlayer.storyboard; sourceTree = "<group>"; };
 		DAE85E7924B2A984006BF0D3 /* Sqlite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sqlite.swift; sourceTree = "<group>"; };
+		DAF00A4F30CD94D4005327AE /* OCCArtist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCCArtist.swift; sourceTree = "<group>"; };
+		DAF00A5130CD9F88005327AE /* OCCSong.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCCSong.swift; sourceTree = "<group>"; };
+		DAF00A5330CDB0B9005327AE /* OCCChartEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCCChartEntry.swift; sourceTree = "<group>"; };
 		DAFA7EE924C4748A003D1BC2 /* iTunesLibrary.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = iTunesLibrary.framework; path = System/Library/Frameworks/iTunesLibrary.framework; sourceTree = SDKROOT; };
 		DAFA7EEB24C47CBA003D1BC2 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
@@ -206,6 +212,9 @@
 			children = (
 				DA8B97213036047000CB1E48 /* ChartParser.swift */,
 				DABE1DA5303C5B5000D981E3 /* ChartItemType.swift */,
+				DAF00A4F30CD94D4005327AE /* OCCArtist.swift */,
+				DAF00A5130CD9F88005327AE /* OCCSong.swift */,
+				DAF00A5330CDB0B9005327AE /* OCCChartEntry.swift */,
 				DA98766F25A0C7DC004D5A53 /* AlbumPlayCount.swift */,
 				DAE561302593AECC009114E2 /* AlbumPlayer.storyboard */,
 				DA3BE2A8259A1B210093D4B6 /* AlbumPlayerTableViewDS.swift */,
@@ -406,6 +415,7 @@
 				DA9D118424BA2FA2000742C4 /* Artist.swift in Sources */,
 				DA9D119024BB83F5000742C4 /* Dates.swift in Sources */,
 				DAB629B025B328790000147D /* PlayerControlPlus.swift in Sources */,
+				DAF00A5230CD9F88005327AE /* OCCSong.swift in Sources */,
 				DA6D428824E2CCAF0089F63F /* ArtistViewVC.swift in Sources */,
 				DAB2F62125A4B54900085EE1 /* ArtistAlbumsPlayerVC.swift in Sources */,
 				DA07DAF424DD789200047C65 /* DJ.swift in Sources */,
@@ -422,6 +432,7 @@
 				DA8A44352586890100471B4D /* UpdaterTools.swift in Sources */,
 				DA6379EC24E36C70008C3B23 /* ChartArtistTableViewDS.swift in Sources */,
 				DA2159E024D83D4A00C4DB10 /* ModalWindows.swift in Sources */,
+				DAF00A5030CD94D4005327AE /* OCCArtist.swift in Sources */,
 				DA8F82EA24D30D3C006F2163 /* SingleSide.swift in Sources */,
 				DA8B5B6825A8CA12004CA7C4 /* PlayList.swift in Sources */,
 				DA3BE2A9259A1B210093D4B6 /* AlbumPlayerTableViewDS.swift in Sources */,
@@ -433,6 +444,7 @@
 				DAD2744D24F16C6400BB78D1 /* PreferencesVC.swift in Sources */,
 				DA5C812224E21F5200A1AC57 /* ArtistCollection.swift in Sources */,
 				DA9D118224BA226D000742C4 /* Database.swift in Sources */,
+				DAF00A5430CDB0B9005327AE /* OCCChartEntry.swift in Sources */,
 				DA8A442D25865D7800471B4D /* UpdateVC.swift in Sources */,
 				DA98767025A0C7DC004D5A53 /* AlbumPlayCount.swift in Sources */,
 				DA1974F025AB652F00405A06 /* ChartSinglesPlayerVC.swift in Sources */,

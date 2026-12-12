@@ -533,23 +533,80 @@ class Database {
           }
 
           if false && Version == 18 {
-            
-       //     ***** CHANGE TO USE CHART_NUMBER ? ******
-            
+/*
+            enum OCC_ARTIST {
+              static let OCC_ARTIST_ID        = "OCC_ARTIST_ID"
+              static let CHART_ID             = "CHART_ID"
+              static let OCC_ARTIST_NAME      = "OCC_ARTIST_NAME"
+            }
+*/
             let commands = [
  
-              "DROP TABLE IF EXISTS [\(TABLE.CHART_RUN)] ",
+              "DROP TABLE IF EXISTS [\(TABLE.OCC_ARTIST)] ",
                        
-              "CREATE TABLE [\(TABLE.CHART_RUN)] (" +
-              "[\(CHART_RUN.CHART_RUN_ID)]      INTEGER PRIMARY KEY," +
-              "[\(CHART_RUN.ARTIST_ID_NAME)]    TEXT," +
-              "[\(CHART_RUN.SONG_ID_NAME)]      TEXT," +
-              "[\(CHART_RUN.START_DATE)]        TEXT," +
-              "[\(CHART_RUN.CHART_DATES)]       TEXT," +
-              "[\(CHART_RUN.POSITIONS)]         TEXT," +
-              "[\(CHART_RUN.LAST_POSITIONS)]    TEXT," +
-              "[\(CHART_RUN.HIGHEST_POSITIONS)] TEXT," +
-              "[\(CHART_RUN.WEEKS_ON_CHART)]    TEXT" +
+              "CREATE TABLE [\(TABLE.OCC_ARTIST)] (" +
+              "[\(OCC_ARTIST.OCC_ARTIST_ID)]      INTEGER PRIMARY KEY," +
+              "[\(OCC_ARTIST.CHART_ID)]           INT NOT NULL," +
+              "[\(OCC_ARTIST.OCC_ARTIST_NAME)]    TEXT NOT NULL" +
+              ")",
+/*
+              enum OCC_SONG {
+                static let OCC_SONG_ID        = "OCC_SONG_ID"
+                static let CHART_ID           = "CHART_ID"
+                static let OCC_SONG_NAME      = "OCC_SONG_NAME"
+                static let OCC_ARTIST_ID      = "OCC_ARTIST_ID"
+                static let WEEKS_IN_RUNS      = "WEEKS_IN_RUNS"
+                static let FIRST_CHART_DATE   = "FIRST_CHART_DATE"
+                static let CHART_NUMBERS      = "CHART_NUMBERS"
+                static let POSITIONS          = "POSITIONS"
+              }
+*/
+              "DROP TABLE IF EXISTS [\(TABLE.OCC_SONG)] ",
+                       
+              "CREATE TABLE [\(TABLE.OCC_SONG)] (" +
+              "[\(OCC_SONG.OCC_SONG_ID)]      INTEGER PRIMARY KEY," +
+              "[\(OCC_SONG.CHART_ID)]         INT NOT NULL," +
+              "[\(OCC_SONG.OCC_SONG_NAME)]    TEXT NOT NULL," +
+              "[\(OCC_SONG.OCC_ARTIST_ID)]    INT NOT NULL," +
+              "[\(OCC_SONG.WEEKS_IN_RUNS)]    TEXT," +
+              "[\(OCC_SONG.FIRST_CHART_DATE)] TEXT," +
+              "[\(OCC_SONG.CHART_NUMBERS)]    TEXT," +
+              "[\(OCC_SONG.POSITIONS)]        TEXT, " +
+              "[\(OCC_SONG.FILE_PATH)]        TEXT" +
+              ")",
+/*
+              enum OCC_CHART_ENTRY {
+                static let OCC_CHART_ENTRY_ID   = "OCC_CHART_ENTRY_ID"
+                static let CHART_ID             = "CHART_ID"
+                static let CHART_ARTIST         = "CHART_ARTIST"
+                static let CHART_TITLE          = "CHART_TITLE"
+                static let LABEL_ID             = "LABEL_ID"
+                static let CATALOGUE_NUMBER     = "CATALOGUE_NUMBER"
+                static let CHART_NUMBER         = "CHART_NUMBER"
+                static let POSITION             = "POSITION"
+                static let LAST_POSITION        = "LAST_POSITION"
+                static let PEAK_POSITION        = "PEAK_POSITION"
+                static let WEEKS_ON_CHART       = "WEEKS_ON_CHART"
+                static let OCC_ARTIST_ID        = "OCC_ARTIST_ID"
+                static let OCC_SONG_ID          = "OCC_SONG_ID"
+              }
+*/
+              "DROP TABLE IF EXISTS [\(TABLE.OCC_CHART_ENTRY)] ",
+                       
+              "CREATE TABLE [\(TABLE.OCC_CHART_ENTRY)] (" +
+              "[\(OCC_CHART_ENTRY.OCC_CHART_ENTRY_ID)] INTEGER PRIMARY KEY," +
+              "[\(OCC_CHART_ENTRY.CHART_ID)]           INT NOT NULL," +
+              "[\(OCC_CHART_ENTRY.CHART_ARTIST)]       TEXT NOT NULL," +
+              "[\(OCC_CHART_ENTRY.CHART_TITLE)]        TEXT NOT NULL," +
+              "[\(OCC_CHART_ENTRY.LABEL_ID)]           INT," +
+              "[\(OCC_CHART_ENTRY.CATALOGUE_NUMBER)]   TEXT," +
+              "[\(OCC_CHART_ENTRY.CHART_NUMBER)]       INT NOT NULL," +
+              "[\(OCC_CHART_ENTRY.POSITION)]           INT NOT NULL," +
+              "[\(OCC_CHART_ENTRY.LAST_POSITION)]      TEXT NOT NULL," +
+              "[\(OCC_CHART_ENTRY.PEAK_POSITION)]      INT NOT NULL," +
+              "[\(OCC_CHART_ENTRY.WEEKS_ON_CHART)]     INT NOT NULL," +
+              "[\(OCC_CHART_ENTRY.OCC_ARTIST_ID)]      INT," +
+              "[\(OCC_CHART_ENTRY.OCC_SONG_ID)]        INT" +
               ")",
 
               "UPDATE [\(TABLE.VERSION)] " +

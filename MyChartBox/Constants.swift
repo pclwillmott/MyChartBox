@@ -20,7 +20,9 @@ enum TABLE {
   static let PLAY_COUNT           = "PLAY_COUNT"
   static let MUSIC_TRACK          = "MUSIC_TRACK"
   static let ALBUM_PLAY_COUNT     = "ALBUM_PLAY_COUNT"
-  static let CHART_RUN            = "CHART_RUN"
+  static let OCC_ARTIST           = "OCC_ARTIST"
+  static let OCC_SONG             = "OCC_SONG"
+  static let OCC_CHART_ENTRY      = "OCC_CHART_ENTRY"
 }
 
 enum VERSION {
@@ -35,6 +37,40 @@ enum ARTIST {
   static let SORT_NAME            = "SORT_NAME"
   static let ID_NUMBER            = "ID_NUMBER"
   static let ID_NAME              = "ID_NAME"
+}
+
+enum OCC_ARTIST {
+  static let OCC_ARTIST_ID        = "OCC_ARTIST_ID"
+  static let CHART_ID             = "CHART_ID"
+  static let OCC_ARTIST_NAME      = "OCC_ARTIST_NAME"
+}
+
+enum OCC_SONG {
+  static let OCC_SONG_ID        = "OCC_SONG_ID"
+  static let CHART_ID           = "CHART_ID"
+  static let OCC_SONG_NAME      = "OCC_SONG_NAME"
+  static let OCC_ARTIST_ID      = "OCC_ARTIST_ID"
+  static let WEEKS_IN_RUNS      = "WEEKS_IN_RUNS"
+  static let FIRST_CHART_DATE   = "FIRST_CHART_DATE"
+  static let CHART_NUMBERS      = "CHART_NUMBERS"
+  static let POSITIONS          = "POSITIONS"
+  static let FILE_PATH          = "FILE_PATH"
+}
+
+enum OCC_CHART_ENTRY {
+  static let OCC_CHART_ENTRY_ID   = "OCC_CHART_ENTRY_ID"
+  static let CHART_ID             = "CHART_ID"
+  static let CHART_ARTIST         = "CHART_ARTIST"
+  static let CHART_TITLE          = "CHART_TITLE"
+  static let LABEL_ID             = "LABEL_ID"
+  static let CATALOGUE_NUMBER     = "CATALOGUE_NUMBER"
+  static let CHART_NUMBER         = "CHART_NUMBER"
+  static let POSITION             = "POSITION"
+  static let LAST_POSITION        = "LAST_POSITION"
+  static let PEAK_POSITION        = "PEAK_POSITION"
+  static let WEEKS_ON_CHART       = "WEEKS_ON_CHART"
+  static let OCC_ARTIST_ID        = "OCC_ARTIST_ID"
+  static let OCC_SONG_ID          = "OCC_SONG_ID"
 }
 
 enum LABEL {
@@ -102,18 +138,6 @@ enum PLAY_COUNT {
 enum ALBUM_PLAY_COUNT {
   static let ALBUM_ID             = "ALBUM_ID"
   static let PLAY_COUNT           = "PLAY_COUNT"
-}
-
-enum CHART_RUN {
-  static let CHART_RUN_ID         = "CHART_RUN_ID"
-  static let ARTIST_ID_NAME       = "ARTIST_ID_NAME"
-  static let SONG_ID_NAME         = "SONG_ID_NAME"
-  static let START_DATE           = "START_DATE"
-  static let CHART_DATES          = "CHART_DATES"
-  static let POSITIONS            = "POSITIONS"
-  static let LAST_POSITIONS       = "LAST_POSITIONS"
-  static let HIGHEST_POSITIONS    = "HIGHEST_POSITIONS"
-  static let WEEKS_ON_CHART       = "WEEKS_ON_CHART"
 }
 
 // Preferences' Keys

@@ -134,7 +134,40 @@ class SqliteParameters {
       }
     }
   }
-  
+
+  public func addWithValue(key:String, value:[Int]?) {
+    if !key.isEmpty && key.hasPrefix("@") {
+      if let intArray = value, intArray.count > 0 {
+        var packed = ""
+        for item in intArray {
+          packed += "\(item), "
+        }
+        packed.removeLast(2)
+        addWithValue(key: key, value: packed)
+      }
+      else {
+        addWithNull(key: key)
+      }
+    }
+  }
+
+  public func addWithValue(key:String, value:[String]?, separator:String) {
+    if !key.isEmpty && key.hasPrefix("@") {
+      if let strArray = value, strArray.count > 0 {
+        var packed = ""
+        for item in strArray {
+          packed += "\(item)\(separator)"
+        }
+        packed.removeLast(separator.count)
+        addWithValue(key: key, value: packed)
+      }
+      else {
+        addWithNull(key: key)
+      }
+    }
+  }
+
+
   public func addWithValue(key:String, value:Double?) {
     if !key.isEmpty && key.hasPrefix("@") {
       if let dvalue = value {
@@ -276,6 +309,42 @@ class SqliteDataReader {
     return String(cString: cString!)
   }
   
+  public func getIntArray(index:Int) -> [Int]? {
+    
+    guard let packed = getString(index: index) else {
+      return nil
+    }
+    
+    let split = packed.split(separator: ", ")
+    
+    var result : [Int] = []
+    
+    for item in split {
+      result.append(Int(item)!)
+    }
+    
+    return result
+    
+  }
+  
+  public func getStringArray(index:Int, separator:String) -> [String]? {
+    
+    guard let packed = getString(index: index) else {
+      return nil
+    }
+    
+    let split = packed.split(separator: separator)
+    
+    var result : [String] = []
+    
+    for item in split {
+      result.append(String(item))
+    }
+    
+    return result
+    
+  }
+
   public func getDate(index:Int) -> Date? {
     if isDBNull(index: index){
       return nil;

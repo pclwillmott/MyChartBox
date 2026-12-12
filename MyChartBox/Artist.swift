@@ -150,49 +150,6 @@ public class Artist : NSObject {
 
   public var modified : Bool = false
   
-  /*
-  @objc dynamic public var artistId : Int {
-    get {
-      return _artistId
-    }
-    set(value) {
-      if value != _artistId {
-        willChangeValue(forKey: "artistId")
-        _artistId = value
-        didChangeValue(forKey: "artistId")
-        modified = true
-      }
-    }
-  }
-  
-  @objc dynamic public var ukChartName : String {
-    get {
-      return _ukChartName
-    }
-    set(value) {
-      if value != _ukChartName {
-        willChangeValue(forKey: "ukChartName")
-        _ukChartName = value
-        didChangeValue(forKey: "ukChartName")
-        modified = true
-      }
-    }
-  }
-  
-  @objc dynamic public var artistName : String {
-    get {
-      return _artistName
-    }
-    set(value) {
-      if value != _artistName {
-        willChangeValue(forKey: "artistName")
-        _artistName = value
-        didChangeValue(forKey: "artistName")
-        modified = true
-      }
-    }
-  }
-  */
   public var artistNameClean : String {
     get {
       let bits = artistName.replacingOccurrences(of: " FT ", with: " featuring ").capitalized.split(separator: "/")
@@ -212,22 +169,6 @@ public class Artist : NSObject {
       return temp
     }
 }
-  
-  /*
-  @objc dynamic public var sortName : String {
-    get {
-      return _sortName
-    }
-    set(value) {
-      if value != _sortName {
-        willChangeValue(forKey: "sortName")
-        _sortName = value
-        didChangeValue(forKey: "sortName")
-        modified = true
-      }
-    }
-  }
-  */
   
   // MARK: Private Methods
   

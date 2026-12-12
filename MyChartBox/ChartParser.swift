@@ -53,6 +53,9 @@ public class NewChartEntry {
   public var historyChartPosition : [Int] = []
   public var historyChartDate : [Date] = []
   public var historyNumberOfWeeks : [Int] = []
+  public var historyLastPositions : [String] = []
+  public var historyWeeksOnChart : [Int] = []
+  public var historyHighestPositions : [Int] = []
   
   private func normalize(name:String) -> String {
     
@@ -196,10 +199,44 @@ public class ParserDelegate : ChartParserDelegate {
         chartEntry?.historyChartPosition.append(position)
       }
     case .historyChartDate:
+      
+      var calendar = Calendar(identifier: .gregorian)
+      
+      calendar.timeZone = utcTimeZone
+
       dateFormatter.dateFormat = "yyyyMMdd"
-      if let date = dateFormatter.date(from:item) {
-        chartEntry?.historyChartDate.append(date)
+      
+      var date = dateFormatter.date(from:item)
+      
+      if date != nil {
+        
+        if chartPublishDate2(chartType: .singles, chartNumber: chartNumber2(chartType: .singles, date: date!)!) == date! {
+          
+          chartEntry?.historyChartDate.append(date!)
+          
+        }
+        else {
+          
+          date = calendar.date(byAdding: .year, value: 1, to: date!)
+          
+          if date != nil && chartPublishDate2(chartType: .singles, chartNumber: chartNumber2(chartType: .singles, date: date!)!) == date! {
+            
+            chartEntry?.historyChartDate.append(date!)
+
+          }
+          else {
+            print("error: date invalid")
+            return
+          }
+
+        }
+                
       }
+      else {
+        print("error: date invalid")
+        return
+      }
+      
     case .historyNumberOfWeeks:
       if let weeks = Int(item) {
         chartEntry?.historyNumberOfWeeks.append(weeks)
@@ -332,17 +369,6 @@ public class ParserDelegate : ChartParserDelegate {
         
         print("dataArtist:      \(chartEntry.dataArtist)")
         print("dataTitle:       \(chartEntry.dataTitle)")
-/*
-        if chartEntry.historyChartPosition.count == chartEntry.historyChartDate.count {
-          for index in 0..<chartEntry.historyChartDate.count {
-            print("\(chartEntry.historyChartDate[index]) \(chartEntry.historyChartPosition[index])")
-          }
-        }
-        else {
-          print("error")
-          return
-        }
- */
         
         var index = 0
         
@@ -356,76 +382,60 @@ public class ParserDelegate : ChartParserDelegate {
 
         for weeks in chartEntry.historyNumberOfWeeks {
           
- //         print("\(weeks) \(weeks == 1 ? "Week" : "Weeks")")
+          print("\(weeks) \(weeks == 1 ? "Week" : "Weeks")")
           
           var chartIndex = chartNumber2(chartType: .singles, date: chartEntry.historyChartDate[index])!
 
-          var donotchange = false
-
-          let testDate = chartEntry.historyChartDate[index]
-          
-          if chartPublishDate2(chartType: .singles, chartNumber: chartNumber2(chartType: .singles, date: testDate)!) != testDate {
-            print("*** FAILURE ***")
-          }
-          
           if chartIndex < lastChartNumber {
-            donotchange = true
-            if weeks > 1 {
-              let nextYear = calendar.date(byAdding: .year, value: 1, to: chartEntry.historyChartDate[index])
-              chartIndex = chartNumber2(chartType: .singles, date: chartEntry.historyChartDate[index + 1])! - 1
-              print("\(chartEntry.historyChartDate[index]) \(nextYear) \(chartPublishDate2(chartType: .singles, chartNumber: chartIndex))")
-            }
-            else {
-
-
-              print("error: 4 - Single Week bad chart date")
-              return
-            }
+            print("ERROR")
+            return
           }
           
           for week in 1...weeks {
+            
             weeksOnChart += 1
-            highest = min(highest, chartEntry.historyChartPosition[index])
-            if chartIndex != chartNumber2(chartType: .singles, date: chartEntry.historyChartDate[index])! {
-              if week != 1 && !donotchange {
-                chartEntry.historyChartDate[index] = chartPublishDate2(chartType: .singles, chartNumber: chartIndex)!
-              }
-         //     print("error 3: \(chartIndex) \(chartEntry.historyChartDate[index])  \(chartPublishDate2(chartType: .singles, chartNumber: chartIndex)!)")
-         //     return
+            
+            let position = chartEntry.historyChartPosition[index]
+            
+            let chartDate = chartEntry.historyChartDate[index]
+            
+            highest = min(highest, position)
+            
+            if chartIndex != chartNumber2(chartType: .singles, date: chartDate)! {
+              print("error 3: \(chartIndex) \(chartDate) \(chartPublishDate2(chartType: .singles, chartNumber: chartIndex)!)")
+              return
             }
-            if chartIndex != chartNumber2(chartType: .singles, date: chartEntry.historyChartDate[index])! {
-              print("error 3: \(chartIndex) \(chartEntry.historyChartDate[index])  \(chartPublishDate2(chartType: .singles, chartNumber: chartIndex)!)")
-         //     return
-            }
-            if chartIndex != chartNumber2(chartType: .singles, date: chartEntry.historyChartDate[index])! {
-              if week == 1 {
-                chartEntry.historyChartDate[index] = chartPublishDate2(chartType: .singles, chartNumber: chartIndex)!
-              }
-              print("error 3: \(chartIndex) \(chartEntry.historyChartDate[index])  \(chartPublishDate2(chartType: .singles, chartNumber: chartIndex)!)")
-         //     return
-            }
+            
+            chartEntry.historyLastPositions.append(lastPos)
+            chartEntry.historyHighestPositions.append(highest)
+            chartEntry.historyWeeksOnChart.append(weeksOnChart)
+            
+            print("  \(chartDate) \(position) \(chartNumber2(chartType: .singles, date: chartDate)!) \(lastPos) \(highest) \(weeksOnChart)")
+            
+            lastPos = "\(position)"
+            
             chartIndex += 1
-  //          print("  \(chartEntry.historyChartDate[index]) \(chartEntry.historyChartPosition[index]) \(chartNumber2(chartType: .singles, date: chartEntry.historyChartDate[index])!) \(lastPos) \(highest) \(weeksOnChart)")
-            lastPos = "\(chartEntry.historyChartPosition[index])"
+            
             index += 1
+            
           }
-          lastPos = "Re"
+          
+          lastPos = "RE"
           
           lastChartNumber = chartIndex
+          
         }
+        
         if index != chartEntry.historyChartPosition.count {
           print("error 2 \(index) \(chartEntry.historyChartPosition.count)")
           return
         }
+        
         if index != chartEntry.historyChartDate.count {
           print("error 1 \(index) \(chartEntry.historyChartDate.count)")
           return
         }
 
-         
-        
-        
- //       if chartEntry.artistIDName != chartEntry.calcArtistIDName || chartEntry.songIDName != chartEntry.calcSongIDName {
         if false {
           print("chartType:        \(chartEntry.chartType)")
           print("dataArtist:       \(chartEntry.dataArtist)")
@@ -498,8 +508,6 @@ public class ChartParser {
       (.historyChartPosition, "<span class=\"text-lg inline-block min-w-6\">", "</span>", nil),
       (.historyChartDate, "href=\"https://www.officialcharts.com/charts/singles-chart/", "/7501/\"", nil),
       (.historyNumberOfWeeks, "border-brand-pink\">", " week<span>s</span> - ", " week<!----> - "),
-  //    "border-brand-pink\">1 week<!----> - "
-      // 2 week<span>s</span> - 27
     ]
     
     var string = ""
@@ -520,7 +528,6 @@ public class ChartParser {
 //    let chartDate = lookFor(start: "Official Singles Chart<span class=\"sr-only\"> on ", end: "</span>", index: 0) ?? ""
 
     var bit = String(bits[0])
-    
     
     var chartDate = lookFor(itemType: .chartDate, start: "<title>Official Singles Chart Top 100 on ", end: " | Official Charts</title>", bit:&bit)
 
