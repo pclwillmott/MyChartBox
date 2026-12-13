@@ -67,6 +67,9 @@
 		DAC010BB3031F11A008AE5AF /* MyChartBoxTests.xctestplan in Resources */ = {isa = PBXBuildFile; fileRef = DAC010BA3031F11A008AE5AF /* MyChartBoxTests.xctestplan */; };
 		DAD2744B24F16A4300BB78D1 /* Preferences.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = DAD2744A24F16A4300BB78D1 /* Preferences.storyboard */; };
 		DAD2744D24F16C6400BB78D1 /* PreferencesVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD2744C24F16C6400BB78D1 /* PreferencesVC.swift */; };
+		DADC34D730CED488006F0C34 /* ChartItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = DADC34D630CED488006F0C34 /* ChartItem.swift */; };
+		DADC34D930CEDD88006F0C34 /* ChartWeek.swift in Sources */ = {isa = PBXBuildFile; fileRef = DADC34D830CEDD88006F0C34 /* ChartWeek.swift */; };
+		DADC34DB30CEDEF1006F0C34 /* ChartHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = DADC34DA30CEDEF1006F0C34 /* ChartHistory.swift */; };
 		DAE561312593AECC009114E2 /* AlbumPlayer.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = DAE561302593AECC009114E2 /* AlbumPlayer.storyboard */; };
 		DAE85E7A24B2A984006BF0D3 /* Sqlite.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAE85E7924B2A984006BF0D3 /* Sqlite.swift */; };
 		DAF00A5030CD94D4005327AE /* OCCArtist.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAF00A4F30CD94D4005327AE /* OCCArtist.swift */; };
@@ -151,6 +154,9 @@
 		DAC010BA3031F11A008AE5AF /* MyChartBoxTests.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = MyChartBoxTests.xctestplan; sourceTree = "<group>"; };
 		DAD2744A24F16A4300BB78D1 /* Preferences.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Preferences.storyboard; sourceTree = "<group>"; };
 		DAD2744C24F16C6400BB78D1 /* PreferencesVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesVC.swift; sourceTree = "<group>"; };
+		DADC34D630CED488006F0C34 /* ChartItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartItem.swift; sourceTree = "<group>"; };
+		DADC34D830CEDD88006F0C34 /* ChartWeek.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartWeek.swift; sourceTree = "<group>"; };
+		DADC34DA30CEDEF1006F0C34 /* ChartHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartHistory.swift; sourceTree = "<group>"; };
 		DAE561302593AECC009114E2 /* AlbumPlayer.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = AlbumPlayer.storyboard; sourceTree = "<group>"; };
 		DAE85E7924B2A984006BF0D3 /* Sqlite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sqlite.swift; sourceTree = "<group>"; };
 		DAF00A4F30CD94D4005327AE /* OCCArtist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCCArtist.swift; sourceTree = "<group>"; };
@@ -215,6 +221,9 @@
 				DAF00A4F30CD94D4005327AE /* OCCArtist.swift */,
 				DAF00A5130CD9F88005327AE /* OCCSong.swift */,
 				DAF00A5330CDB0B9005327AE /* OCCChartEntry.swift */,
+				DADC34D630CED488006F0C34 /* ChartItem.swift */,
+				DADC34D830CEDD88006F0C34 /* ChartWeek.swift */,
+				DADC34DA30CEDEF1006F0C34 /* ChartHistory.swift */,
 				DA98766F25A0C7DC004D5A53 /* AlbumPlayCount.swift */,
 				DAE561302593AECC009114E2 /* AlbumPlayer.storyboard */,
 				DA3BE2A8259A1B210093D4B6 /* AlbumPlayerTableViewDS.swift */,
@@ -411,8 +420,10 @@
 			files = (
 				DA183E2924D98EF000E487E8 /* ArtistTableViewDS.swift in Sources */,
 				DA84A7F324CCFC8500403BA0 /* Programme.swift in Sources */,
+				DADC34DB30CEDEF1006F0C34 /* ChartHistory.swift in Sources */,
 				DA9D118824BB3E37000742C4 /* Chart.swift in Sources */,
 				DA9D118424BA2FA2000742C4 /* Artist.swift in Sources */,
+				DADC34D930CEDD88006F0C34 /* ChartWeek.swift in Sources */,
 				DA9D119024BB83F5000742C4 /* Dates.swift in Sources */,
 				DAB629B025B328790000147D /* PlayerControlPlus.swift in Sources */,
 				DAF00A5230CD9F88005327AE /* OCCSong.swift in Sources */,
@@ -449,6 +460,7 @@
 				DA98767025A0C7DC004D5A53 /* AlbumPlayCount.swift in Sources */,
 				DA1974F025AB652F00405A06 /* ChartSinglesPlayerVC.swift in Sources */,
 				DA9D118624BB392F000742C4 /* Label.swift in Sources */,
+				DADC34D730CED488006F0C34 /* ChartItem.swift in Sources */,
 				DAB093AD303340DE003D97A8 /* PlayCount.swift in Sources */,
 				DA8B97223036047000CB1E48 /* ChartParser.swift in Sources */,
 				DA15344B25A376E50036ED2C /* PlayerControl.swift in Sources */,

@@ -532,7 +532,7 @@ class Database {
                      
           }
 
-          if false && Version == 18 {
+          if Version == 18 {
 /*
             enum OCC_ARTIST {
               static let OCC_ARTIST_ID        = "OCC_ARTIST_ID"
@@ -602,9 +602,9 @@ class Database {
               "[\(OCC_CHART_ENTRY.CATALOGUE_NUMBER)]   TEXT," +
               "[\(OCC_CHART_ENTRY.CHART_NUMBER)]       INT NOT NULL," +
               "[\(OCC_CHART_ENTRY.POSITION)]           INT NOT NULL," +
-              "[\(OCC_CHART_ENTRY.LAST_POSITION)]      TEXT NOT NULL," +
-              "[\(OCC_CHART_ENTRY.PEAK_POSITION)]      INT NOT NULL," +
-              "[\(OCC_CHART_ENTRY.WEEKS_ON_CHART)]     INT NOT NULL," +
+              "[\(OCC_CHART_ENTRY.LAST_POSITION)]      TEXT," +
+              "[\(OCC_CHART_ENTRY.PEAK_POSITION)]      INT," +
+              "[\(OCC_CHART_ENTRY.WEEKS_ON_CHART)]     INT," +
               "[\(OCC_CHART_ENTRY.OCC_ARTIST_ID)]      INT," +
               "[\(OCC_CHART_ENTRY.OCC_SONG_ID)]        INT" +
               ")",
@@ -620,6 +620,8 @@ class Database {
             Version = 19
                      
           }
+
+          //             "CREATE INDEX IDX_LABEL_UKCHART_NAME ON [\(TABLE.LABEL)] ([\(LABEL.UKCHART_NAME)])",
 
         }
         

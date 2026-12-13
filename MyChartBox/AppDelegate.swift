@@ -91,6 +91,102 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 //    let chartDate = dateFormatter.date(from:"2023-04-11T00:00:00Z")!
     
 //    let x = createMissingEntry(chartType: .singles, chartDate: chartDate, position: 52)
+
+    // MARK: This code transfers from old tables to new tables, run 13 Dec 2026
+    
+    /*
+    var number = 0
+    
+    for item in ChartItem.getChartItems(chartType: .singles) {
+      
+      var labelId : Int?
+      if let labelName = item.label {
+        let label = Label(ukChartName: labelName)
+        labelId = label.labelId
+      }
+      
+      if let artist = item.artist, let title = item.title, let chartNumber = item.chartNumber, let position = item.position {
+        
+        let occChartEntry = OCCChartEntry(chartId: .singles, chartArtist: artist, chartTitle: title, chartNumber: chartNumber, position: position)
+        
+        occChartEntry.catalogueNumber = item.catalogueNumber
+        occChartEntry.labelId = labelId
+        occChartEntry.lastPosition = item.lastPosition
+        occChartEntry.peakPosition = item.peakPosition
+        occChartEntry.weeksOnChart = item.weeksOnChart
+        occChartEntry.save()
+        
+        if item.lastPosition == nil {
+          print("\(occChartEntry.chartNumber)-\(occChartEntry.position) \(occChartEntry.chartDate) - lastPosition is nil")
+        }
+        
+        number += 1
+        
+      }
+      else {
+        print("Key Data Nil: \(item.artist) \(item.title) \(item.chartNumber) \(item.position)")
+      }
+    }
+    
+    print("\(number) records saved!") // 300350 records saved!
+     
+     */
+    
+    let history = ChartHistory(chartType: .singles)
+    
+    var lastPositions : [String] = []
+    
+    // Tests for lastPosition > 100
+    
+    for week in history.chartWeeks {
+      for item in week.chartItems {
+        if let last = item.lastPosition {
+          var found = false
+          for test in lastPositions {
+            if test == last {
+              found = true
+              break
+            }
+          }
+          if !found {
+            lastPositions.append(last)
+            if let test = Int(last), test > 100 && test < 200 {
+              print("\(item.chartDate) \(last) \(item.position)")
+            }
+          }
+        }
+        else {
+          print("ERROR")
+        }
+      }
+    }
+    lastPositions.sort {$0 < $1}
+    
+    var numbers : [Int] = []
+    
+    for position in lastPositions {
+      if let number = Int(position) {
+        numbers.append(number)
+      }
+    }
+    numbers.sort{$0 < $1}
+    print(numbers)
+    
+    // FIND MISSING POSITIONS
+    /*
+    for week in history.chartWeeks {
+      var lastPosition = 0
+      for item in week.chartItems {
+        if item.position != lastPosition + 1 {
+          while item.position > lastPosition + 1 {
+            print("\(week.chartDate!) position \(lastPosition + 1) missing")
+            lastPosition += 1
+          }
+        }
+        lastPosition = item.position
+      }
+    }
+     */
     
   }
   

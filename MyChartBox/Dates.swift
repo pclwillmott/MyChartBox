@@ -24,7 +24,7 @@ public struct MyChartEntry : Codable {
   let artistSortName : String?
 }
 
-public func latestDate(chartId:Int) -> [MyChartEntry] {
+public func latestDate(chartType:ChartType) -> [MyChartEntry] {
   
   let conn = Database.getConnection()
 
@@ -44,10 +44,8 @@ public func latestDate(chartId:Int) -> [MyChartEntry] {
   
   "SELECT T1.[\(CHART_ENTRY.CHART_DATE)], T2.[\(CHART.UKCHART_ID)], T1.[\(CHART_ENTRY.POSITION)], T1.[\(CHART_ENTRY.LAST_POSITION)], T1.[\(CHART_ENTRY.HIGHEST_POSITION)], T1.[\(CHART_ENTRY.WEEKS_ON_CHART)], T3.[\(CHART_LISTING.UKCHART_TITLE)], T5.[\(LABEL.UKCHART_NAME)], T3.[\(CHART_LISTING.CATALOGUE_NUMBER)], T3.[\(CHART_LISTING.PRODUCT_TYPE)], T4.[\(ARTIST.UKCHART_NAME)], T4.[\(ARTIST.ARTIST_NAME)], T4.[\(ARTIST.SORT_NAME)] FROM [\(TABLE.CHART_ENTRY)] AS T1 INNER JOIN [\(TABLE.CHART)] AS T2 ON T1.[\(CHART_ENTRY.CHART_ID)] = T2.[\(CHART.CHART_ID)] INNER JOIN [\(TABLE.CHART_LISTING)] AS T3 ON T1.[\(CHART_ENTRY.CHART_LISTING_ID)] = T3.[\(CHART_LISTING.CHART_LISTING_ID)] INNER JOIN [\(TABLE.ARTIST)] AS T4 ON T4.[\(ARTIST.ARTIST_ID)] = T3.[\(CHART_LISTING.ARTIST_ID)] INNER JOIN [\(TABLE.LABEL)] AS T5 ON T3.[\(CHART_LISTING.LABEL_ID)] = T5.[\(LABEL.LABEL_ID)] WHERE T1.[\(CHART_ENTRY.CHART_ID)] = @\(CHART_ENTRY.CHART_ID) ORDER BY T1.[\(CHART_ENTRY.CHART_DATE)] "
   
-  cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ID)", value: chartId)
+  cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ID)", value: chartType.rawValue)
 
-//  var products : [String:Int] = [:]
-  
   if let reader = cmd.executeReader() {
 
     while reader.read() {
@@ -69,9 +67,6 @@ public func latestDate(chartId:Int) -> [MyChartEntry] {
       
       result.append(item)
       
-//      let productCount = products[item.artist!] ?? 0
-//      products[item.artist!] = productCount + 1
-//      print(item.productType)
     }
     
     reader.close()
@@ -81,10 +76,6 @@ public func latestDate(chartId:Int) -> [MyChartEntry] {
   if shouldClose {
     conn.close()
   }
-  
-//  for item in products {
-//    print("\(item.key) \(item.value)")
-//  }
   
   return result
 

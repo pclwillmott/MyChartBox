@@ -130,6 +130,10 @@ public class OCCChartEntry {
     _chartNumber!
   }
   
+  public var chartDate : Date {
+    chartPublishDate2(chartType: chartId, chartNumber: chartNumber)!
+  }
+  
   public var position : Int {
     _position!
   }
@@ -305,6 +309,45 @@ public class OCCChartEntry {
     "[\(OCC_CHART_ENTRY.WEEKS_ON_CHART)], " +
     "[\(OCC_CHART_ENTRY.OCC_ARTIST_ID)], " +
     "[\(OCC_CHART_ENTRY.OCC_SONG_ID)]"
+  }
+  
+  // MARK: Class Methods
+  
+  public static func getChartEntries(chartType:ChartType) -> [OCCChartEntry] {
+    
+    var result : [OCCChartEntry] = []
+    
+    let conn = Database.getConnection()
+    
+    let shouldClose = conn.state != .Open
+     
+    if shouldClose {
+       _ = conn.open()
+    }
+     
+    let cmd = conn.createCommand()
+     
+    cmd.commandText = "SELECT " + OCCChartEntry.columnNames + " FROM [\(TABLE.OCC_CHART_ENTRY)] " +
+    "WHERE [\(OCC_CHART_ENTRY.CHART_ID)] = @\(OCC_CHART_ENTRY.CHART_ID) " +
+    "ORDER BY [\(OCC_CHART_ENTRY.CHART_NUMBER)], [\(OCC_CHART_ENTRY.POSITION)]"
+
+    cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CHART_ID)", value: chartType.rawValue)
+
+    if let reader = cmd.executeReader() {
+         
+      while reader.read() {
+        result.append(OCCChartEntry(reader: reader)!)
+      }
+      reader.close()
+         
+    }
+    
+    if shouldClose {
+      conn.close()
+    }
+
+    return result
+    
   }
 
 }
