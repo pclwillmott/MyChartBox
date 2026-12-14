@@ -93,10 +93,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 //    let x = createMissingEntry(chartType: .singles, chartDate: chartDate, position: 52)
 
     // MARK: This code transfers from old tables to new tables, run 13 Dec 2026
-    
     /*
     var number = 0
     
+    var sLast = ""
+    var titles : [String] = []
+    var duplicate = false
+
     for item in ChartItem.getChartItems(chartType: .singles) {
       
       var labelId : Int?
@@ -105,39 +108,97 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         labelId = label.labelId
       }
       
-      if let artist = item.artist, let title = item.title, let chartNumber = item.chartNumber, let position = item.position {
+      if let artist = item.artist, let title = item.title, let chartNumber = item.chartNumber, let position = item.position, let subPosition = item.subPosition {
+
+        let sNew = "\(chartNumber) \(position)"
         
-        let occChartEntry = OCCChartEntry(chartId: .singles, chartArtist: artist, chartTitle: title, chartNumber: chartNumber, position: position)
+        let sNewTitle = "\(artist) \(title)"
         
-        occChartEntry.catalogueNumber = item.catalogueNumber
-        occChartEntry.labelId = labelId
-        occChartEntry.lastPosition = item.lastPosition
-        occChartEntry.peakPosition = item.peakPosition
-        occChartEntry.weeksOnChart = item.weeksOnChart
-        occChartEntry.save()
-        
-        if item.lastPosition == nil {
-          print("\(occChartEntry.chartNumber)-\(occChartEntry.position) \(occChartEntry.chartDate) - lastPosition is nil")
+        if sNew != sLast {
+          titles.removeAll()
+          duplicate = false
+        }
+        else {
+          for title in titles {
+            if title == sNewTitle {
+              duplicate = true
+            }
+          }
         }
         
-        number += 1
+        titles.append(sNewTitle)
+        
+        sLast = sNew
+
+        if !duplicate {
+          
+          let occChartEntry = OCCChartEntry(chartId: .singles, chartArtist: artist, chartTitle: title, chartNumber: chartNumber, position: position, subPosition: subPosition)
+          
+          occChartEntry.catalogueNumber = item.catalogueNumber
+          occChartEntry.labelId = labelId
+          occChartEntry.lastPosition = item.lastPosition
+          occChartEntry.peakPosition = item.peakPosition
+          occChartEntry.weeksOnChart = item.weeksOnChart
+          occChartEntry.save()
+          
+          if item.lastPosition == nil {
+            print("\(occChartEntry.chartNumber)-\(occChartEntry.position) \(occChartEntry.chartDate) - lastPosition is nil")
+          }
+          
+          number += 1
+          
+        }
         
       }
       else {
-        print("Key Data Nil: \(item.artist) \(item.title) \(item.chartNumber) \(item.position)")
+        print("Key Data Nil: \(item.artist) \(item.title) \(item.chartNumber) \(item.position) \(item.subPosition)")
       }
     }
     
-    print("\(number) records saved!") // 300350 records saved!
-     
-     */
+    print("\(number) records saved!") // 300350 records saved! // 300346 records saved!
+    */
     
     let history = ChartHistory(chartType: .singles)
     
-    var lastPositions : [String] = []
-    
+    for week in history.chartWeeks {
+      for item in week.chartItems {
+        print("\(item.chartDate) \(item.chartNumber) \(item.position)-\(item.subPosition) \(item.chartArtist) \(item.chartTitle)")
+      }
+    }
+    /*
+    for week in history.chartWeeks {
+ 
+      var sLast = ""
+      var titles : [String] = []
+      var duplicate = false
+      for item in week.chartItems {
+        let sNew = "\(item.chartNumber) \(item.position)"
+        let sNewTitle = "\(item.chartArtist) \(item.chartTitle)"
+        if sNew != sLast {
+          titles.removeAll()
+          duplicate = false
+        }
+        else {
+          for title in titles {
+            if title == sNewTitle {
+              print("duplicate: \(sNewTitle)")
+              duplicate = true
+            }
+          }
+        }
+        titles.append(sNewTitle)
+        sLast = sNew
+        if duplicate {
+          print("\(item.chartDate) \(item.chartNumber) \(item.position)-\(item.subPosition) \(item.chartArtist) \(item.chartTitle)")
+          print(titles)
+        }
+      }
+    }
+    */
     // Tests for lastPosition > 100
-    
+  /*
+    var lastPositions : [Int] = []
+   
     for week in history.chartWeeks {
       for item in week.chartItems {
         if let last = item.lastPosition {
@@ -150,8 +211,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
           }
           if !found {
             lastPositions.append(last)
-            if let test = Int(last), test > 100 && test < 200 {
-              print("\(item.chartDate) \(last) \(item.position)")
+            if last > 100 || last == -1 {
+              print("\(item.chartDate) \(last) \(item.position) \(item.subPosition)")
             }
           }
         }
@@ -165,12 +226,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     var numbers : [Int] = []
     
     for position in lastPositions {
-      if let number = Int(position) {
-        numbers.append(number)
-      }
+      numbers.append(position)
     }
+    
     numbers.sort{$0 < $1}
     print(numbers)
+    */
     
     // FIND MISSING POSITIONS
     /*

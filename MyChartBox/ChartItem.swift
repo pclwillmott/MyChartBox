@@ -40,7 +40,9 @@ public class ChartItem {
   
   public var position : Int?
   
-  public var lastPosition : String?
+  public var subPosition : Int?
+  
+  public var lastPosition : Int?
   
   public var peakPosition : Int?
   
@@ -72,7 +74,7 @@ public class ChartItem {
   
   // This function is for the old tables
   
-  public static func getChartItems_OLD(chartType:ChartType) -> [ChartItem] {
+  public static func getChartItems(chartType:ChartType) -> [ChartItem] {
     
     let conn = Database.getConnection()
 
@@ -90,12 +92,16 @@ public class ChartItem {
      
     cmd.commandText =
     
-    "SELECT T1.[\(CHART_ENTRY.CHART_DATE)], T1.[\(CHART_ENTRY.POSITION)], T1.[\(CHART_ENTRY.LAST_POSITION)], T1.[\(CHART_ENTRY.HIGHEST_POSITION)], T1.[\(CHART_ENTRY.WEEKS_ON_CHART)], T3.[\(CHART_LISTING.UKCHART_TITLE)], T5.[\(LABEL.UKCHART_NAME)], T3.[\(CHART_LISTING.CATALOGUE_NUMBER)], T4.[\(ARTIST.UKCHART_NAME)] FROM [\(TABLE.CHART_ENTRY)] AS T1 INNER JOIN [\(TABLE.CHART)] AS T2 ON T1.[\(CHART_ENTRY.CHART_ID)] = T2.[\(CHART.CHART_ID)] INNER JOIN [\(TABLE.CHART_LISTING)] AS T3 ON T1.[\(CHART_ENTRY.CHART_LISTING_ID)] = T3.[\(CHART_LISTING.CHART_LISTING_ID)] INNER JOIN [\(TABLE.ARTIST)] AS T4 ON T4.[\(ARTIST.ARTIST_ID)] = T3.[\(CHART_LISTING.ARTIST_ID)] INNER JOIN [\(TABLE.LABEL)] AS T5 ON T3.[\(CHART_LISTING.LABEL_ID)] = T5.[\(LABEL.LABEL_ID)] WHERE T1.[\(CHART_ENTRY.CHART_ID)] = @\(CHART_ENTRY.CHART_ID) ORDER BY T1.[\(CHART_ENTRY.CHART_DATE)], CAST(T1.[\(CHART_ENTRY.POSITION)] AS INT)"
+    "SELECT T1.[\(CHART_ENTRY.CHART_DATE)], T1.[\(CHART_ENTRY.POSITION)], T1.[\(CHART_ENTRY.LAST_POSITION)], T1.[\(CHART_ENTRY.HIGHEST_POSITION)], T1.[\(CHART_ENTRY.WEEKS_ON_CHART)], T3.[\(CHART_LISTING.UKCHART_TITLE)], T5.[\(LABEL.UKCHART_NAME)], T3.[\(CHART_LISTING.CATALOGUE_NUMBER)], T4.[\(ARTIST.UKCHART_NAME)] FROM [\(TABLE.CHART_ENTRY)] AS T1 INNER JOIN [\(TABLE.CHART)] AS T2 ON T1.[\(CHART_ENTRY.CHART_ID)] = T2.[\(CHART.CHART_ID)] INNER JOIN [\(TABLE.CHART_LISTING)] AS T3 ON T1.[\(CHART_ENTRY.CHART_LISTING_ID)] = T3.[\(CHART_LISTING.CHART_LISTING_ID)] INNER JOIN [\(TABLE.ARTIST)] AS T4 ON T4.[\(ARTIST.ARTIST_ID)] = T3.[\(CHART_LISTING.ARTIST_ID)] INNER JOIN [\(TABLE.LABEL)] AS T5 ON T3.[\(CHART_LISTING.LABEL_ID)] = T5.[\(LABEL.LABEL_ID)] WHERE T1.[\(CHART_ENTRY.CHART_ID)] = @\(CHART_ENTRY.CHART_ID) ORDER BY T1.[\(CHART_ENTRY.CHART_DATE)], CAST(T1.[\(CHART_ENTRY.POSITION)] AS INT), T1.[\(CHART_ENTRY.CHART_ENTRY_ID)]"
     
     cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ID)", value: chartType.rawValue)
 
     if let reader = cmd.executeReader() {
 
+      var lastPos = -1
+      
+      var subPos = 0
+      
       while reader.read() {
         
         let item = ChartItem()
@@ -103,7 +109,29 @@ public class ChartItem {
         item.chartType = chartType
         item.chartDate = reader.getDate(index: 0)
         item.position = Int(reader.getString(index: 1)!)
-        item.lastPosition = reader.getString(index: 2)
+        
+        if item.position != lastPos {
+          subPos = 0
+        }
+        else {
+          subPos += 1
+        }
+        
+        item.subPosition = subPos
+        
+        lastPos = item.position!
+        
+        let pos = reader.getString(index: 2)!.uppercased().trimmingCharacters(in: .whitespaces)
+        
+        switch pos {
+        case "NEW":
+          item.lastPosition = -2
+        case "RE":
+          item.lastPosition = -3
+        default:
+          item.lastPosition = Int(pos)!
+        }
+        
         item.peakPosition = Int(reader.getString(index: 3)!)
         item.weeksOnChart = Int(reader.getString(index: 4)!)
         item.title = reader.getString(index: 5)

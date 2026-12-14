@@ -40,7 +40,7 @@ public class OCCChartEntry {
     }
   }
   
-  init(chartId:ChartType, chartArtist:String, chartTitle:String, chartNumber:Int, position:Int) {
+  init(chartId:ChartType, chartArtist:String, chartTitle:String, chartNumber:Int, position:Int, subPosition:Int) {
  
     self._occChartEntryId = -1
     self._chartId = chartId
@@ -48,6 +48,7 @@ public class OCCChartEntry {
     self._chartTitle = chartTitle
     self._chartNumber = chartNumber
     self._position = position
+    self._subPosition = subPosition
 
     let conn = Database.getConnection()
     
@@ -64,13 +65,15 @@ public class OCCChartEntry {
           "[\(OCC_CHART_ENTRY.CHART_ARTIST)] = @\(OCC_CHART_ENTRY.CHART_ARTIST) AND " +
           "[\(OCC_CHART_ENTRY.CHART_TITLE)] = @\(OCC_CHART_ENTRY.CHART_TITLE) AND " +
           "[\(OCC_CHART_ENTRY.CHART_NUMBER)] = @\(OCC_CHART_ENTRY.CHART_NUMBER) AND " +
-          "[\(OCC_CHART_ENTRY.POSITION)] = @\(OCC_CHART_ENTRY.POSITION)"
+          "[\(OCC_CHART_ENTRY.POSITION)] = @\(OCC_CHART_ENTRY.POSITION) AND " +
+          "[\(OCC_CHART_ENTRY.SUB_POSITION)] = @\(OCC_CHART_ENTRY.SUB_POSITION)"
 
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CHART_ID)", value: chartId.rawValue)
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CHART_ARTIST)", value: chartArtist)
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CHART_TITLE)", value: chartTitle)
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CHART_NUMBER)", value: chartNumber)
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.POSITION)", value: position)
+    cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.SUB_POSITION)", value: subPosition)
 
     if let reader = cmd.executeReader() {
          
@@ -103,6 +106,8 @@ public class OCCChartEntry {
   private var _chartNumber : Int?
   
   private var _position : Int?
+  
+  private var _subPosition : Int?
   
   // MARK: Public Properties
 
@@ -138,7 +143,11 @@ public class OCCChartEntry {
     _position!
   }
   
-  public var lastPosition : String?
+  public var subPosition : Int {
+    _subPosition!
+  }
+  
+  public var lastPosition : Int?
   
   public var peakPosition : Int?
   
@@ -172,15 +181,17 @@ public class OCCChartEntry {
     
     _position = reader.getInt(index: 7)!
 
-    lastPosition = reader.getString(index: 8)
-    
-    peakPosition = reader.getInt(index: 9)
+    _subPosition = reader.getInt(index: 8)!
 
-    weeksOnChart = reader.getInt(index: 10)
+    lastPosition = reader.getInt(index: 9)
     
-    occArtistId = reader.getInt(index: 11)
+    peakPosition = reader.getInt(index: 10)
 
-    occSongId = reader.getInt(index: 12)
+    weeksOnChart = reader.getInt(index: 11)
+    
+    occArtistId = reader.getInt(index: 12)
+
+    occSongId = reader.getInt(index: 13)
 
     return true
  
@@ -202,6 +213,7 @@ public class OCCChartEntry {
       "[\(OCC_CHART_ENTRY.CATALOGUE_NUMBER)], " +
       "[\(OCC_CHART_ENTRY.CHART_NUMBER)], " +
       "[\(OCC_CHART_ENTRY.POSITION)], " +
+      "[\(OCC_CHART_ENTRY.SUB_POSITION)], " +
       "[\(OCC_CHART_ENTRY.LAST_POSITION)], " +
       "[\(OCC_CHART_ENTRY.PEAK_POSITION)], " +
       "[\(OCC_CHART_ENTRY.WEEKS_ON_CHART)], " +
@@ -216,6 +228,7 @@ public class OCCChartEntry {
       "@\(OCC_CHART_ENTRY.CATALOGUE_NUMBER), " +
       "@\(OCC_CHART_ENTRY.CHART_NUMBER), " +
       "@\(OCC_CHART_ENTRY.POSITION), " +
+      "@\(OCC_CHART_ENTRY.SUB_POSITION), " +
       "@\(OCC_CHART_ENTRY.LAST_POSITION), " +
       "@\(OCC_CHART_ENTRY.PEAK_POSITION), " +
       "@\(OCC_CHART_ENTRY.WEEKS_ON_CHART), " +
@@ -233,6 +246,7 @@ public class OCCChartEntry {
       "[\(OCC_CHART_ENTRY.CATALOGUE_NUMBER)] = @\(OCC_CHART_ENTRY.CATALOGUE_NUMBER), " +
       "[\(OCC_CHART_ENTRY.CHART_NUMBER)] = @\(OCC_CHART_ENTRY.CHART_NUMBER), " +
       "[\(OCC_CHART_ENTRY.POSITION)] = @\(OCC_CHART_ENTRY.POSITION), " +
+      "[\(OCC_CHART_ENTRY.SUB_POSITION)] = @\(OCC_CHART_ENTRY.SUB_POSITION), " +
       "[\(OCC_CHART_ENTRY.LAST_POSITION)] = @\(OCC_CHART_ENTRY.LAST_POSITION), " +
       "[\(OCC_CHART_ENTRY.PEAK_POSITION)] = @\(OCC_CHART_ENTRY.PEAK_POSITION), " +
       "[\(OCC_CHART_ENTRY.WEEKS_ON_CHART)] = @\(OCC_CHART_ENTRY.WEEKS_ON_CHART), " +
@@ -279,6 +293,7 @@ public class OCCChartEntry {
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CATALOGUE_NUMBER)", value: catalogueNumber)
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CHART_NUMBER)", value: chartNumber)
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.POSITION)", value: position)
+    cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.SUB_POSITION)", value: subPosition)
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.LAST_POSITION)", value: lastPosition)
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.PEAK_POSITION)", value: peakPosition)
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.WEEKS_ON_CHART)", value: weeksOnChart)
@@ -304,6 +319,7 @@ public class OCCChartEntry {
     "[\(OCC_CHART_ENTRY.CATALOGUE_NUMBER)], " +
     "[\(OCC_CHART_ENTRY.CHART_NUMBER)], " +
     "[\(OCC_CHART_ENTRY.POSITION)], " +
+    "[\(OCC_CHART_ENTRY.SUB_POSITION)], " +
     "[\(OCC_CHART_ENTRY.LAST_POSITION)], " +
     "[\(OCC_CHART_ENTRY.PEAK_POSITION)], " +
     "[\(OCC_CHART_ENTRY.WEEKS_ON_CHART)], " +
@@ -329,7 +345,7 @@ public class OCCChartEntry {
      
     cmd.commandText = "SELECT " + OCCChartEntry.columnNames + " FROM [\(TABLE.OCC_CHART_ENTRY)] " +
     "WHERE [\(OCC_CHART_ENTRY.CHART_ID)] = @\(OCC_CHART_ENTRY.CHART_ID) " +
-    "ORDER BY [\(OCC_CHART_ENTRY.CHART_NUMBER)], [\(OCC_CHART_ENTRY.POSITION)]"
+    "ORDER BY [\(OCC_CHART_ENTRY.CHART_NUMBER)], [\(OCC_CHART_ENTRY.POSITION)], [\(OCC_CHART_ENTRY.SUB_POSITION)]"
 
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CHART_ID)", value: chartType.rawValue)
 

@@ -584,6 +584,7 @@ class Database {
                 static let CATALOGUE_NUMBER     = "CATALOGUE_NUMBER"
                 static let CHART_NUMBER         = "CHART_NUMBER"
                 static let POSITION             = "POSITION"
+                static let SUB_POSITION         = "SUB_POSITION"
                 static let LAST_POSITION        = "LAST_POSITION"
                 static let PEAK_POSITION        = "PEAK_POSITION"
                 static let WEEKS_ON_CHART       = "WEEKS_ON_CHART"
@@ -602,7 +603,8 @@ class Database {
               "[\(OCC_CHART_ENTRY.CATALOGUE_NUMBER)]   TEXT," +
               "[\(OCC_CHART_ENTRY.CHART_NUMBER)]       INT NOT NULL," +
               "[\(OCC_CHART_ENTRY.POSITION)]           INT NOT NULL," +
-              "[\(OCC_CHART_ENTRY.LAST_POSITION)]      TEXT," +
+              "[\(OCC_CHART_ENTRY.SUB_POSITION)]       INT NOT NULL," +
+              "[\(OCC_CHART_ENTRY.LAST_POSITION)]      INT," +
               "[\(OCC_CHART_ENTRY.PEAK_POSITION)]      INT," +
               "[\(OCC_CHART_ENTRY.WEEKS_ON_CHART)]     INT," +
               "[\(OCC_CHART_ENTRY.OCC_ARTIST_ID)]      INT," +

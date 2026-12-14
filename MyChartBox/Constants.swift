@@ -66,6 +66,7 @@ enum OCC_CHART_ENTRY {
   static let CATALOGUE_NUMBER     = "CATALOGUE_NUMBER"
   static let CHART_NUMBER         = "CHART_NUMBER"
   static let POSITION             = "POSITION"
+  static let SUB_POSITION         = "SUB_POSITION"
   static let LAST_POSITION        = "LAST_POSITION"
   static let PEAK_POSITION        = "PEAK_POSITION"
   static let WEEKS_ON_CHART       = "WEEKS_ON_CHART"
