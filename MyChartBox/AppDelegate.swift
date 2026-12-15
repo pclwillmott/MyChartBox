@@ -159,12 +159,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     */
     
     let history = ChartHistory(chartType: .singles)
-    
+    /*
     for week in history.chartWeeks {
       for item in week.chartItems {
         print("\(item.chartDate) \(item.chartNumber) \(item.position)-\(item.subPosition) \(item.chartArtist) \(item.chartTitle)")
       }
     }
+     */
     /*
     for week in history.chartWeeks {
  
@@ -196,42 +197,62 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
     */
     // Tests for lastPosition > 100
-  /*
+  
     var lastPositions : [Int] = []
    
     for week in history.chartWeeks {
+      
       for item in week.chartItems {
-        if let last = item.lastPosition {
-          var found = false
-          for test in lastPositions {
-            if test == last {
-              found = true
-              break
-            }
-          }
-          if !found {
-            lastPositions.append(last)
-            if last > 100 || last == -1 {
-              print("\(item.chartDate) \(last) \(item.position) \(item.subPosition)")
-            }
-          }
+        
+        /*
+        var changed = true
+        
+        switch item.occChartEntryId {
+        case 91434: // 1986-03-23 00:00:00 +0000 1741 112 38-0
+          item.lastPosition = 23
+        case 91545: // 1986-03-30 00:00:00 +0000 1742 118 49-0
+          item.lastPosition = 38
+        case 91664: // 1986-04-06 00:00:00 +0000 1743 141 68-0
+          item.lastPosition = 49
+        case 97811: // 1987-06-14 00:00:00 +0000 1805 105 15-0
+          item.lastPosition = 10
+        case 135515: // 1995-05-21 00:00:00 +0000 2219 102 17-0
+          item.lastPosition = 5
+        case 150061: // 1998-03-01 00:00:00 +0000 2364 151 63-0
+          item.lastPosition = 65
+        case 150163: // 1998-03-08 00:00:00 +0000 2365 142 65-0
+          item.lastPosition = 63
+        case 150199: // 1998-03-15 00:00:00 +0000 2366 146 1-0
+          item.lastPosition = 65
+        case 240687: // 2015-07-05 00:00:00 +0000 3269 154 89-0
+          item.lastPosition = -3
+        case 240695: // 2015-07-05 00:00:00 +0000 3269 127 97-0
+          item.lastPosition = -2
+        case 240696: // 2015-07-05 00:00:00 +0000 3269 117 98-0
+          item.lastPosition = -3
+        case 240697: // 2015-07-05 00:00:00 +0000 3269 130 99-0
+          item.lastPosition = -3
+        case 240698: // 2015-07-05 00:00:00 +0000 3269 108 100-0
+          item.lastPosition = -3
+        case 282630: // 2023-07-21 00:00:00 +0000 3689 -1 32-0
+          item.lastPosition = -3
+        default:
+          changed = false
         }
-        else {
-          print("ERROR")
+        
+        if changed {
+          item.save()
         }
+        */
+        
+        if let last = item.lastPosition, last > 100 || item.catalogueNumber == "6652932" || item.catalogueNumber == "SM090652" || item.catalogueNumber == "A6708" || item.catalogueNumber == "SM90652" {
+          print("\(item.occChartEntryId) \(item.chartDate) \(item.chartNumber) \(last) \(item.position)-\(item.subPosition) \(item.chartArtist) \(item.chartTitle) \(item.catalogueNumber!)")
+        }
+        
       }
-    }
-    lastPositions.sort {$0 < $1}
-    
-    var numbers : [Int] = []
-    
-    for position in lastPositions {
-      numbers.append(position)
+      
     }
     
-    numbers.sort{$0 < $1}
-    print(numbers)
-    */
     
     // FIND MISSING POSITIONS
     /*

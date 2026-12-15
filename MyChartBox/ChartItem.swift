@@ -126,8 +126,8 @@ public class ChartItem {
         switch pos {
         case "NEW":
           item.lastPosition = -2
-        case "RE":
-          item.lastPosition = -3
+        case "RE", "-1":
+          item.lastPosition = -1
         default:
           item.lastPosition = Int(pos)!
         }

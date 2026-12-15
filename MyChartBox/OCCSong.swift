@@ -148,10 +148,6 @@ public class OCCSong {
     _occArtistId!
   }
   
-  public var weeksInRuns : [Int]?
-  
-  public var firstChartDate : Date?
-  
   public var chartNumbers : [Int]?
   
   public var positions : [Int]?
@@ -174,15 +170,11 @@ public class OCCSong {
     
     _occArtistId = reader.getInt(index: 3)!
     
-    weeksInRuns = reader.getIntArray(index: 4)
+    chartNumbers = reader.getIntArray(index: 4)
     
-    firstChartDate = reader.getDate(index: 5)
+    positions = reader.getIntArray(index: 5)
 
-    chartNumbers = reader.getIntArray(index: 6)
-    
-    positions = reader.getIntArray(index: 7)
-
-    filePath = reader.getString(index: 8)
+    filePath = reader.getString(index: 6)
 
     return true
  
@@ -200,8 +192,6 @@ public class OCCSong {
       "[\(OCC_SONG.CHART_ID)], " +
       "[\(OCC_SONG.OCC_SONG_NAME)], " +
       "[\(OCC_SONG.OCC_ARTIST_ID)], " +
-      "[\(OCC_SONG.WEEKS_IN_RUNS)], " +
-      "[\(OCC_SONG.FIRST_CHART_DATE)], " +
       "[\(OCC_SONG.CHART_NUMBERS)], " +
       "[\(OCC_SONG.POSITIONS)], " +
       "[\(OCC_SONG.FILE_PATH)]" +
@@ -210,8 +200,6 @@ public class OCCSong {
       "@\(OCC_SONG.CHART_ID), " +
       "@\(OCC_SONG.OCC_SONG_NAME), " +
       "@\(OCC_SONG.OCC_ARTIST_ID), " +
-      "@\(OCC_SONG.WEEKS_IN_RUNS), " +
-      "@\(OCC_SONG.FIRST_CHART_DATE), " +
       "@\(OCC_SONG.CHART_NUMBERS), " +
       "@\(OCC_SONG.POSITIONS), " +
       "@\(OCC_SONG.FILE_PATH)" +
@@ -223,8 +211,6 @@ public class OCCSong {
       "[\(OCC_SONG.CHART_ID)] = @\(OCC_SONG.CHART_ID), " +
       "[\(OCC_SONG.OCC_SONG_NAME)] = @\(OCC_SONG.OCC_SONG_NAME), " +
       "[\(OCC_SONG.OCC_ARTIST_ID)] = @\(OCC_SONG.OCC_ARTIST_ID), " +
-      "[\(OCC_SONG.WEEKS_IN_RUNS)] = @\(OCC_SONG.WEEKS_IN_RUNS), " +
-      "[\(OCC_SONG.FIRST_CHART_DATE)] = @\(OCC_SONG.FIRST_CHART_DATE), " +
       "[\(OCC_SONG.CHART_NUMBERS)] = @\(OCC_SONG.CHART_NUMBERS), " +
       "[\(OCC_SONG.POSITIONS)] = @\(OCC_SONG.POSITIONS), " +
       "[\(OCC_SONG.FILE_PATH)] = @\(OCC_SONG.FILE_PATH) " +
@@ -247,8 +233,6 @@ public class OCCSong {
     cmd.parameters.addWithValue(key: "@\(OCC_SONG.CHART_ID)", value: chartId.rawValue)
     cmd.parameters.addWithValue(key: "@\(OCC_SONG.OCC_SONG_NAME)", value: occSongName)
     cmd.parameters.addWithValue(key: "@\(OCC_SONG.OCC_ARTIST_ID)", value: occArtistId)
-    cmd.parameters.addWithValue(key: "@\(OCC_SONG.WEEKS_IN_RUNS)", value: weeksInRuns)
-    cmd.parameters.addWithValue(key: "@\(OCC_SONG.FIRST_CHART_DATE)", value: firstChartDate)
     cmd.parameters.addWithValue(key: "@\(OCC_SONG.CHART_NUMBERS)", value: chartNumbers)
     cmd.parameters.addWithValue(key: "@\(OCC_SONG.POSITIONS)", value: positions)
     cmd.parameters.addWithValue(key: "@\(OCC_SONG.FILE_PATH)", value: filePath)
@@ -268,8 +252,6 @@ public class OCCSong {
     "[\(OCC_SONG.CHART_ID)], " +
     "[\(OCC_SONG.OCC_SONG_NAME)], " +
     "[\(OCC_SONG.OCC_ARTIST_ID)], " +
-    "[\(OCC_SONG.WEEKS_IN_RUNS)], " +
-    "[\(OCC_SONG.FIRST_CHART_DATE)], " +
     "[\(OCC_SONG.CHART_NUMBERS)], " +
     "[\(OCC_SONG.POSITIONS)], " +
     "[\(OCC_SONG.FILE_PATH)]"

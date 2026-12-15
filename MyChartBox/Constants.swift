@@ -50,8 +50,6 @@ enum OCC_SONG {
   static let CHART_ID           = "CHART_ID"
   static let OCC_SONG_NAME      = "OCC_SONG_NAME"
   static let OCC_ARTIST_ID      = "OCC_ARTIST_ID"
-  static let WEEKS_IN_RUNS      = "WEEKS_IN_RUNS"
-  static let FIRST_CHART_DATE   = "FIRST_CHART_DATE"
   static let CHART_NUMBERS      = "CHART_NUMBERS"
   static let POSITIONS          = "POSITIONS"
   static let FILE_PATH          = "FILE_PATH"

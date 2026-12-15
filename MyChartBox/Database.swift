@@ -555,8 +555,6 @@ class Database {
                 static let CHART_ID           = "CHART_ID"
                 static let OCC_SONG_NAME      = "OCC_SONG_NAME"
                 static let OCC_ARTIST_ID      = "OCC_ARTIST_ID"
-                static let WEEKS_IN_RUNS      = "WEEKS_IN_RUNS"
-                static let FIRST_CHART_DATE   = "FIRST_CHART_DATE"
                 static let CHART_NUMBERS      = "CHART_NUMBERS"
                 static let POSITIONS          = "POSITIONS"
               }
@@ -568,8 +566,6 @@ class Database {
               "[\(OCC_SONG.CHART_ID)]         INT NOT NULL," +
               "[\(OCC_SONG.OCC_SONG_NAME)]    TEXT NOT NULL," +
               "[\(OCC_SONG.OCC_ARTIST_ID)]    INT NOT NULL," +
-              "[\(OCC_SONG.WEEKS_IN_RUNS)]    TEXT," +
-              "[\(OCC_SONG.FIRST_CHART_DATE)] TEXT," +
               "[\(OCC_SONG.CHART_NUMBERS)]    TEXT," +
               "[\(OCC_SONG.POSITIONS)]        TEXT, " +
               "[\(OCC_SONG.FILE_PATH)]        TEXT" +
