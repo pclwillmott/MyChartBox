@@ -55,5 +55,43 @@ public class ChartWeek {
     return chartItems[0].chartNumber
     
   }
+  
+  public func findAllMatches(position: Int) -> [OCCChartEntry] {
+      // Helper to find either the leftmost (first) or rightmost (last) index
+      func findBound(isFirst: Bool) -> Int? {
+          var low = 0
+          var high = chartItems.count - 1
+          var boundIndex: Int? = nil
+
+          while low <= high {
+              let mid = low + (high - low) / 2
+            let midValue = chartItems[mid].position
+
+              if midValue == position {
+                  boundIndex = mid
+                  if isFirst {
+                      high = mid - 1 // Keep searching left for earlier duplicates
+                  } else {
+                      low = mid + 1  // Keep searching right for later duplicates
+                  }
+              } else if midValue < position {
+                  low = mid + 1
+              } else {
+                  high = mid - 1
+              }
+          }
+          return boundIndex
+      }
+
+      // 1. Find the start index; if nil, the target doesn't exist at all
+      guard let firstIndex = findBound(isFirst: true),
+            let lastIndex = findBound(isFirst: false) else {
+          return []
+      }
+
+      // 2. Return the exact slice containing all duplicates
+      return Array(chartItems[firstIndex...lastIndex])
+    
+  }
 
 }

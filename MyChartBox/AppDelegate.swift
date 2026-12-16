@@ -159,6 +159,109 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     */
     
     let history = ChartHistory(chartType: .singles)
+    
+    func check(chartNumber:Int, position:Int, artist:String, title:String, catalogueNumber:String) -> [Int]? {
+      
+      if position < 0 {
+        return [position]
+      }
+      
+      if chartNumber < 0 {
+        print("Invalid chart number \(position)")
+        return nil
+      }
+      
+      guard let week = history.lookup[chartNumber] else {
+        print("week not found")
+        return nil
+      }
+      
+      let items = week.findAllMatches(position: position)
+      
+      if items.isEmpty {
+        print("items isEmpty \(position)")
+        return nil
+      }
+
+      var index = 0
+
+      if items.count > 1 {
+        index = -1
+        for item in items {
+          if (item.chartArtist == artist && item.chartTitle == title) || item.catalogueNumber == catalogueNumber {
+            index = item.subPosition
+            break
+          }
+        }
+        if index == -1 {
+          for item in items {
+            print("\(item.chartArtist) \(item.chartTitle)")
+          }
+          print("more than 1 subPosition and no match")
+          return nil
+        }
+      }
+      
+      let item = items[index]
+      
+      if var result = check(chartNumber: item.chartNumber - 1, position: item.lastPosition!, artist: item.chartArtist, title:item.chartTitle, catalogueNumber: item.catalogueNumber!) {
+        result.append(position)
+        return result
+      }
+      
+      return nil
+      
+    }
+    
+    var passed = 0
+    var failed = 0
+    
+    var fails : [String] = []
+    
+    for week in history.chartWeeks.reversed() {
+      
+      for item in week.chartItems {
+        
+        if let list = check(chartNumber: item.chartNumber, position: item.position, artist: item.chartArtist, title: item.chartTitle, catalogueNumber: item.catalogueNumber!) {
+          passed += 1
+        }
+        else {
+          let fail = "\(item.chartArtist) \(item.chartTitle) \(item.catalogueNumber!)"
+          var found = false
+          for test in fails {
+            if test == fail {
+              found = true
+              break
+            }
+          }
+          if !found {
+            fails.append(fail)
+          }
+          failed += 1
+          print("\(item.chartDate) \(item.chartArtist) \(item.chartTitle) \(item.position) \(item.lastPosition) \(item.catalogueNumber)")
+        }
+        
+      }
+      
+    }
+    
+    for fail in fails {
+      print("\(fail)")
+    }
+    
+    print("\npassed: \(passed) failed: \(failed) fails: \(fails.count)")
+    
+    for week in history.chartWeeks.reversed() {
+      
+      for item in week.chartItems {
+        
+        if item.catalogueNumber == "DB4484" {
+          print("\(item.occChartEntryId) \(item.chartDate) \(item.chartArtist) \(item.chartTitle) \(item.labelId!) \(item.catalogueNumber!) \(item.lastPosition!) \(item.position))")
+        }
+      }
+      
+    }
+    
     /*
     for week in history.chartWeeks {
       for item in week.chartItems {
@@ -204,38 +307,114 @@ class AppDelegate: NSObject, NSApplicationDelegate {
       
       for item in week.chartItems {
         
-        /*
         var changed = true
         
         switch item.occChartEntryId {
-        case 91434: // 1986-03-23 00:00:00 +0000 1741 112 38-0
-          item.lastPosition = 23
-        case 91545: // 1986-03-30 00:00:00 +0000 1742 118 49-0
-          item.lastPosition = 38
-        case 91664: // 1986-04-06 00:00:00 +0000 1743 141 68-0
-          item.lastPosition = 49
-        case 97811: // 1987-06-14 00:00:00 +0000 1805 105 15-0
-          item.lastPosition = 10
-        case 135515: // 1995-05-21 00:00:00 +0000 2219 102 17-0
-          item.lastPosition = 5
-        case 150061: // 1998-03-01 00:00:00 +0000 2364 151 63-0
-          item.lastPosition = 65
-        case 150163: // 1998-03-08 00:00:00 +0000 2365 142 65-0
-          item.lastPosition = 63
-        case 150199: // 1998-03-15 00:00:00 +0000 2366 146 1-0
-          item.lastPosition = 65
-        case 240687: // 2015-07-05 00:00:00 +0000 3269 154 89-0
-          item.lastPosition = -3
-        case 240695: // 2015-07-05 00:00:00 +0000 3269 127 97-0
+        case 91385: // 1986-03-16 00:00:00 +0000 1740 10 89-0 SURVIVOR I CAN'T HOLD BACK/BURNING HEART A6708
           item.lastPosition = -2
-        case 240696: // 2015-07-05 00:00:00 +0000 3269 117 98-0
-          item.lastPosition = -3
-        case 240697: // 2015-07-05 00:00:00 +0000 3269 130 99-0
-          item.lastPosition = -3
-        case 240698: // 2015-07-05 00:00:00 +0000 3269 108 100-0
-          item.lastPosition = -3
-        case 282630: // 2023-07-21 00:00:00 +0000 3689 -1 32-0
-          item.lastPosition = -3
+        case 91434: // 1986-03-23 00:00:00 +0000 1741 112 38-0 SURVIVOR BURNING HEART A6708
+          item.lastPosition = 23
+        case 91476: // 1986-03-23 00:00:00 +0000 1741 112 80-0 SURVIVOR I CAN'T HOLD BACK/BURNING HEART A6708
+          item.lastPosition = 89
+        case 91545: // 1986-03-30 00:00:00 +0000 1742 118 49-0 SURVIVOR BURNING HEART A6708
+          item.lastPosition = 38
+        case 91588: // 1986-03-30 00:00:00 +0000 1742 118 92-0 SURVIVOR I CAN'T HOLD BACK/BURNING HEART A6708
+          item.lastPosition = 80
+        case 91664: // 1986-04-06 00:00:00 +0000 1743 141 68-0 SURVIVOR BURNING HEART A6708
+          item.lastPosition = 49
+          
+        case 149788: // 1998-02-08 00:00:00 +0000 2361 -2 90-0 RUN-D.M.C. VS JASON NEVINS IT'S LIKE THAT SM90652
+          item.catalogueNumber = "6652932"
+          item.labelId = 5
+        case 149984: // 1998-02-22 00:00:00 +0000 2363 70 86-0 RUN-D.M.C. VS JASON NEVINS IT'S LIKE THAT SM090652
+          item.lastPosition = -2
+        case 150061: // 1998-03-01 00:00:00 +0000 2364 151 63-0 RUN-D.M.C. VS JASON NEVINS IT'S LIKE THAT 6652932
+          item.lastPosition = 65
+        case 150077: // 1998-03-01 00:00:00 +0000 2364 151 79-0 RUN-D.M.C. VS JASON NEVINS IT'S LIKE THAT SM090652
+          item.lastPosition = 86
+        case 150163: // 1998-03-08 00:00:00 +0000 2365 142 65-0 RUN-D.M.C. VS JASON NEVINS IT'S LIKE THAT SM090652
+          item.lastPosition = 79
+        case 150179: // 1998-03-08 00:00:00 +0000 2365 142 81-0 RUN-D.M.C. VS JASON NEVINS IT'S LIKE THAT 6652932
+          item.lastPosition = 63
+        case 150199: // 1998-03-15 00:00:00 +0000 2366 146 1-0 RUN-D.M.C. VS JASON NEVINS IT'S LIKE THAT SM90652
+          item.lastPosition = -2
+
+        case 97791: // 1987-06-07 00:00:00 +0000 1804 6 95-0 WET WET WET WISHING I WAS LUCKY {12'' DOUBLE PACK} JEWEL3 366
+          item.lastPosition = -2
+        case 97811: // 1987-06-14 00:00:00 +0000 1805 105 15-0 WET WET WET WISHING I WAS LUCKY JEWEL3 366
+          item.lastPosition = 10
+          
+        case 135369: // 1995-05-07 00:00:00 +0000 2217 1 71-0 OASIS SOME MIGHT SAY CRE204T 312
+          item.lastPosition = -2
+        case 135403: // 1995-05-14 00:00:00 +0000 2218 73 5-0 OASIS SOME MIGHT SAY CRESCD204 312
+          item.lastPosition = 2
+        case 135495: // 1995-05-14 00:00:00 +0000 2218 73 97-0 OASIS SOME MIGHT SAY CRE204T 312
+          item.lastPosition = 71
+        case 135515: // 1995-05-21 00:00:00 +0000 2219 102 17-0 OASIS SOME MIGHT SAY CRESCD204 312
+          item.lastPosition = 5
+
+        case 240674: // 2015-07-05 00:00:00 +0000 3269 102 76-0 KANYE WEST FT JAMIE FOXX GOLD DIGGER USUM70500143 37
+          item.lastPosition = -1
+          
+        case 240687: // 2015-07-05 00:00:00 +0000 3269 154 89-0 PALOMA FAITH ONLY LOVE CAN HURT LIKE THIS GBARL1301427 1
+          item.lastPosition = -1
+
+        case 240695: // 2015-07-05 00:00:00 +0000 3269 127 97-0 MIGUEL FT WALE COFFEE (F***ING) USRC11500698 939
+          item.lastPosition = -2
+
+        case 240696: // 2015-07-05 00:00:00 +0000 3269 117 98-0 TAYLOR SWIFT BLANK SPACE USCJY1431309 93
+          item.lastPosition = -1
+
+        case 240697: // 2015-07-05 00:00:00 +0000 3269 130 99-0 YEARS & YEARS DESIRE GBUM71405090 35
+          item.lastPosition = -1
+
+        case 240698: // 2015-07-05 00:00:00 +0000 3269 108 100-0 NICO & VINZ AM I WRONG USWB11304681 42
+          item.lastPosition = -1
+
+        case 127031: // 1993-08-22 00:00:00 +0000 THE SPIN DOCTORS LITTLE MISS CAN'T BE WRONG 26 6584892 92 33)
+          item.lastPosition = 23
+        case 126946: // 1993-08-15 00:00:00 +0000 THE SPIN DOCTORS LITTLE MISS CAN'T BE WRONG 26 6584892 79 23)
+          item.lastPosition = 28
+        case 126876: // 1993-08-08 00:00:00 +0000 THE SPIN DOCTORS LITTLE MISS CAN'T BE WRONG 26 6584892 35 28)
+          item.lastPosition = -2
+
+        case 3275: // 1956-07-06 00:00:00 +0000 MICHAEL HOLLIDAY HOT DIGGITY (DOG ZIGGITY BOOM)/THE GAL WITH THE YALLER SHOES 5 DB3783 33 19)
+          item.lastPosition = 14
+        case 3239: // 1956-06-29 00:00:00 +0000 MICHAEL HOLLIDAY HOT DIGGITY (DOG ZIGGITY BOOM)/THE GAL WITH THE YALLER SHOES 5 DB3783 28 14)
+          item.lastPosition = 15
+        case 3244: // 1956-06-29 00:00:00 +0000 MICHAEL HOLLIDAY THE GAL WITH THE YALLER SHOES 5 DB3783 28 19)
+          item.lastPosition = 13
+        case 3209: // 1956-06-22 00:00:00 +0000 MICHAEL HOLLIDAY HOT DIGGITY (DOG ZIGGITY BOOM)/THE GAL WITH THE YALLER SHOES 5 DB3783 19 15)
+          item.lastPosition = -2
+          
+        case 8186: // 1959-08-21 00:00:00 +0000 DUANE EDDY PETER GUNN 21 HLW8879 33 17)
+          item.lastPosition = 12
+        case 8195: // 1959-08-21 00:00:00 +0000 DUANE EDDY YEP! 21 HLW8879 33 26)
+          item.lastPosition = 21
+        case 8151: // 1959-08-14 00:00:00 +0000 DUANE EDDY PETER GUNN 21 HLW8879 29 12)
+          item.lastPosition = 11
+        case 8160: // 1959-08-14 00:00:00 +0000 DUANE EDDY YEP! 21 HLW8879 29 21)
+          item.lastPosition = 18
+        case 8120: // 1959-08-07 00:00:00 +0000 DUANE EDDY PETER GUNN 21 HLW8879 26 11)
+          item.lastPosition = 9
+        case 8127: // 1959-08-07 00:00:00 +0000 DUANE EDDY YEP! 21 HLW8879 26 18)
+          item.lastPosition = 17
+        case 8087: // 1959-07-31 00:00:00 +0000 DUANE EDDY PETER GUNN 21 HLW8879 28 9)
+          item.lastPosition = 8
+        case 8095: // 1959-07-31 00:00:00 +0000 DUANE EDDY YEP! 21 HLW8879 28 17)
+          item.lastPosition = 20
+        case 8067: // 1959-07-24 00:00:00 +0000 DUANE EDDY YEP! 21 HLW8879 6 20)
+          item.lastPosition = -2
+          
+        case 10292: // 1960-08-25 00:00:00 +0000 BERT WEEDON APACHE 583 JAR415 31 47)
+          item.lastPosition = 29
+        case 10224: // 1960-08-18 00:00:00 +0000 BERT WEEDON APACHE 583 JAR415 27 29)
+          item.lastPosition = 24
+        case 10169: // 1960-08-11 00:00:00 +0000 BERT WEEDON APACHE 583 JAR415 15 24)
+          item.lastPosition = -1
+        case 10089: // 1960-07-28 00:00:00 +0000 BERT WEEDON APACHE 583 JAR415 35 44)
+          item.lastPosition = -2
+
         default:
           changed = false
         }
@@ -243,10 +422,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if changed {
           item.save()
         }
-        */
         
-        if let last = item.lastPosition, last > 100 || item.catalogueNumber == "6652932" || item.catalogueNumber == "SM090652" || item.catalogueNumber == "A6708" || item.catalogueNumber == "SM90652" {
-          print("\(item.occChartEntryId) \(item.chartDate) \(item.chartNumber) \(last) \(item.position)-\(item.subPosition) \(item.chartArtist) \(item.chartTitle) \(item.catalogueNumber!)")
+        if let last = item.lastPosition, last > 100 {
+          print("\(item.occChartEntryId) \(item.chartDate) \(item.chartNumber) \(last) \(item.position)-\(item.subPosition) \(item.chartArtist) \(item.chartTitle) \(item.catalogueNumber!) \(item.labelId!)")
         }
         
       }

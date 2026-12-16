@@ -45,6 +45,7 @@ public class ChartHistory {
         chartNumber = item.chartNumber
         chartWeek = ChartWeek()
         chartWeeks.append(chartWeek!)
+        lookup[chartNumber] = chartWeek
       }
       
       chartWeek?.chartItems.append(item)
@@ -56,5 +57,7 @@ public class ChartHistory {
   // MARK: Public Properties
   
   public var chartWeeks : [ChartWeek] = []
+  
+  public var lookup : [Int:ChartWeek] = [:]
   
 }
