@@ -59,15 +59,15 @@ public class Programme : NSObject {
     }
     
     cmd.commandText =
-      "SELECT " + ChartEntry.columnNames + " " +
-      "FROM [\(TABLE.CHART_ENTRY)] " +
-      "WHERE [\(CHART_ENTRY.CHART_DATE)] = @\(CHART_ENTRY.CHART_DATE) AND " +
-      "[\(CHART_ENTRY.CHART_ID)] = @\(CHART_ENTRY.CHART_ID) AND " +
-      "CAST([\(CHART_ENTRY.POSITION)] AS INTEGER) <= \(minimumPosition) " +
-      "ORDER BY CAST(\(CHART_ENTRY.POSITION) AS INTEGER)"
+      "SELECT " + OCCChartEntry.columnNames + " " +
+      "FROM [\(TABLE.OCC_CHART_ENTRY)] " +
+      "WHERE [\(OCC_CHART_ENTRY.CHART_NUMBER)] = @\(OCC_CHART_ENTRY.CHART_NUMBER) AND " +
+      "[\(OCC_CHART_ENTRY.CHART_ID)] = @\(OCC_CHART_ENTRY.CHART_ID) AND " +
+      "CAST([\(OCC_CHART_ENTRY.POSITION)] AS INTEGER) <= \(minimumPosition) " +
+      "ORDER BY CAST(\(OCC_CHART_ENTRY.POSITION) AS INTEGER)"
 
-    cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_DATE)", value: dateOfChart)
-    cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ID)", value: chartType.rawValue)
+    cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CHART_NUMBER)", value: chartNumber)
+    cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CHART_ID)", value: chartType.rawValue)
 
     if let reader = cmd.executeReader() {
 
@@ -75,23 +75,27 @@ public class Programme : NSObject {
 
         while reader.read() {
 
-          let masterEntry = ChartEntry(reader:reader)
-          var index = 0
-          for _ in masterEntry.chartListing.sides {
-            let entry = ChartEntry(reader:reader)
-            entry.index = index
-            chartEntries.append(entry)
-            index += 1
+          if let masterEntry = OCCChartEntry(reader:reader) {
+            
+            let sides = masterEntry.sides
+            
+            for index in 0..<sides.count {
+              if let entry = OCCChartEntry(reader: reader) {
+                entry.index = index
+                chartEntries.append(entry)
+              }
+            }
+
           }
           
         }
         
       }
       else {
-        while reader.read() {
-          let masterEntry = ChartEntry(reader:reader)
-          chartEntries.append(masterEntry)
-        }
+ //       while reader.read() {
+ //         let masterEntry = ChartEntry(reader:reader)
+ //         chartEntries.append(masterEntry)
+ //       }
       }
       reader.close()
           
@@ -138,7 +142,7 @@ public class Programme : NSObject {
     calendar.component(Calendar.Component.month, from: Date()) == 12
   }
 
-  public var chartEntries : [ChartEntry] = []
+  public var chartEntries : [OCCChartEntry] = []
   
   public var dateString : String {
       
@@ -155,9 +159,9 @@ public class Programme : NSObject {
     
     while index > nowPlayingIndex {
       let entry = chartEntries[index]
-      if let track = entry.bestTrack {
-        time += track.mediaItem.totalTime
-      }
+ //     if let track = entry.bestTrack {
+ //       time += track.mediaItem.totalTime
+ //     }
       index -= 1
     }
     

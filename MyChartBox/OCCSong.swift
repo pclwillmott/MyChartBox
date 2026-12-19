@@ -80,6 +80,7 @@ public class OCCSong {
   init(chartId:ChartType, occSongName:String, occArtistId:Int) {
  
     self._occSongId = -1
+    self._occSongName = occSongName
     self._chartId = chartId
     self._occArtistId = occArtistId
 

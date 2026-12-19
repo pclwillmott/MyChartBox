@@ -41,7 +41,7 @@ public class OCCChartEntry {
   }
   
   init(chartId:ChartType, chartArtist:String, chartTitle:String, chartNumber:Int, position:Int, subPosition:Int) {
- 
+    
     self._occChartEntryId = -1
     self._chartId = chartId
     self._chartArtist = chartArtist
@@ -49,79 +49,87 @@ public class OCCChartEntry {
     self._chartNumber = chartNumber
     self._position = position
     self._subPosition = subPosition
-
+    
     let conn = Database.getConnection()
     
     let shouldClose = conn.state != .Open
-     
+    
     if shouldClose {
-       _ = conn.open()
+      _ = conn.open()
     }
-     
+    
     let cmd = conn.createCommand()
-     
+    
     cmd.commandText = "SELECT " + OCCChartEntry.columnNames + " FROM [\(TABLE.OCC_CHART_ENTRY)] " +
     "WHERE [\(OCC_CHART_ENTRY.CHART_ID)] = @\(OCC_CHART_ENTRY.CHART_ID) AND " +
-          "[\(OCC_CHART_ENTRY.CHART_ARTIST)] = @\(OCC_CHART_ENTRY.CHART_ARTIST) AND " +
-          "[\(OCC_CHART_ENTRY.CHART_TITLE)] = @\(OCC_CHART_ENTRY.CHART_TITLE) AND " +
-          "[\(OCC_CHART_ENTRY.CHART_NUMBER)] = @\(OCC_CHART_ENTRY.CHART_NUMBER) AND " +
-          "[\(OCC_CHART_ENTRY.POSITION)] = @\(OCC_CHART_ENTRY.POSITION) AND " +
-          "[\(OCC_CHART_ENTRY.SUB_POSITION)] = @\(OCC_CHART_ENTRY.SUB_POSITION)"
-
+    "[\(OCC_CHART_ENTRY.CHART_ARTIST)] = @\(OCC_CHART_ENTRY.CHART_ARTIST) AND " +
+    "[\(OCC_CHART_ENTRY.CHART_TITLE)] = @\(OCC_CHART_ENTRY.CHART_TITLE) AND " +
+    "[\(OCC_CHART_ENTRY.CHART_NUMBER)] = @\(OCC_CHART_ENTRY.CHART_NUMBER) AND " +
+    "[\(OCC_CHART_ENTRY.POSITION)] = @\(OCC_CHART_ENTRY.POSITION) AND " +
+    "[\(OCC_CHART_ENTRY.SUB_POSITION)] = @\(OCC_CHART_ENTRY.SUB_POSITION)"
+    
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CHART_ID)", value: chartId.rawValue)
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CHART_ARTIST)", value: chartArtist)
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CHART_TITLE)", value: chartTitle)
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CHART_NUMBER)", value: chartNumber)
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.POSITION)", value: position)
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.SUB_POSITION)", value: subPosition)
-
+    
     if let reader = cmd.executeReader() {
-         
+      
       _ = reader.read() && decode(sqliteDataReader: reader)
-         
+      
       reader.close()
-         
+      
     }
     
     if _occChartEntryId == -1 {
       save()
     }
-       
+    
     if shouldClose {
       conn.close()
     }
-
+    
   }
-
+  
   // MARK: Private Properties
   
   private var _occChartEntryId : Int?
   
   private var _chartId : ChartType?
-
+  
   private var _chartArtist : String?
-
-  private var _chartTitle : String?
+  
+  public var _chartTitle : String?
   
   private var _chartNumber : Int?
   
-  private var _position : Int?
+  public var _position : Int?
   
   private var _subPosition : Int?
   
+  private var _sides  : [SingleSide2] = []
+  
   // MARK: Public Properties
-
+  
   public var occChartEntryId : Int {
     _occChartEntryId!
   }
-
+  
   public var chartId : ChartType {
     _chartId!
   }
-
+  
   public var chartArtist : String {
     _chartArtist!
   }
+  
+  public var normalizedArtist : String {
+    normalizeArtistName(name: chartArtist)
+  }
+  
+  public var selectedNormalizedArtist : String = ""
   
   public var chartTitle : String {
     _chartTitle!
@@ -164,7 +172,7 @@ public class OCCChartEntry {
     guard let reader = sqliteDataReader else {
       return false
     }
-
+    
     _occChartEntryId = reader.getInt(index: 0)!
     
     _chartId = ChartType(rawValue: reader.getInt(index: 1)!)
@@ -180,21 +188,21 @@ public class OCCChartEntry {
     _chartNumber = reader.getInt(index: 6)!
     
     _position = reader.getInt(index: 7)!
-
+    
     _subPosition = reader.getInt(index: 8)!
-
+    
     lastPosition = reader.getInt(index: 9)
     
     peakPosition = reader.getInt(index: 10)
-
+    
     weeksOnChart = reader.getInt(index: 11)
     
     occArtistId = reader.getInt(index: 12)
-
+    
     occSongId = reader.getInt(index: 13)
-
+    
     return true
- 
+    
   }
   
   // MARK: Public Methods
@@ -202,7 +210,7 @@ public class OCCChartEntry {
   public func save() {
     
     var sql = ""
- 
+    
     if _occChartEntryId == -1 {
       sql = "INSERT INTO [\(TABLE.OCC_CHART_ENTRY)] (" +
       "[\(OCC_CHART_ENTRY.OCC_CHART_ENTRY_ID)], " +
@@ -254,19 +262,19 @@ public class OCCChartEntry {
       "[\(OCC_CHART_ENTRY.OCC_SONG_ID)] = @\(OCC_CHART_ENTRY.OCC_SONG_ID) " +
       "WHERE [\(OCC_CHART_ENTRY.OCC_CHART_ENTRY_ID)] = @\(OCC_CHART_ENTRY.OCC_CHART_ENTRY_ID)"
     }
-
+    
     let conn = Database.getConnection()
     
     let shouldClose = conn.state != .Open
-     
+    
     if shouldClose {
-       _ = conn.open()
+      _ = conn.open()
     }
-     
+    
     let cmd = conn.createCommand()
-     
+    
     cmd.commandText = sql
-
+    
     /*
      "CREATE TABLE [\(TABLE.OCC_CHART_ENTRY)] (" +
      "[\(OCC_CHART_ENTRY.OCC_CHART_ENTRY_ID)] INTEGER PRIMARY KEY," +
@@ -284,7 +292,7 @@ public class OCCChartEntry {
      "[\(OCC_CHART_ENTRY.OCC_SONG_ID)]        INT" +
      ")",
      */
-
+    
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.OCC_CHART_ENTRY_ID)", value: occChartEntryId)
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CHART_ID)", value: chartId.rawValue)
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CHART_ARTIST)", value: chartArtist)
@@ -299,15 +307,15 @@ public class OCCChartEntry {
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.WEEKS_ON_CHART)", value: weeksOnChart)
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.OCC_ARTIST_ID)", value: occArtistId)
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.OCC_SONG_ID)", value: occSongId)
-
+    
     _ = cmd.executeNonQuery()
-
+    
     if shouldClose {
       conn.close()
     }
     
   }
-
+  
   // MARK: Class Properties
   
   public static var columnNames : String {
@@ -327,6 +335,22 @@ public class OCCChartEntry {
     "[\(OCC_CHART_ENTRY.OCC_SONG_ID)]"
   }
   
+  public var index = 0
+  
+  public var sides : [SingleSide2] {
+    
+    if _sides.isEmpty {
+      
+      for bit in chartTitle.split(separator: "/") {
+        _sides.append(SingleSide2(artist: chartArtist, title: String(bit)))
+      }
+      
+    }
+    
+    return _sides
+    
+  }
+  
   // MARK: Class Methods
   
   public static func getChartEntries(chartType:ChartType) -> [OCCChartEntry] {
@@ -336,34 +360,90 @@ public class OCCChartEntry {
     let conn = Database.getConnection()
     
     let shouldClose = conn.state != .Open
-     
+    
     if shouldClose {
-       _ = conn.open()
+      _ = conn.open()
     }
-     
+    
     let cmd = conn.createCommand()
-     
+    
     cmd.commandText = "SELECT " + OCCChartEntry.columnNames + " FROM [\(TABLE.OCC_CHART_ENTRY)] " +
     "WHERE [\(OCC_CHART_ENTRY.CHART_ID)] = @\(OCC_CHART_ENTRY.CHART_ID) " +
     "ORDER BY [\(OCC_CHART_ENTRY.CHART_NUMBER)], [\(OCC_CHART_ENTRY.POSITION)], [\(OCC_CHART_ENTRY.SUB_POSITION)]"
-
+    
     cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CHART_ID)", value: chartType.rawValue)
-
+    
     if let reader = cmd.executeReader() {
-         
+      
       while reader.read() {
         result.append(OCCChartEntry(reader: reader)!)
       }
       reader.close()
-         
+      
     }
     
     if shouldClose {
       conn.close()
     }
-
+    
     return result
     
   }
-
+  
+  public static func delete(occChartEntryId:Int) {
+    
+    let sql = "DELETE FROM [\(TABLE.OCC_CHART_ENTRY)] " +
+    "WHERE [\(OCC_CHART_ENTRY.OCC_CHART_ENTRY_ID)] = @\(OCC_CHART_ENTRY.OCC_CHART_ENTRY_ID)"
+    
+    let conn = Database.getConnection()
+    
+    let shouldClose = conn.state != .Open
+    
+    if shouldClose {
+      _ = conn.open()
+    }
+    
+    let cmd = conn.createCommand()
+    
+    cmd.commandText = sql
+    
+    cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.OCC_CHART_ENTRY_ID)", value: occChartEntryId)
+    
+    _ = cmd.executeNonQuery()
+    
+    if shouldClose {
+      conn.close()
+    }
+    
+  }
+  
+  public static func deleteChartWeek(chartType:ChartType, chartNumber:Int) {
+    
+    let sql = "DELETE FROM [\(TABLE.OCC_CHART_ENTRY)] " +
+    "WHERE [\(OCC_CHART_ENTRY.CHART_NUMBER)] = @\(OCC_CHART_ENTRY.CHART_NUMBER) AND " +
+    "[\(OCC_CHART_ENTRY.CHART_ID)] = @\(OCC_CHART_ENTRY.CHART_ID)"
+    
+    let conn = Database.getConnection()
+    
+    let shouldClose = conn.state != .Open
+    
+    if shouldClose {
+      _ = conn.open()
+    }
+    
+    let cmd = conn.createCommand()
+    
+    cmd.commandText = sql
+    
+    cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CHART_NUMBER)", value: chartNumber)
+    cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CHART_ID)", value: chartType.rawValue)
+    
+    _ = cmd.executeNonQuery()
+    
+    if shouldClose {
+      conn.close()
+    }
+    
+  }
+  
 }

@@ -101,19 +101,19 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
     var lowestPlayCount = Int.max
     
     for chartEntry in programme.chartEntries {
-      if let album = chartEntry.bestAlbum {
-        lowestPlayCount = min(lowestPlayCount, album.playCount)
-      }
+ //     if let album = chartEntry.bestAlbum {
+ //       lowestPlayCount = min(lowestPlayCount, album.playCount)
+ //     }
     }
     
     playList.removeAll()
     var index = 0
     for chartEntry in programme.chartEntries {
-      if let album = chartEntry.bestAlbum {
-        if album.playCount == lowestPlayCount || !skipRecentlyPlayed {
-          add(album: album, at: index)
-        }
-      }
+//      if let album = chartEntry.bestAlbum {
+//        if album.playCount == lowestPlayCount || !skipRecentlyPlayed {
+//          add(album: album, at: index)
+//        }
+ //     }
       index += 1
     }
     playIndex = 0
@@ -384,6 +384,7 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
         break
       }
     }
+    /*
     let pid = chartEntry.bestAlbum?.persistentID ?? -1
     selectOverride(chartListing: chartEntry.chartListing, sideIndex: chartEntry.index)
     tableView.reloadData()
@@ -396,6 +397,7 @@ class ChartAlbumsPlayerVC: NSViewController, PlayerViewDelegate, AlbumPlayerDele
     else if chartEntry.bestAlbum != nil && chartEntry.bestAlbum!.persistentID != pid {
       replace(album: chartEntry.bestAlbum!, at: sender.tag)
     }
+     */
   }
     
   @IBAction func cboTopAction(_ sender: NSComboBox) {

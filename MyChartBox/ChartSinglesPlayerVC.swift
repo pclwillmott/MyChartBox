@@ -89,7 +89,7 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
     let skipReEntries = UserDefaults.standard.bool(forKey: DEFAULT.SKIP_RE_ENTRIES)
 
     for chartListing in programme.chartEntries {
-      
+      /*
       let reentry = chartListing.chartListing.ukChartTitle.contains("{") && chartListing.chartListing.ukChartTitle.contains("}")
       
       if let track = chartListing.bestTrack {
@@ -155,6 +155,8 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
       }
       
       index += 1
+       
+       */
     }
     
   }
@@ -197,6 +199,7 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
   }
   
   @IBAction func btnFindAction(_ sender: NSButton) {
+    /*
     let chartEntry = programme.chartEntries[sender.tag]
     let isInPlaylist = chartEntry.bestTrack != nil
     let pid = chartEntry.bestTrack?.persistentID ?? -1
@@ -211,6 +214,7 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
     else if chartEntry.bestTrack != nil && chartEntry.bestTrack!.persistentID != pid {
       playerControl.replace(track: chartEntry.bestTrack!, at: sender.tag)
     }
+     */
   }
   
   // Chart Player Delegate Functions
@@ -262,12 +266,14 @@ class ChartSinglesPlayerVC: NSViewController, ChartPlayerDelegate, PlayerViewDel
   }
 
   func nowPlaying(sender: PlayerControlPlus, index: Int) {
+    /*
     var message = "Singles Chart"
     if index != -1 {
       let entry = programme.chartEntries[index]
       message = "\(entry.position.trimmingCharacters(in: .whitespacesAndNewlines))  \(entry.chartListing.artistObj.artistName) - \(entry.chartListing.sides[entry.index].ukChartTitle)"
     }
     view.window?.title = message
+     */
   }
   
   // Player View Delegate Functions

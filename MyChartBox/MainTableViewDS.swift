@@ -11,7 +11,7 @@ import Cocoa
 
 public class MainTableViewDS : NSObject, NSTableViewDataSource, NSTableViewDelegate {
   
-  public var chartEntries = [ChartEntry]()
+  public var chartEntries = [OCCChartEntry]()
 
   fileprivate enum CellIdentifiers {
     static let PositionCell = "PositionCellID"
@@ -40,45 +40,45 @@ public class MainTableViewDS : NSObject, NSTableViewDataSource, NSTableViewDeleg
 
     let item = chartEntries[row]
 
-    let isSinglesMode = item.chartListing.productType == "SINGLE"
+    let isSinglesMode = true // item.chartListing.productType == "SINGLE"
     
     if tableColumn == tableView.tableColumns[0] {
-      text = item.position
+      text = "\(item.position)"
       cellIdentifier = CellIdentifiers.PositionCell
       tableColumn?.width = 60
     }
     else if tableColumn == tableView.tableColumns[1] {
-      text = item.lastPosition
+      text = item.lastPosition == -2 ? "New" : item.lastPosition == -1 ? "RE" : "\(item.lastPosition!)"
       cellIdentifier = CellIdentifiers.PreviousCell
       tableColumn?.width = 80
     }
     else if tableColumn == tableView.tableColumns[2] {
-      text = item.chartListing.artistObj.artistName
+      text = item.sides[item.index].artist
       cellIdentifier = CellIdentifiers.ArtistCell
       tableColumn?.width = 300
     }
     else if tableColumn == tableView.tableColumns[3] {
       if isSinglesMode {
-        text = item.chartListing.sides[item.index].ukChartTitle
+        text = item.sides[item.index].title
       }
       else {
-        text = item.chartListing.ukChartTitle
+     //   text = item.chartListing.ukChartTitle
       }
       cellIdentifier = CellIdentifiers.SongCell
       tableColumn?.width = 300
     }
     else if tableColumn == tableView.tableColumns[4] {
-      text = item.highestPosition
+      text = "(item.peakPosition)"
       cellIdentifier = CellIdentifiers.PeakPosCell
       tableColumn?.width = 60
     }
     else if tableColumn == tableView.tableColumns[5] {
-      text = item.weeksOnChart
+      text = "\(item.weeksOnChart)"
       cellIdentifier = CellIdentifiers.WOCCell
       tableColumn?.width = 80
     }
     else if tableColumn == tableView.tableColumns[6] {
-      text = item.weeksOnChart
+   //   text = item.weeksOnChart
       cellIdentifier = CellIdentifiers.OverrideCell
       tableColumn?.width = 100
     }
@@ -88,20 +88,20 @@ public class MainTableViewDS : NSObject, NSTableViewDataSource, NSTableViewDeleg
       NSUserInterfaceItemIdentifier(rawValue: cellIdentifier), owner: nil) as? NSButton {
        
         if isSinglesMode {
-          if item.bestTrack == nil {
-            cell.title = "Find"
-          }
-          else {
-            cell.title = "Change"
-          }
+  //        if item.bestTrack == nil {
+  //          cell.title = "Find"
+  //        }
+  //        else {
+  //          cell.title = "Change"
+  //        }
         }
         else {
-          if item.bestAlbum == nil {
-            cell.title = "Find"
-          }
-          else {
-            cell.title = "Change"
-          }
+ //         if item.bestAlbum == nil {
+ //           cell.title = "Find"
+ //         }
+ //         else {
+ //           cell.title = "Change"
+ //         }
         }
         cell.tag = row
       //  cell.textField?.font = NSFont(name: "Menlo", size: 11)

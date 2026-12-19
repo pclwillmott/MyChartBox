@@ -110,44 +110,69 @@ public func setupCounts(chartType:ChartType) {
   }
   
   let cmd = conn.createCommand()
-    
-  cmd.commandText = "SELECT [\(CHART_ENTRY.CHART_DATE)], COUNT([\(CHART_ENTRY.CHART_ENTRY_ID)]) AS NUM FROM [\(TABLE.CHART_ENTRY)] WHERE [\(CHART_ENTRY.CHART_ID)] = @\(CHART_ENTRY.CHART_ID) GROUP BY [\(CHART_ENTRY.CHART_DATE)]"
   
-  cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ID)", value: chartType.rawValue)
-
-  if let reader = cmd.executeReader() {
+  if chartType == .albums {
     
-    while reader.read() {
+    cmd.commandText = "SELECT [\(CHART_ENTRY.CHART_DATE)], COUNT([\(CHART_ENTRY.CHART_ENTRY_ID)]) AS NUM FROM [\(TABLE.CHART_ENTRY)] WHERE [\(CHART_ENTRY.CHART_ID)] = @\(CHART_ENTRY.CHART_ID) GROUP BY [\(CHART_ENTRY.CHART_DATE)]"
+    
+    cmd.parameters.addWithValue(key: "@\(CHART_ENTRY.CHART_ID)", value: chartType.rawValue)
+    
+    if let reader = cmd.executeReader() {
       
-      var date : Date?
-      
-      if let d = reader.getDate(index: 0) {
-        date = d
-      }
-
-      var count : Int?
-      
-      if let n = reader.getInt(index: 1) {
-        count = n
-      }
-      
-      if let date, let count {
+      while reader.read() {
         
-        if let chartNumber = chartNumber2(chartType: chartType, date: date) {
-          switch chartType {
-          case .singles:
-            singlesChartCounts[chartNumber] = count
-          case .albums:
-            albumsChartCounts[chartNumber] = count
+        var date : Date?
+        
+        if let d = reader.getDate(index: 0) {
+          date = d
+        }
+        
+        var count : Int?
+        
+        if let n = reader.getInt(index: 1) {
+          count = n
+        }
+        
+        if let date, let count {
+          
+          if let chartNumber = chartNumber2(chartType: chartType, date: date) {
+            switch chartType {
+            case .singles:
+              singlesChartCounts[chartNumber] = count
+            case .albums:
+              albumsChartCounts[chartNumber] = count
+            }
           }
+          
         }
         
       }
       
+      reader.close()
+      
     }
     
-    reader.close()
+  }
+  else {
+
+    cmd.commandText = "SELECT [\(OCC_CHART_ENTRY.CHART_NUMBER)], COUNT([\(OCC_CHART_ENTRY.OCC_CHART_ENTRY_ID)]) AS NUM FROM [\(TABLE.OCC_CHART_ENTRY)] WHERE [\(OCC_CHART_ENTRY.CHART_ID)] = @\(OCC_CHART_ENTRY.CHART_ID) GROUP BY [\(OCC_CHART_ENTRY.CHART_NUMBER)]"
     
+    cmd.parameters.addWithValue(key: "@\(OCC_CHART_ENTRY.CHART_ID)", value: chartType.rawValue)
+    
+    if let reader = cmd.executeReader() {
+      
+      while reader.read() {
+        
+        if  let chartNumber = reader.getInt(index: 0), let count = reader.getInt(index: 1) {
+          singlesChartCounts[chartNumber] = count
+        }
+        
+      }
+      
+      reader.close()
+      
+    }
+
   }
   
   if shouldClose {

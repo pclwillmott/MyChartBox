@@ -81,3 +81,42 @@ public class SingleSide : NSObject {
      }
    }
 }
+
+// -------------------------
+
+public class SingleSide2 {
+
+  // MARK: Constructors
+  
+  init(artist:String, title:String) {
+    self.artist = artist
+    self.title = title
+  }
+  
+  // MARK: Private Properties
+  
+  private var _musicTracks = [MusicTrack]()
+  
+  // MARK: Public Properties
+  
+  public var artist : String
+  
+  public var title : String
+
+  public var musicTracks : [MusicTrack] {
+    
+    if _musicTracks.count == 0 {
+
+      let matches = musicLibrary.find(artistName: artist, trackName: title)
+     
+      for track in matches {
+        _musicTracks.append(track)
+      }
+
+    }
+
+    return _musicTracks
+    
+  }
+  
+}

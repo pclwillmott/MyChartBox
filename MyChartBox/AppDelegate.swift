@@ -158,6 +158,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     print("\(number) records saved!") // 300350 records saved! // 300346 records saved!
     */
     
+    OCCChartEntry.delete(occChartEntryId: 32365)
+    OCCChartEntry.delete(occChartEntryId: 51428)
+    OCCChartEntry.delete(occChartEntryId: 33028)
+    OCCChartEntry.delete(occChartEntryId: 159675)
+    OCCChartEntry.delete(occChartEntryId: 33019)
+    OCCChartEntry.delete(occChartEntryId: 159688)
+    
+//    OCCChartEntry.deleteChartWeek(chartType: .singles, chartNumber: 2460)
+//    OCCChartEntry.deleteChartWeek(chartType: .singles, chartNumber: 3565)
+
     let history = ChartHistory(chartType: .singles)
     
     func check(chartNumber:Int, position:Int, artist:String, title:String, catalogueNumber:String) -> [Int]? {
@@ -183,9 +193,80 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         return nil
       }
 
+      var index = -1
+
+      var temp = 0
+      
+      for item in items {
+        if (item.chartArtist == artist || item.chartTitle == title) || item.catalogueNumber == catalogueNumber {
+          index = temp
+          break
+        }
+        temp += 1
+      }
+      
+      if index == -1 {
+        for item in items {
+          print("\(item.chartArtist) \(item.chartTitle)")
+        }
+        print("more than 1 subPosition and no match")
+        return nil
+      }
+
+      if index >= items.count {
+        for item in items {
+          print("\(item.chartArtist) \(item.chartTitle) \(item.catalogueNumber) \(item.position) \(item.subPosition)")
+        }
+        print("index overflow \(index)")
+        return nil
+      }
+      let item = items[index]
+      
+      if var result = check(chartNumber: item.chartNumber - 1, position: item.lastPosition!, artist: item.chartArtist, title:item.chartTitle, catalogueNumber: item.catalogueNumber!) {
+        result.append(position)
+        return result
+      }
+      
+      return nil
+      
+    }
+
+    var nameCounts : [String:Int] = [:]
+    
+    func bestNormalizedArtistName(chartNumber:Int, position:Int, artist:String, title:String, catalogueNumber:String) -> String? {
+      
+      if position < 0 {
+        var maxName = ""
+        var maxCount = 0
+        for (name, count) in nameCounts {
+    //      print(name)
+          if count > maxCount {
+            maxCount = count
+            maxName = name
+          }
+        }
+        return maxName
+      }
+      
+      if chartNumber < 0 {
+        print("Invalid chart number \(position)")
+        return nil
+      }
+      
+      guard let week = history.lookup[chartNumber] else {
+        print("week not found")
+        return nil
+      }
+      
+      let items = week.findAllMatches(position: position)
+      
+      if items.isEmpty {
+        print("items isEmpty \(position)")
+        return nil
+      }
+
       var index = 0
 
-      if items.count > 1 {
         index = -1
         for item in items {
           if (item.chartArtist == artist && item.chartTitle == title) || item.catalogueNumber == catalogueNumber {
@@ -200,18 +281,28 @@ class AppDelegate: NSObject, NSApplicationDelegate {
           print("more than 1 subPosition and no match")
           return nil
         }
-      }
       
       let item = items[index]
       
-      if var result = check(chartNumber: item.chartNumber - 1, position: item.lastPosition!, artist: item.chartArtist, title:item.chartTitle, catalogueNumber: item.catalogueNumber!) {
-        result.append(position)
+      let test = item.normalizedArtist
+      if let count = nameCounts[test] {
+        nameCounts[test] = count + 1
+      }
+      else {
+        nameCounts[test] = 1
+      }
+      
+      if let result = bestNormalizedArtistName(chartNumber: item.chartNumber - 1, position: item.lastPosition!, artist: item.chartArtist, title:item.chartTitle, catalogueNumber: item.catalogueNumber!) {
+        item.selectedNormalizedArtist = result
         return result
       }
       
       return nil
       
     }
+    
+    // Code for finding broken lastPosition lists
+    
     
     var passed = 0
     var failed = 0
@@ -238,7 +329,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             fails.append(fail)
           }
           failed += 1
-          print("\(item.chartDate) \(item.chartArtist) \(item.chartTitle) \(item.position) \(item.lastPosition) \(item.catalogueNumber)")
+          print("\(item.chartDate) \(item.chartNumber) \(item.chartArtist) \(item.chartTitle) \(item.position) \(item.lastPosition) \(item.catalogueNumber)")
         }
         
       }
@@ -251,24 +342,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     
     print("\npassed: \(passed) failed: \(failed) fails: \(fails.count)")
     
-    for week in history.chartWeeks.reversed() {
-      
-      for item in week.chartItems {
-        
-        if item.catalogueNumber == "DB4484" {
-          print("\(item.occChartEntryId) \(item.chartDate) \(item.chartArtist) \(item.chartTitle) \(item.labelId!) \(item.catalogueNumber!) \(item.lastPosition!) \(item.position))")
-        }
-      }
-      
-    }
     
     /*
-    for week in history.chartWeeks {
+    for week in history.chartWeeks.reversed() {
       for item in week.chartItems {
-        print("\(item.chartDate) \(item.chartNumber) \(item.position)-\(item.subPosition) \(item.chartArtist) \(item.chartTitle)")
+        nameCounts.removeAll()
+        if item.selectedNormalizedArtist == "", let result = bestNormalizedArtistName(chartNumber: item.chartNumber, position: item.position, artist: item.chartArtist, title: item.chartTitle, catalogueNumber: item.catalogueNumber!) {
+      //    print(result)
+        }
       }
     }
-     */
+    */
     /*
     for week in history.chartWeeks {
  
@@ -415,6 +499,274 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         case 10089: // 1960-07-28 00:00:00 +0000 BERT WEEDON APACHE 583 JAR415 35 44)
           item.lastPosition = -2
 
+        case 10296: // 1960-09-01 00:00:00 +0000 THE SHADOWS APACHE 5 DB4484 48 1)
+          item.lastPosition = 1
+        case 10246: // 1960-08-25 00:00:00 +0000 THE SHADOWS APACHE 5 DB4484 31 1)
+          item.lastPosition = 2
+        case 10197: // 1960-08-18 00:00:00 +0000 THE SHADOWS APACHE 5 DB4484 27 2)
+          item.lastPosition = 3
+        case 10110: // 1960-08-04 00:00:00 +0000 THE SHADOWS APACHE 5 DB4484 58 15)
+          item.lastPosition = 14
+
+        case 32418: // 1969-02-19 00:00:00 +0000 849 THE SCAFFOLD LILY THE PINK 15 R5734 39 22)
+          item.lastPosition = 20
+          
+        case 126992: // 1993-08-15 00:00:00 +0000 2127 THE SPIN DOCTORS TWO PRINCES 26 6591452 79 69)
+          item.lastPosition = 51
+          
+        case 51452: // 1976-06-13 00:00:00 +0000 1231 SHANGRI-LAS LEADER OF THE PACK {1976} 104 CS1009/CONTEMPO CS7032 90 21)
+          item.lastPosition = 43
+
+        case 33076: // 1969-05-21 00:00:00 +0000 862 BOOKER T AND THE MG'S TIME IS TIGHT 177 119 61 27)
+          item.lastPosition = 31
+
+        case 7439: // 1959-02-27 00:00:00 +0000 328 FOUR ACES THE WORLD OUTSIDE 25 05773 29 24)
+          item.lastPosition = 29
+        case 7414: // 1959-02-20 00:00:00 +0000 327 FOUR ACES THE WORLD OUTSIDE 22 POP559 40 29)
+          item.lastPosition = 18
+          item.catalogueNumber = "05773"
+        case 7373: // 1959-02-13 00:00:00 +0000 326 FOUR ACES THE WORLD OUTSIDE 25 05773 41 18)
+          item.lastPosition = 23
+        case 7348: // 1959-02-06 00:00:00 +0000 325 FOUR ACES THE WORLD OUTSIDE 25 05773 47 23)
+          item.lastPosition = 27
+        case 7322: // 1959-01-30 00:00:00 +0000 324 FOUR ACES THE WORLD OUTSIDE 25 05773 50 27)
+          item.lastPosition = 29
+        case 7293: // 1959-01-23 00:00:00 +0000 323 FOUR ACES THE WORLD OUTSIDE 25 05773 29 29)
+          item.lastPosition = -2
+
+        case 7378: // 1959-02-13 00:00:00 +0000 326 RONNIE HILTON WITH THE MICHAEL SAMMES SINGERS THE WORLD OUTSIDE 22 POP559 41 22)
+          item.lastPosition = 18
+        case 7344: // 1959-02-06 00:00:00 +0000 325 RONNIE HILTON WITH THE MICHAEL SAMMES SINGERS THE WORLD OUTSIDE 22 POP559 47 18)
+          item.lastPosition = 20
+        case 7315: // 1959-01-30 00:00:00 +0000 324 RONNIE HILTON WITH THE MICHAEL SAMMES SINGERS THE WORLD OUTSIDE 22 POP559 50 20)
+          item.lastPosition = 21
+
+        case 5156: // 1957-09-13 00:00:00 +0000 252 CHARLIE GRACIE I LOVE YOU SO MUCH IT HURTS 21 HLU8467 29 28)
+          item.lastPosition = 20
+        case 5116: // 1957-09-06 00:00:00 +0000 251 CHARLIE GRACIE I LOVE YOU SO MUCH IT HURTS 21 HLU8467 14 20)
+          item.lastPosition = -2
+
+        case 5457: // 1957-11-22 00:00:00 +0000 262 CHARLIE GRACIE I LOVE YOU SO MUCH IT HURTS/WANDERIN' EYES 21 HLU8467 20 30)
+          item._chartTitle = "WANDERIN' EYES"
+        case 5418: // 1957-11-15 00:00:00 +0000 261 CHARLIE GRACIE I LOVE YOU SO MUCH IT HURTS/WANDERIN' EYES 21 HLU8467 11 20)
+          item._chartTitle = "WANDERIN' EYES"
+        case 5378: // 1957-11-08 00:00:00 +0000 260 CHARLIE GRACIE I LOVE YOU SO MUCH IT HURTS/WANDERIN' EYES 21 HLU8467 11 11)
+          item._chartTitle = "WANDERIN' EYES"
+        case 5348: // 1957-11-01 00:00:00 +0000 259 CHARLIE GRACIE I LOVE YOU SO MUCH IT HURTS/WANDERIN' EYES 21 HLU8467 6 11)
+          item._chartTitle = "WANDERIN' EYES"
+        case 5313: // 1957-10-25 00:00:00 +0000 258 CHARLIE GRACIE I LOVE YOU SO MUCH IT HURTS/WANDERIN' EYES 21 HLU8467 9 6)
+          item._chartTitle = "WANDERIN' EYES"
+        case 5286: // 1957-10-18 00:00:00 +0000 257 CHARLIE GRACIE I LOVE YOU SO MUCH IT HURTS/WANDERIN' EYES 21 HLU8467 7 9)
+          item._chartTitle = "WANDERIN' EYES"
+        case 5255: // 1957-10-11 00:00:00 +0000 256 CHARLIE GRACIE I LOVE YOU SO MUCH IT HURTS/WANDERIN' EYES 21 HLU8467 9 7)
+          item._chartTitle = "WANDERIN' EYES"
+        case 5226: // 1957-10-04 00:00:00 +0000 255 CHARLIE GRACIE I LOVE YOU SO MUCH IT HURTS/WANDERIN' EYES 21 HLU8467 7 9)
+          item._chartTitle = "WANDERIN' EYES"
+        case 5194: // 1957-09-27 00:00:00 +0000 254 CHARLIE GRACIE I LOVE YOU SO MUCH IT HURTS/WANDERIN' EYES 21 HLU8467 8 7)
+          item._chartTitle = "WANDERIN' EYES"
+        case 5165: // 1957-09-20 00:00:00 +0000 253 CHARLIE GRACIE I LOVE YOU SO MUCH IT HURTS/WANDERIN' EYES 21 HLU8467 37 8)
+          item._chartTitle = "WANDERIN' EYES"
+          item.lastPosition = 9
+        case 5136: // 1957-09-13 00:00:00 +0000 252 CHARLIE GRACIE I LOVE YOU SO MUCH IT HURTS/WANDERIN' EYES 21 HLU8467 29 9)
+          item._chartTitle = "WANDERIN' EYES"
+          item.lastPosition = 9
+        case 5105: // 1957-09-06 00:00:00 +0000 251 CHARLIE GRACIE I LOVE YOU SO MUCH IT HURTS/WANDERIN' EYES 21 HLU8467 14 9)
+          item._chartTitle = "WANDERIN' EYES"
+          item.lastPosition = -2
+
+        case 4547: // 1957-04-26 00:00:00 +0000 232 JOHNNIE RAY YOU DON'T OWE ME A THING/LOOK HOMEWARD ANGEL 6 PB655 24 24)
+          item._chartTitle = "YOU DON'T OWE ME A THING"
+          item.lastPosition = 17
+        case 4510: // 1957-04-19 00:00:00 +0000 231 JOHNNIE RAY YOU DON'T OWE ME A THING/LOOK HOMEWARD ANGEL 6 PB655 20 17)
+          item._chartTitle = "YOU DON'T OWE ME A THING"
+          item.lastPosition = 12
+        case 4474: // 1957-04-12 00:00:00 +0000 230 JOHNNIE RAY YOU DON'T OWE ME A THING/LOOK HOMEWARD ANGEL 6 PB655 25 12)
+          item._chartTitle = "YOU DON'T OWE ME A THING"
+          item.lastPosition = 14
+        case 4446: // 1957-04-05 00:00:00 +0000 229 JOHNNIE RAY YOU DON'T OWE ME A THING/LOOK HOMEWARD ANGEL 6 PB655 32 14)
+          item._chartTitle = "YOU DON'T OWE ME A THING"
+          item.lastPosition = 15
+          
+        case 4417: // 1957-03-29 00:00:00 +0000 228 JOHNNIE RAY YOU DON'T OWE ME A THING/LOOK HOMEWARD ANGEL 6 PB655 33 15)
+          item._chartTitle = "YOU DON'T OWE ME A THING"
+          item.lastPosition = 15
+        case 4387: // 1957-03-22 00:00:00 +0000 227 JOHNNIE RAY YOU DON'T OWE ME A THING/LOOK HOMEWARD ANGEL 6 PB655 48 15)
+          item._chartTitle = "YOU DON'T OWE ME A THING"
+          item.lastPosition = 21
+        case 4363: // 1957-03-15 00:00:00 +0000 226 JOHNNIE RAY YOU DON'T OWE ME A THING/LOOK HOMEWARD ANGEL 6 PB655 44 21)
+          item._chartTitle = "YOU DON'T OWE ME A THING"
+          item.lastPosition = 20
+        case 4332: // 1957-03-08 00:00:00 +0000 225 JOHNNIE RAY YOU DON'T OWE ME A THING/LOOK HOMEWARD ANGEL 6 PB655 47 20)
+          item._chartTitle = "YOU DON'T OWE ME A THING"
+          item.lastPosition = 22
+        case 4304: // 1957-03-01 00:00:00 +0000 224 JOHNNIE RAY YOU DON'T OWE ME A THING/LOOK HOMEWARD ANGEL 6 PB655 46 22)
+          item._chartTitle = "YOU DON'T OWE ME A THING"
+          item.lastPosition = 19
+        case 4271: // 1957-02-22 00:00:00 +0000 223 JOHNNIE RAY YOU DON'T OWE ME A THING/LOOK HOMEWARD ANGEL 6 PB655 15 19)
+          item._chartTitle = "YOU DON'T OWE ME A THING"
+
+        case 4178: // 1957-02-01 00:00:00 +0000 220 JOHNNIE RAY YOU DON'T OWE ME A THING/LOOK HOMEWARD ANGEL 6 PB655 17 16)
+          item._chartTitle = "YOU DON'T OWE ME A THING"
+        case 4149: // 1957-01-25 00:00:00 +0000 219 JOHNNIE RAY YOU DON'T OWE ME A THING/LOOK HOMEWARD ANGEL 6 PB655 21 17)
+          item._chartTitle = "YOU DON'T OWE ME A THING"
+        case 4123: // 1957-01-18 00:00:00 +0000 218 JOHNNIE RAY YOU DON'T OWE ME A THING/LOOK HOMEWARD ANGEL 6 PB655 -2 21)
+          item._chartTitle = "YOU DON'T OWE ME A THING"
+
+        case 4661: // 1957-05-24 00:00:00 +0000 236 JOHNNIE RAY YOU DON'T OWE ME A THING/LOOK HOMEWARD ANGEL 6 PB655 13 18)
+          item._chartTitle = "LOOK HOMEWARD, ANGEL"
+          item.lastPosition = 13
+        case 4626: // 1957-05-17 00:00:00 +0000 235 JOHNNIE RAY YOU DON'T OWE ME A THING/LOOK HOMEWARD ANGEL 6 PB655 12 13)
+          item._chartTitle = "LOOK HOMEWARD, ANGEL"
+          item.lastPosition = 12
+        case 4595: // 1957-05-10 00:00:00 +0000 234 JOHNNIE RAY YOU DON'T OWE ME A THING/LOOK HOMEWARD ANGEL 6 PB655 7 12)
+          item._chartTitle = "LOOK HOMEWARD, ANGEL"
+          item.lastPosition = 7
+        case 4560: // 1957-05-03 00:00:00 +0000 233 JOHNNIE RAY YOU DON'T OWE ME A THING/LOOK HOMEWARD ANGEL 6 PB655 31 7)
+          item._chartTitle = "LOOK HOMEWARD, ANGEL"
+          item.lastPosition = 7
+        case 4530: // 1957-04-26 00:00:00 +0000 232 JOHNNIE RAY LOOK HOMEWARD, ANGEL 6 PB655 24 7)
+          item.lastPosition = 7
+        case 4500: // 1957-04-19 00:00:00 +0000 231 JOHNNIE RAY LOOK HOMEWARD, ANGEL 6 PB655 20 7)
+          item.lastPosition = 8
+        case 4470: // 1957-04-12 00:00:00 +0000 230 JOHNNIE RAY LOOK HOMEWARD, ANGEL 6 PB655 25 8)
+          item.lastPosition = 11
+        case 4443: // 1957-04-05 00:00:00 +0000 229 JOHNNIE RAY LOOK HOMEWARD, ANGEL 6 PB655 32 11)
+          item.lastPosition = 17
+        case 4419: // 1957-03-29 00:00:00 +0000 228 JOHNNIE RAY LOOK HOMEWARD, ANGEL 6 PB655 33 17)
+          item.lastPosition = 18
+        case 4390: // 1957-03-22 00:00:00 +0000 227 JOHNNIE RAY LOOK HOMEWARD, ANGEL 6 PB655 48 18)
+          item.lastPosition = 27
+        case 4369: // 1957-03-15 00:00:00 +0000 226 JOHNNIE RAY LOOK HOMEWARD, ANGEL 6 PB655 44 27)
+          item.lastPosition = 24
+        case 4336: // 1957-03-08 00:00:00 +0000 225 JOHNNIE RAY LOOK HOMEWARD, ANGEL 6 PB655 47 24)
+          item.lastPosition = 25
+        case 4307: // 1957-03-01 00:00:00 +0000 224 JOHNNIE RAY LOOK HOMEWARD, ANGEL 6 PB655 46 25)
+          item.lastPosition = 27
+        case 4279: // 1957-02-22 00:00:00 +0000 223 JOHNNIE RAY LOOK HOMEWARD, ANGEL 6 PB655 15 27)
+          item.lastPosition = -2
+
+        case 270222: // 2021-03-05 00:00:00 +0000 3565 22 24 GLASS ANIMALS HEAT WAVES GBUM72000433
+          item._position = 22
+          item.lastPosition = 23
+        
+        case 270270: // 2021-03-05 00:00:00 +0000 3565 69 72 KILLERS MR BRIGHTSIDE USIR20400274
+          item._position = 69
+          item.lastPosition = 68
+
+        case 137003: // 1995-09-03 00:00:00 +0000 2234 85 5 OASIS ROLL WITH IT CRESCD212
+          item.lastPosition = 2
+          
+        case 142887: // 1996-10-13 00:00:00 +0000 2292 -2 89 PULP DISCO 2000 CID623
+          item.lastPosition = -1
+
+        case 270213: // 2021-03-05 00:00:00 +0000 3565 11 15 WEEKND SAVE YOUR TEARS USUG12000658
+          item._position = 11
+
+        case 33062: // 1969-05-21 00:00:00 +0000 862 45 13 5TH DIMENSION AQUARIUS/LET THE SUNSHINE IN LBF15193
+          item.lastPosition = 23
+
+        case 98926: // 1987-08-30 00:00:00 +0000 1816 93 30 THE CULT WILD FLOWER BEG195
+          item.lastPosition = 30
+
+        case 98826: // 1987-08-23 00:00:00 +0000 1815 24 30 THE CULT WILD FLOWER BEG195
+          item.lastPosition = -2
+
+        case 270231: // 2021-03-05 00:00:00 +0000 3565 26 33 WEEKND BLINDING LIGHTS USUG11904206
+          item._position = 26
+          item.lastPosition = 24
+
+        case 270241: // 2021-03-05 00:00:00 +0000 3565 38 43 DUA LIPA LEVITATING GBAHT2000202
+          item._position = 38
+          item.lastPosition = 37
+
+        case 270224: // 2021-03-05 00:00:00 +0000 3565 27 26 TOM GRENNAN LITTLE BIT OF LOVE GBARL2001197
+          item._position = 27
+          item.lastPosition = 32
+
+        case 270234: // 2021-03-05 00:00:00 +0000 3565 29 36 JOEL CORRY FT MNEK HEAD & HEART UK4ZF2000305
+          item._position = 29
+          item.lastPosition = 26
+
+        case 270230: // 2021-03-05 00:00:00 +0000 3565 34 32 ELLA HENDERSON & TOM GRENNAN LET'S GO HOME TOGETHER GBAHS2100002
+          item._position = 34
+          item.lastPosition = 28
+          
+        case 270253: // 2021-03-05 00:00:00 +0000 3565 47 55 TONES & I DANCE MONKEY QZES71982312
+          item._position = 47
+          item.lastPosition = 48
+
+        case 270215: // 2021-03-05 00:00:00 +0000 3565 20 17 JOEL CORRY/RAYE/DAVID GUETTA BED UK4ZF2100069
+          item._position = 20
+          item.lastPosition = -2
+        case 270205: // 2021-03-05 00:00:00 +0000 3565 5 7 RITON/NIGHTCRAWLERS/MUFASA FRIDAY GBCEN2000164
+          item._position = 5
+          item.lastPosition = 7
+        case 270274: // 2021-03-05 00:00:00 +0000 3565 60 76 HARRY STYLES WATERMELON SUGAR USSM11912587
+          item._position = 60
+          item.lastPosition = 46
+        case 270201: // 2021-03-05 00:00:00 +0000 3565 4 3 TIESTO THE BUSINESS USATV2003257
+          item._position = 4
+          item.lastPosition = 4
+        case 270271: // 2021-03-05 00:00:00 +0000 3565 68 73 TOM ZANETTI DIDN'T KNOW ZZOPM2104432
+          item._position = 68
+          item.lastPosition = 61
+        case 270228: // 2021-03-05 00:00:00 +0000 3565 32 30 MASKED WOLF ASTRONAUT IN THE OCEAN USAT22100017
+          item._position = 32
+          item.lastPosition = 35
+        case 250299: // 2017-05-12 00:00:00 +0000 3366 4 1 LUIS FONSI/DADDY YANKEE/BIEBER DESPACITO (REMIX) USUM71703825
+          item.lastPosition = -2
+        case 216098: // 2010-10-17 00:00:00 +0000 3023 83 100 LIL WAYNE FT NICKI MINAJ WHAT'S WRONG WITH THEM MIUCT6276
+          item.lastPosition = -2
+
+        case 207649: // 2009-03-08 00:00:00 +0000 2939 59 51 ENRIQUE IGLESIAS FT CIARA TAKIN BACK MY LOVE MIUCT4559
+          item._chartTitle = "TAKIN' BACK MY LOVE"
+        case 207557: // 2009-03-01 00:00:00 +0000 2938 88 59 ENRIQUE IGLESIAS FT CIARA TAKIN BACK MY LOVE MIUCT4559
+          item._chartTitle = "TAKIN' BACK MY LOVE"
+
+        case 201842: // 2008-01-27 00:00:00 +0000 2881 78 44 MICHAEL JACKSON FT WILL I AM THE GIRL IS MINE CATCO133457194
+          item._chartTitle = "THE GIRL IS MINE 2008"
+        case 201776: // 2008-01-20 00:00:00 +0000 2880 -2 78 MICHAEL JACKSON FT WILL I AM THE GIRL IS MINE CATCO133457194
+          item._chartTitle = "THE GIRL IS MINE 2008"
+
+        case 300392: // 2000-01-02 00:00:00 +0000 2460 121 96 FRAGMA TOCA ME CDTIV120
+          item.lastPosition = -1
+        
+        case 300396: // 2000-01-02 00:00:00 +0000 2460 105 100 BINARY FINARY 1999 CDTIV118
+          item.lastPosition = -1
+
+        case 300383: // 2000-01-02 00:00:00 +0000 2460 144 87 MARTINE MCCUTCHEON PERFECT MOMENT SINCD7
+          item.lastPosition = -1
+
+        case 300385: // 2000-01-02 00:00:00 +0000 2460 129 89 EMBRACE HOOLIGAN HUTCD123
+          item.lastPosition = -1
+
+        case 300388: // 2000-01-02 00:00:00 +0000 2460 110 92 ALICE DEEJAY BETTER OFF ALONE CDTIV113
+          item.lastPosition = -1
+
+        case 300395: // 2000-01-02 00:00:00 +0000 2460 112 99 BECK SEXX LAWS 4971812
+          item.lastPosition = -1
+
+        case 300394: // 2000-01-02 00:00:00 +0000 2460 131 98 YORK THE AWAKENING FESCD60
+          item.lastPosition = -1
+
+        case 300382: // 2000-01-02 00:00:00 +0000 2460 109 86 ATB 9PM (TILL I COME) MOSCDS132
+          item.lastPosition = -1
+
+        case 300391: // 2000-01-02 00:00:00 +0000 2460 118 95 PULP DISCO 2000 CID623
+          item.lastPosition = -1
+
+        case 135941: // 1995-06-18 00:00:00 +0000 2223 5 43 MICHAEL JACKSON/JANET JACKSON SCREAM 6621277
+          item.lastPosition = -2
+
+        case 136055: // 1995-06-25 00:00:00 +0000 2224 47 57 MICHAEL JACKSON/JANET JACKSON SCREAM 6621277
+          item.lastPosition = 43
+
+        case 136006: // 1995-06-25 00:00:00 +0000 2224 47 8 MICHAEL JACKSON/JANET JACKSON SCREAM 6620222
+          item.lastPosition = 4
+
+        case 136117: // 1995-07-02 00:00:00 +0000 2225 65 19 MICHAEL JACKSON/JANET JACKSON SCREAM 6620222
+          item.lastPosition = 8
+
         default:
           changed = false
         }
@@ -447,6 +799,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
       }
     }
      */
+    /*
+    print("-----------------------")
+    for week in history.chartWeeks.reversed() {
+      for item in week.chartItems {
+        if item.catalogueNumber == "7N17706" { // }|| item.catalogueNumber == "TMG696" {
+          print("\(item.occChartEntryId) \(item.chartDate) \(item.chartNumber) \(item.lastPosition!) \(item.position) \(item.chartArtist) \(item.chartTitle) \(item.catalogueNumber!)")
+        }
+      }
+    }
+    */
+    print("done")
     
   }
   
@@ -768,60 +1131,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     panel.canChooseDirectories = false
     
     if panel.runModal() == .OK, let url = panel.url {
-      
-      let parserDelegate = ParserDelegate()
-
-      let parser = ChartParser()
-      parser.delegate = parserDelegate
-      parser.parse(path: url.path())
-
-      if parserDelegate.allOK {
-        
-        for entry in parserDelegate.chart {
-          
-          let chart = Chart(chartType: entry.chartType!)
-          
-          let artist = Artist(ukChartName: entry.dataArtist!, idNumber: entry.artistIDNumber, idName: entry.artistIDName)
-          
-          artist.save()
-          
-          let label = Label(ukChartName: entry.label!)
-          
-          let chartListing = ChartListing(chartType: chart.chartType, artistId: artist.artistId, ukChartTitle: entry.dataTitle!, labelId: label.labelId, catalogueNumber: entry.catalogueNumber, productType: "SINGLE", songIDName: entry.songIDName, firstChartDate: entry.firstChartDate)
-          
-          chartListing.save()
-          
-          let chartEntry = ChartEntry(chartListingId: chartListing.chartListingId, chartDate: entry.chartDate!, position: "\(entry.position!)", lastPosition: entry.lastPosition ?? "New", highestPosition: entry.highestPosition!, weeksOnChart: entry.weeksOnChart!)
-          
-          chartEntry.save()
-
-        }
-        
-        clearCounts(chartType: parserDelegate.chart[0].chartType!)
-        
-        let alert = NSAlert()
-        
-        alert.messageText = "Load Completed"
-        alert.informativeText = parserDelegate.alertMessage
-        alert.addButton(withTitle: String(localized: "OK"))
-        alert.alertStyle = .informational
-        
-        alert.runModal()
-
-      }
-      else {
-        
-        let alert = NSAlert()
-        
-        alert.messageText = "Load Failed"
-        alert.informativeText = parserDelegate.alertMessage
-        alert.addButton(withTitle: String(localized: "OK"))
-        alert.alertStyle = .critical
-        
-        alert.runModal()
-        
-      }
-      
+      readFile(path: url.path(), showAlert: true)
     }
     
   }

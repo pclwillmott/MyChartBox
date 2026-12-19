@@ -57,6 +57,13 @@ public class NewChartEntry {
   public var historyWeeksOnChart : [Int] = []
   public var historyHighestPositions : [Int] = []
   
+  public var chartNumber : Int? {
+    guard let chartType, let chartDate else {
+      return nil
+    }
+    return chartNumber2(chartType: chartType, date: chartDate)
+  }
+  
   private func normalize(name:String) -> String {
     
     var temp = name.lowercased()
@@ -169,8 +176,35 @@ public class ParserDelegate : ChartParserDelegate {
         if let date = dateFormatter.date(from:item) {
           chartEntry?.chartDate = date
         }
-
       }
+
+      if chartEntry?.chartDate != nil {
+        
+        if chartPublishDate2(chartType: .singles, chartNumber: chartNumber2(chartType: .singles, date: chartEntry!.chartDate!)!) != chartEntry!.chartDate! {
+          
+          var calendar = Calendar(identifier: .gregorian)
+          
+          calendar.timeZone = utcTimeZone
+
+          let date = calendar.date(byAdding: .year, value: 1, to: chartEntry!.chartDate!)
+          
+          if date != nil && chartPublishDate2(chartType: .singles, chartNumber: chartNumber2(chartType: .singles, date: date!)!) == date! {
+            
+            chartEntry!.chartDate = date
+
+          }
+          else {
+            print("error: date invalid")
+          }
+
+        }
+                
+      }
+      else {
+        print("error: date invalid")
+        return
+      }
+
     case .position:
       chartEntry?.position = Int(item)
       if let position = chartEntry?.position {
